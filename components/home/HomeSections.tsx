@@ -43,7 +43,27 @@ export function HomeEcosystem() {
   );
 }
 
-/** Sandy Platform: the vision of one panel for a brand (in development; nothing here is built). */
+/** How it works: three steps from a first brief to a brand that keeps growing. */
+export function HomeHowItWorks() {
+  const { lang } = useLang();
+  const c = home.howItWorks;
+  return (
+    <Section tone="ivory" labelledBy="how-title">
+      <SectionHeading id="how-title" eyebrow={c.eyebrow[lang]} title={c.title[lang]} />
+      <ol className="mt-14 grid gap-10 md:mt-20 md:grid-cols-3">
+        {c.steps.map((step, i) => (
+          <li key={step.title.en} className="border-t border-line pt-6">
+            <span className="eyebrow">{String(i + 1).padStart(2, "0")}</span>
+            <h3 className="display-3 mt-4">{step.title[lang]}</h3>
+            <p className="mt-3 max-w-[22rem] leading-relaxed text-ink/75">{step.note[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  );
+}
+
+/** Sandy Platform: the brand memory and the team that works from it (in development; nothing here is built). */
 export function HomePlatform() {
   const { lang } = useLang();
   const c = home.platform;
@@ -60,17 +80,27 @@ export function HomePlatform() {
           />
         </div>
         <div className="lg:col-span-5 lg:col-start-8">
-          {/* A sketch of the panel: the brand's workspace and the four modules inside it. */}
+          {/* A sketch: the brand memory at the centre, the four services working from it. */}
           <div className="rounded-[1.25rem] border border-line bg-cream p-6 md:p-8">
-            <p className="eyebrow">{c.workspace.title[lang]}</p>
-            <p className="mt-3 text-[1rem] leading-relaxed text-ink/75">{c.workspace.note[lang]}</p>
-            <p className="eyebrow mt-8">{c.modulesTitle[lang]}</p>
+            <p className="eyebrow">{c.memory.title[lang]}</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {c.memory.items.map((item) => (
+                <li key={item.en} className="rounded-full border border-line bg-ivory px-3.5 py-1.5 text-[0.92rem]">
+                  {item[lang]}
+                </li>
+              ))}
+            </ul>
+            <p className="eyebrow mt-8">{c.teamTitle[lang]}</p>
             <ul className="mt-4 divide-y divide-line border-y border-line">
               {services.map((s) => (
-                <li key={s.id} className="flex items-baseline gap-4 py-4" style={{ "--accent": s.accent.base } as CSSProperties}>
-                  <span aria-hidden className="size-2 shrink-0 translate-y-[-1px] rounded-full bg-[var(--accent)]" />
-                  <span className="w-[8.5rem] shrink-0 font-serif text-[1.25rem]">{s.name}</span>
-                  <span className="text-[0.95rem] text-stone">{s.platformModule[lang]}</span>
+                <li
+                  key={s.id}
+                  className="grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1 py-4 sm:grid-cols-[auto_8.5rem_1fr]"
+                  style={{ "--accent": s.accent.base } as CSSProperties}
+                >
+                  <span aria-hidden className="size-2 translate-y-[-1px] rounded-full bg-[var(--accent)]" />
+                  <span className="font-serif text-[1.25rem]">{s.name}</span>
+                  <span className="col-start-2 text-[0.95rem] text-stone sm:col-start-3">{s.platformModule[lang]}</span>
                 </li>
               ))}
             </ul>
@@ -81,7 +111,7 @@ export function HomePlatform() {
   );
 }
 
-/** About Sandy Labs: what it is becoming, and how it works. */
+/** About Sandy Labs: what it is becoming, and its principles. */
 export function HomeAbout() {
   const { lang } = useLang();
   const c = home.about;
@@ -100,7 +130,7 @@ export function HomeAbout() {
   );
 }
 
-/** Contact: start a website now, or begin from a part of the ecosystem. */
+/** Contact: start now and choose a plan, or begin from one service. */
 export function HomeContact() {
   const { lang } = useLang();
   const c = home.contact;

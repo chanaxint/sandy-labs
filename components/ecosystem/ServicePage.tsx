@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SmartLink } from "@/components/ui/SmartLink";
+import { bundles, pricePending } from "@/lib/ecosystem/plans";
 import { getService, services, type ServiceId } from "@/lib/ecosystem/services";
 import { useLang } from "@/lib/i18n/lang";
 import { home } from "@/lib/site/home";
@@ -15,13 +16,15 @@ import { servicePage } from "@/lib/site/servicePage";
 
 /**
  * One layout for every service of the ecosystem (app/[service]/page.tsx): its name and
- * line on its own accent, what it covers, its call to action, and the rest of the
- * ecosystem. Everything specific comes from lib/ecosystem/services.ts.
+ * line on its own accent, what the customer gets, how to subscribe (on its own, or in the
+ * bundles of lib/ecosystem/plans.ts that include it), and the rest of the ecosystem.
+ * Everything specific comes from lib/ecosystem/services.ts.
  */
 export function ServicePage({ id }: { id: ServiceId }) {
   const { lang } = useLang();
   const service = getService(id)!;
   const others = services.filter((s) => s.id !== id);
+  const inBundles = bundles.filter((b) => b.services.includes(id));
   const c = servicePage;
   const accent = { "--accent": service.accent.base, "--accent-soft": service.accent.soft } as CSSProperties;
 
@@ -73,8 +76,45 @@ export function ServicePage({ id }: { id: ServiceId }) {
           </ol>
         </Section>
 
-        {/* Where it will live in Sandy Platform (later phases). */}
-        <Section tone="cream" labelledBy="platform-note-title">
+        {/* How to subscribe: this service on its own, or the bundles that include it. */}
+        <Section tone="cream" labelledBy="subscribe-title">
+          <SectionHeading id="subscribe-title" eyebrow={c.subscribeEyebrow[lang]} title={c.subscribeTitle[lang]} />
+          <div className="mt-12 grid gap-5 md:mt-16 md:grid-cols-2">
+            <div className="flex flex-col rounded-[1.25rem] border border-ink/45 bg-ivory p-6 md:p-8">
+              <p className="eyebrow">{c.single.title[lang]}</p>
+              <h3 className="display-3 mt-4">{service.name}</h3>
+              <p className="mt-3 max-w-[30rem] leading-relaxed text-ink/75">{c.single.note[lang].replace("{name}", service.name)}</p>
+              <p className="mt-5 text-[0.95rem] text-stone">{pricePending[lang]}</p>
+              <div className="mt-auto pt-8">
+                <SmartLink href={service.cta.href} className="btn btn-solid">
+                  {service.cta.label[lang]}
+                  <span aria-hidden>→</span>
+                </SmartLink>
+              </div>
+            </div>
+            <div className="flex flex-col rounded-[1.25rem] border border-line p-6 md:p-8">
+              <p className="eyebrow">{c.bundles.title[lang]}</p>
+              <ul className="mt-4 divide-y divide-line border-y border-line">
+                {inBundles.map((b) => (
+                  <li key={b.id} className="py-4">
+                    <p className="font-serif text-[1.3rem]">{b.name[lang]}</p>
+                    <p className="mt-1 text-[0.95rem] text-stone">{b.pitch[lang]}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 max-w-[30rem] leading-relaxed text-ink/75">{c.bundles.note[lang]}</p>
+              <div className="mt-auto pt-8">
+                <SmartLink href={homeHref("plans")} className="btn btn-quiet">
+                  {c.bundles.see[lang]}
+                  <span aria-hidden>→</span>
+                </SmartLink>
+              </div>
+            </div>
+          </div>
+        </Section>
+
+        {/* Its part of the brand's team in Sandy Platform (in development). */}
+        <Section tone="ivory" labelledBy="platform-note-title">
           <div className="grid gap-8 md:grid-cols-12">
             <div className="md:col-span-6">
               <p className="eyebrow flex flex-wrap items-center gap-3">
@@ -90,7 +130,7 @@ export function ServicePage({ id }: { id: ServiceId }) {
         </Section>
 
         {/* The rest of the ecosystem. */}
-        <Section tone="ivory" labelledBy="others-title">
+        <Section tone="cream" labelledBy="others-title">
           <SectionHeading id="others-title" eyebrow={home.ecosystem.eyebrow[lang]} title={c.othersTitle[lang]} />
           <ul className="mt-12 grid gap-x-8 md:mt-16 md:grid-cols-3">
             {others.map((s) => (

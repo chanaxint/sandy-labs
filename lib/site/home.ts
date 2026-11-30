@@ -1,7 +1,8 @@
 /**
  * The home page's corporate content after the journey (English and Turkish): the
- * introduction, the ecosystem, Sandy Platform, about, contact. Service details live in
- * lib/ecosystem/services.ts. No client names, quotes or figures: none are real yet.
+ * introduction, how it works, the ecosystem, the plans, Sandy Platform, about, contact.
+ * Service details live in lib/ecosystem/services.ts, the plans in lib/ecosystem/plans.ts.
+ * No client names, quotes or figures: none are real yet.
  */
 import type { Localized } from "@/lib/i18n/types";
 
@@ -9,80 +10,126 @@ export const home = {
   introduction: {
     eyebrow: { en: "Sandy Labs", tr: "Sandy Labs" },
     /** Over the valley at dawn (components/site/WhatWeDo.tsx). */
-    title: { en: "Everything your brand does online, under one roof.", tr: "Markanın dijitalde yaptığı her şey, tek bir çatı altında." },
+    title: { en: "Your brand's own digital agency.", tr: "Markanın kendi dijital ajansı." },
     body: [
       {
-        en: "Sandy Labs is a studio for brands that want more than a website. We shape how your brand is seen, found and run online: its websites, its reach, its presence and the work behind them.",
-        tr: "Sandy Labs, bir web sitesinden fazlasını isteyen markalar için bir stüdyo. Markanın dijitalde nasıl görüneceğini, nasıl bulunacağını ve nasıl yönetileceğini şekillendiriyoruz: web sitelerini, erişimini, varlığını ve bunların arkasındaki işleri.",
+        en: "Brand name, logo, website, corporate identity, social media content, ads, SEO and automation: everything your brand needs online, from one place, by subscription.",
+        tr: "Marka ismi, logo, web sitesi, kurumsal kimlik, sosyal medya içerikleri, reklamlar, SEO ve otomasyon: markanın dijitalde ihtiyaç duyduğu her şey, tek bir yerden, abonelikle.",
       },
       {
-        en: "Four connected parts work as one ecosystem, so every step builds on the one before it.",
-        tr: "Birbirine bağlı dört bölüm tek bir ekosistem olarak çalışır; her adım bir öncekinin üzerine kurulur.",
+        en: "One team works on all of it from your brand's memory: its strategy, past decisions and files. So every piece builds on the last, and nothing starts from zero.",
+        tr: "Hepsi üzerinde tek bir ekip, markanın hafızasından çalışır: stratejisi, geçmiş kararları ve dosyaları. Böylece her iş bir öncekinin üzerine kurulur, hiçbir şey sıfırdan başlamaz.",
       },
     ] as Localized[],
   },
+  howItWorks: {
+    eyebrow: { en: "How it works", tr: "Nasıl çalışır" },
+    title: { en: "Three steps, then it keeps going.", tr: "Üç adım, sonra kendiliğinden sürer." },
+    steps: [
+      {
+        title: { en: "Tell us about your brand", tr: "Markanı anlat" },
+        note: {
+          en: "Your industry, what you need and the style you like, in a few short steps.",
+          tr: "Sektörün, neye ihtiyacın olduğu ve sevdiğin tarz; birkaç kısa adımda.",
+        },
+      },
+      {
+        title: { en: "Your team builds it", tr: "Ekibin kurar" },
+        note: {
+          en: "Name, identity, website and first content shaped from that one brief, with you approving each step.",
+          tr: "İsim, kimlik, web sitesi ve ilk içerikler bu tek brief'ten şekillenir; her adımı sen onaylarsın.",
+        },
+      },
+      {
+        title: { en: "It keeps growing", tr: "Büyümeye devam eder" },
+        note: {
+          en: "Content, campaigns, SEO and automations go on month after month, from what your brand already knows.",
+          tr: "İçerikler, kampanyalar, SEO ve otomasyonlar ay be ay sürer; markanın zaten bildiklerinden.",
+        },
+      },
+    ] as { title: Localized; note: Localized }[],
+  },
   ecosystem: {
     eyebrow: { en: "Our ecosystem", tr: "Ekosistemimiz" },
-    title: { en: "Four parts, one Sandy Labs.", tr: "Dört bölüm, tek Sandy Labs." },
+    title: { en: "Four services, one brand.", tr: "Dört hizmet, tek marka." },
     lede: {
-      en: "Each part stands on its own and works better with the others: the site your campaigns lead to, the brand it carries, the automations that keep it all moving.",
-      tr: "Her bölüm kendi başına çalışır, diğerleriyle birlikte daha iyi çalışır: kampanyaların yönlendirdiği site, sitenin taşıdığı marka, hepsini hareket hâlinde tutan otomasyonlar.",
+      en: "How your brand looks, where it lives, how it is found and the work that keeps it running. Take one on its own, or let them work together.",
+      tr: "Markanın nasıl göründüğü, nerede yaşadığı, nasıl bulunduğu ve onu ayakta tutan işler. Birini tek başına al ya da hepsinin birlikte çalışmasına izin ver.",
     },
     explore: { en: "Explore", tr: "Keşfet" },
+  },
+  plans: {
+    eyebrow: { en: "Plans", tr: "Paketler" },
+    title: { en: "Subscribe to what your brand needs.", tr: "Markanın ihtiyacı olana abone ol." },
+    lede: {
+      en: "Choose a bundle, or a single service on its own. Every plan works from the same brand memory, so you can add more as you grow.",
+      tr: "Bir paket seç ya da tek bir hizmete abone ol. Her plan aynı marka hafızasından çalışır; büyüdükçe yenilerini ekleyebilirsin.",
+    },
+    bundle: { en: "Bundle", tr: "Paket" },
+    featured: { en: "Suggested", tr: "Önerilen" },
+    includes: { en: "Includes", tr: "İçerir" },
+    /** "{plan}" is the plan's name. */
+    cta: { en: "Start with {plan}", tr: "{plan} ile başla" },
+    singleTitle: { en: "Or one service on its own", tr: "Ya da tek bir hizmet" },
+    singleNote: {
+      en: "Every service can also be subscribed to on its own.",
+      tr: "Her hizmete tek başına da abone olunabilir.",
+    },
   },
   platform: {
     eyebrow: { en: "Sandy Platform", tr: "Sandy Platform" },
     status: { en: "In development", tr: "Geliştiriliyor" },
-    title: { en: "One place to run your brand.", tr: "Markanı tek bir yerden yönet." },
+    title: { en: "One brand memory, one team that shares it.", tr: "Tek marka hafızası, onu paylaşan tek ekip." },
     lede: {
-      en: "We are building Sandy Platform: one panel where your website, campaigns, brand and automations come together. You will see what is happening, decide what comes next and act on it, in one place.",
-      tr: "Sandy Platform'u geliştiriyoruz: web sitenin, kampanyalarının, markanın ve otomasyonlarının bir araya geldiği tek bir panel. Neler olduğunu görecek, sırada ne olacağına karar verecek ve hepsini tek bir yerden yapacaksın.",
+      en: "We are building Sandy Platform around your brand's memory. The agents working on your brand will not be separate tools: they will work together from the same strategy, decisions and files, and you will see and approve their work in one place.",
+      tr: "Sandy Platform'u markanın hafızası etrafında geliştiriyoruz. Markan üzerinde çalışan ajanlar ayrı araçlar olmayacak: aynı strateji, kararlar ve dosyalardan birlikte çalışacak; işlerini tek bir yerden görüp onaylayacaksın.",
     },
-    workspace: {
-      title: { en: "A workspace for each brand", tr: "Her marka için bir çalışma alanı" },
-      note: {
-        en: "Everything about one brand in one workspace, shared with the people who work on it.",
-        tr: "Bir markaya dair her şey tek bir çalışma alanında; üzerinde çalışan kişilerle paylaşılır.",
-      },
+    memory: {
+      title: { en: "Your brand memory", tr: "Marka hafızan" },
+      items: [
+        { en: "Strategy and voice", tr: "Strateji ve marka dili" },
+        { en: "Past decisions", tr: "Geçmiş kararlar" },
+        { en: "Files and brand assets", tr: "Dosyalar ve marka varlıkları" },
+      ] as Localized[],
     },
-    modulesTitle: { en: "What it will bring together", tr: "Bir araya getireceği şeyler" },
+    teamTitle: { en: "The team that works from it", tr: "Ondan çalışan ekip" },
   },
   about: {
     eyebrow: { en: "About Sandy Labs", tr: "Sandy Labs hakkında" },
     title: {
-      en: "A studio, a set of services and a platform on the way.",
-      tr: "Bir stüdyo, bir hizmetler bütünü ve yolda olan bir platform.",
+      en: "A studio becoming every brand's own agency.",
+      tr: "Her markanın kendi ajansına dönüşen bir stüdyo.",
     },
     body: {
-      en: "Sandy Labs began with websites people want to explore. It is growing into a home for everything a brand needs online, held together by one design language and one way of working.",
-      tr: "Sandy Labs, insanların keşfetmek istediği web siteleriyle başladı. Bugün bir markanın dijitalde ihtiyaç duyduğu her şeyin evi hâline geliyor; tek bir tasarım dili ve tek bir çalışma biçimiyle bir arada.",
+      en: "Sandy Labs began with websites people want to explore. Today it brings together everything a brand needs to be created and to grow online, held together by one design language, one memory and one way of working.",
+      tr: "Sandy Labs, insanların keşfetmek istediği web siteleriyle başladı. Bugün bir markanın dijitalde kurulması ve büyümesi için gereken her şeyi bir araya getiriyor; tek bir tasarım dili, tek bir hafıza ve tek bir çalışma biçimiyle.",
     },
     principles: [
       {
         title: { en: "Crafted", tr: "Özenli" },
-        note: { en: "Every page, campaign and automation is made for the brand it serves.", tr: "Her sayfa, kampanya ve otomasyon hizmet ettiği marka için yapılır." },
+        note: { en: "Every logo, page and campaign is made for the brand it serves.", tr: "Her logo, sayfa ve kampanya hizmet ettiği marka için yapılır." },
       },
       {
         title: { en: "Connected", tr: "Bağlantılı" },
-        note: { en: "The four parts share what they learn, so nothing starts from zero.", tr: "Dört bölüm öğrendiklerini paylaşır; hiçbir şey sıfırdan başlamaz." },
+        note: { en: "Every service works from the same brand memory, so nothing starts from zero.", tr: "Her hizmet aynı marka hafızasından çalışır; hiçbir şey sıfırdan başlamaz." },
       },
       {
         title: { en: "Clear", tr: "Net" },
-        note: { en: "Plain words, honest plans and work you can follow.", tr: "Sade bir dil, dürüst planlar ve takip edebileceğin işler." },
+        note: { en: "Plain words, honest plans and work you can follow and approve.", tr: "Sade bir dil, dürüst planlar ve takip edip onaylayabileceğin işler." },
       },
     ] as { title: Localized; note: Localized }[],
   },
   contact: {
     eyebrow: { en: "Contact", tr: "İletişim" },
-    title: { en: "Tell us what your brand needs.", tr: "Markanın neye ihtiyacı olduğunu anlat." },
+    title: { en: "Tell us about your brand.", tr: "Bize markanı anlat." },
     lede: {
-      en: "Start with your website in a few steps, or begin from the part of the ecosystem your brand needs first.",
-      tr: "Birkaç adımda web sitenle başla ya da markanın önce ihtiyaç duyduğu bölümden başla.",
+      en: "Start in a few steps and choose the plan that fits, or begin from the one service your brand needs first.",
+      tr: "Birkaç adımda başla ve sana uyan planı seç ya da markanın önce ihtiyaç duyduğu hizmetten başla.",
     },
     servicesTitle: { en: "Or start from", tr: "Ya da buradan başla" },
   },
   footer: {
-    line: { en: "One studio for everything your brand does online.", tr: "Markanın dijitalde yaptığı her şey için tek bir stüdyo." },
+    line: { en: "Your brand's own digital agency, by subscription.", tr: "Abonelikle, markanın kendi dijital ajansı." },
     services: { en: "Ecosystem", tr: "Ekosistem" },
     company: { en: "Sandy Labs", tr: "Sandy Labs" },
     language: { en: "Language", tr: "Dil" },

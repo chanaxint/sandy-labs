@@ -1,6 +1,7 @@
 import { JourneyDebug } from "@/components/journey/JourneyDebug";
 import { HomeEntry } from "@/components/home/HomeEntry";
-import { HomeAbout, HomeContact, HomeEcosystem, HomeIntroduction, HomePlatform } from "@/components/home/HomeSections";
+import { HomeAbout, HomeContact, HomeEcosystem, HomeHowItWorks, HomeIntroduction, HomePlatform } from "@/components/home/HomeSections";
+import { HomePlans } from "@/components/home/HomePlans";
 import { JourneyFilm } from "@/components/journey/JourneyFilm";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CreateFlow } from "@/components/site/CreateFlow";
@@ -16,12 +17,14 @@ export default function HomePage() {
     <main>
       {/* 1. The Journey: the cinematic film (unchanged). */}
       <JourneyFilm />
-      {/* 2–6. Sandy Labs: the introduction (opening on the valley), the ecosystem, the platform, about, contact. */}
+      {/* 2–8. Sandy Labs: the introduction (opening on the valley), the ecosystem, how it works, plans, the platform, about, contact. */}
       <div id="introduction">
         <WhatWeDo />
         <HomeIntroduction />
       </div>
       <HomeEcosystem />
+      <HomeHowItWorks />
+      <HomePlans />
       <HomePlatform />
       <HomeAbout />
       <HomeContact />

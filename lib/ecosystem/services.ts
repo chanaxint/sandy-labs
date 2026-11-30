@@ -3,9 +3,10 @@
  * Everything the site shows about a service (its page, its card, the menu, the footer)
  * comes from here, so a service is added or changed in one place.
  *
- * Built for what comes later: each service names the module it will become in Sandy
- * Platform (`platformModule`), where a brand workspace will hold all four. Nothing here
- * talks to a backend; there is none yet.
+ * The business model: a customer subscribes to one service on its own, or to a bundle
+ * (lib/ecosystem/plans.ts). Each service names its part of the brand's coordinated team in
+ * Sandy Platform (`platformModule`, in development). Nothing here talks to a backend;
+ * there is none yet.
  */
 import type { Localized } from "@/lib/i18n/types";
 
@@ -35,7 +36,7 @@ export type Service = {
   categories: ServiceCategory[];
   /** The main call to action on its page. */
   cta: { label: Localized; href: string };
-  /** The module it becomes in Sandy Platform (later phases; not built). */
+  /** Its part of the brand's team in Sandy Platform, working from the brand memory (in development). */
   platformModule: Localized;
 };
 
@@ -46,16 +47,16 @@ export const services: Service[] = [
     route: "/sites",
     index: "01",
     accent: { base: "#a9743f", soft: "#f1e4d2" },
-    tagline: { en: "Websites made to be explored.", tr: "Keşfedilmek için yapılmış web siteleri." },
+    tagline: { en: "A website that carries your brand.", tr: "Markanı taşıyan bir web sitesi." },
     summary: {
-      en: "From a first version shaped with AI to a fully custom, cinematic scroll experience: the websites your brand is seen through.",
-      tr: "Yapay zekâyla şekillenen ilk halinden tamamen özel, sinematik bir scroll deneyimine: markanın görüldüğü web siteleri.",
+      en: "From a first version shaped with AI to a fully custom, cinematic site or an online store: the place your brand is seen, kept up to date as it grows.",
+      tr: "Yapay zekâyla şekillenen ilk halinden tamamen özel, sinematik bir siteye ya da online mağazaya: markanın görüldüğü yer, marka büyüdükçe güncel kalır.",
     },
     categories: [
       {
-        id: "ai-builder",
-        name: { en: "AI website builder", tr: "Yapay zekâ ile site oluşturma" },
-        note: { en: "Describe your idea and shape a first version of your site.", tr: "Fikrini anlat, sitenin ilk halini şekillendir." },
+        id: "first-version",
+        name: { en: "AI-assisted first version", tr: "Yapay zekâ destekli ilk versiyon" },
+        note: { en: "Tell us about your brand and see a first version of your site take shape.", tr: "Markanı anlat, sitenin ilk halinin şekillendiğini gör." },
       },
       {
         id: "custom",
@@ -63,23 +64,23 @@ export const services: Service[] = [
         note: { en: "Designed and built around your brand, page by page.", tr: "Markana göre, sayfa sayfa tasarlanır ve geliştirilir." },
       },
       {
-        id: "3d",
-        name: { en: "3D experiences", tr: "3D deneyimler" },
-        note: { en: "Products and spaces visitors can turn, explore and step into.", tr: "Ziyaretçinin çevirip inceleyebileceği, içine girebileceği ürünler ve mekânlar." },
-      },
-      {
         id: "cinematic",
-        name: { en: "Cinematic scroll websites", tr: "Sinematik scroll siteleri" },
-        note: { en: "Stories told frame by frame as the visitor scrolls.", tr: "Ziyaretçi kaydırdıkça kare kare anlatılan hikâyeler." },
+        name: { en: "Cinematic websites", tr: "Sinematik web siteleri" },
+        note: { en: "Your story told frame by frame as the visitor scrolls.", tr: "Ziyaretçi kaydırdıkça kare kare anlatılan hikâyen." },
       },
       {
         id: "ecommerce",
         name: { en: "E-commerce", tr: "E-ticaret" },
-        note: { en: "Stores that show products well and make buying simple.", tr: "Ürünleri iyi gösteren, satın almayı kolaylaştıran mağazalar." },
+        note: { en: "Stores that show your products well and make buying simple.", tr: "Ürünlerini iyi gösteren, satın almayı kolaylaştıran mağazalar." },
+      },
+      {
+        id: "care",
+        name: { en: "Updates as you grow", tr: "Büyüdükçe güncellemeler" },
+        note: { en: "New pages, offers and content added as your brand moves on.", tr: "Markan ilerledikçe yeni sayfalar, teklifler ve içerikler eklenir." },
       },
     ],
-    cta: { label: { en: "Create my website", tr: "Web sitemi oluştur" }, href: "/#create" },
-    platformModule: { en: "Edit and publish your sites", tr: "Sitelerini düzenle ve yayınla" },
+    cta: { label: { en: "Start with SandySites", tr: "SandySites ile başla" }, href: "/#create" },
+    platformModule: { en: "Builds and updates your site from your brand memory", tr: "Siteni marka hafızandan kurar ve günceller" },
   },
   {
     id: "reach",
@@ -87,16 +88,21 @@ export const services: Service[] = [
     route: "/reach",
     index: "02",
     accent: { base: "#5b7a63", soft: "#e2e9df" },
-    tagline: { en: "Be found by the people looking for you.", tr: "Seni arayanlar seni bulsun." },
+    tagline: { en: "Be found and chosen by the people looking for you.", tr: "Seni arayanlar seni bulsun ve seçsin." },
     summary: {
-      en: "Search, ads and growth work that bring the right visitors to your brand, measured as they go.",
-      tr: "Markana doğru ziyaretçileri getiren arama, reklam ve büyüme çalışmaları; yol boyunca ölçülerek.",
+      en: "Ad creatives, ad funnels, SEO and campaigns that bring the right people to your brand and lead them to act, measured as they go.",
+      tr: "Markana doğru insanları getiren ve onları harekete geçiren reklam kreatifleri, reklam funnel'ları, SEO ve kampanyalar; yol boyunca ölçülerek.",
     },
     categories: [
       {
-        id: "google-ads",
-        name: { en: "Google Ads", tr: "Google Ads" },
-        note: { en: "Search and display campaigns planned around what your customers look for.", tr: "Müşterilerinin aradıklarına göre planlanan arama ve görüntülü reklam kampanyaları." },
+        id: "ad-creatives",
+        name: { en: "Ad creatives", tr: "Reklam kreatifleri" },
+        note: { en: "Images, videos and copy for your ads, in your brand's look and voice.", tr: "Markanın görünümü ve sesiyle reklamların için görseller, videolar ve metinler." },
+      },
+      {
+        id: "ad-funnels",
+        name: { en: "Ad funnels", tr: "Reklam funnel'ları" },
+        note: { en: "The path from an ad to a sale: landing pages, offers and follow-ups.", tr: "Reklamdan satışa giden yol: açılış sayfaları, teklifler ve takipler." },
       },
       {
         id: "seo-geo",
@@ -104,23 +110,18 @@ export const services: Service[] = [
         note: { en: "Visible in search engines and in the answers of AI assistants.", tr: "Arama motorlarında ve yapay zekâ asistanlarının yanıtlarında görünür olmak." },
       },
       {
-        id: "performance",
-        name: { en: "Performance marketing", tr: "Performans pazarlaması" },
-        note: { en: "Budgets placed where they bring results.", tr: "Bütçeyi sonuç getirdiği yere yerleştirmek." },
-      },
-      {
         id: "campaigns",
         name: { en: "Campaign management", tr: "Kampanya yönetimi" },
         note: { en: "Campaigns run, watched and adjusted week by week.", tr: "Kampanyaların haftadan haftaya yürütülmesi, izlenmesi ve ayarlanması." },
       },
       {
-        id: "analytics",
-        name: { en: "Growth analytics", tr: "Büyüme analitiği" },
-        note: { en: "Clear reports on what works and what to do next.", tr: "Neyin işe yaradığını ve sırada ne olduğunu gösteren net raporlar." },
+        id: "performance",
+        name: { en: "Performance reports", tr: "Performans raporları" },
+        note: { en: "Clear reports on what works, where the budget goes and what comes next.", tr: "Neyin işe yaradığını, bütçenin nereye gittiğini ve sırada ne olduğunu gösteren net raporlar." },
       },
     ],
-    cta: { label: { en: "Talk about your growth", tr: "Büyümeni konuşalım" }, href: "/#contact" },
-    platformModule: { en: "Campaigns and their results", tr: "Kampanyalar ve sonuçları" },
+    cta: { label: { en: "Start with SandyReach", tr: "SandyReach ile başla" }, href: "/#create" },
+    platformModule: { en: "Plans ads and search from what your brand already knows", tr: "Reklam ve aramayı markanın bildiklerinden planlar" },
   },
   {
     id: "presence",
@@ -128,40 +129,40 @@ export const services: Service[] = [
     route: "/presence",
     index: "03",
     accent: { base: "#a5645a", soft: "#f0e0da" },
-    tagline: { en: "A brand people recognise, wherever it appears.", tr: "Göründüğü her yerde tanınan bir marka." },
+    tagline: { en: "A name, a face and a voice people remember.", tr: "Akılda kalan bir isim, bir yüz ve bir ses." },
     summary: {
-      en: "Identity, strategy and social presence shaped as one, so your brand looks and sounds like itself everywhere.",
-      tr: "Kimlik, strateji ve sosyal medya varlığı tek bir bütün olarak; markan her yerde kendisi gibi görünsün, kendisi gibi konuşsun.",
+      en: "Your brand name, logo, corporate identity and social media content, shaped as one so your brand looks and sounds like itself everywhere.",
+      tr: "Marka ismin, logon, kurumsal kimliğin ve sosyal medya içeriklerin tek bir bütün olarak; markan her yerde kendisi gibi görünsün, kendisi gibi konuşsun.",
     },
     categories: [
       {
+        id: "brand-name",
+        name: { en: "Brand name", tr: "Marka ismi" },
+        note: { en: "A name that is easy to say, easy to remember and fits what you do.", tr: "Söylemesi ve hatırlaması kolay, yaptığın işe uyan bir isim." },
+      },
+      {
+        id: "logo",
+        name: { en: "Logo", tr: "Logo" },
+        note: { en: "A mark that is unmistakably yours, on every size and surface.", tr: "Her boyutta ve her yüzeyde tartışmasız sana ait bir işaret." },
+      },
+      {
         id: "identity",
-        name: { en: "Logo & brand identity", tr: "Logo ve marka kimliği" },
-        note: { en: "A mark and a character that are unmistakably yours.", tr: "Tartışmasız sana ait bir işaret ve karakter." },
+        name: { en: "Corporate identity", tr: "Kurumsal kimlik" },
+        note: { en: "Colours, type, imagery and guidelines that hold everything together.", tr: "Her şeyi bir arada tutan renkler, yazı karakterleri, görseller ve kurallar." },
       },
       {
-        id: "strategy",
-        name: { en: "Brand strategy", tr: "Marka stratejisi" },
-        note: { en: "What your brand stands for, who it speaks to and how.", tr: "Markanın neyi temsil ettiği, kime ve nasıl seslendiği." },
-      },
-      {
-        id: "instagram",
-        name: { en: "Instagram management", tr: "Instagram yönetimi" },
-        note: { en: "Your account planned, posted and looked after.", tr: "Hesabının planlanması, paylaşımların yapılması ve takibi." },
+        id: "voice",
+        name: { en: "Brand strategy & voice", tr: "Marka stratejisi ve dili" },
+        note: { en: "What your brand stands for, who it speaks to and how it sounds.", tr: "Markanın neyi temsil ettiği, kime seslendiği ve nasıl konuştuğu." },
       },
       {
         id: "social-content",
         name: { en: "Social media content", tr: "Sosyal medya içerikleri" },
-        note: { en: "Posts, stories and short videos in your brand's voice.", tr: "Markanın sesiyle gönderiler, hikâyeler ve kısa videolar." },
-      },
-      {
-        id: "visual-identity",
-        name: { en: "Visual identity", tr: "Görsel kimlik" },
-        note: { en: "Colours, type and imagery that hold everything together.", tr: "Her şeyi bir arada tutan renkler, yazı karakterleri ve görseller." },
+        note: { en: "Posts, stories and short videos planned and made in your brand's voice.", tr: "Markanın sesiyle planlanan ve hazırlanan gönderiler, hikâyeler ve kısa videolar." },
       },
     ],
-    cta: { label: { en: "Talk about your brand", tr: "Markanı konuşalım" }, href: "/#contact" },
-    platformModule: { en: "Brand assets and content", tr: "Marka varlıkları ve içerikler" },
+    cta: { label: { en: "Start with SandyPresence", tr: "SandyPresence ile başla" }, href: "/#create" },
+    platformModule: { en: "Keeps your name, identity and voice consistent", tr: "İsmini, kimliğini ve dilini tutarlı tutar" },
   },
   {
     id: "flow",
@@ -169,31 +170,31 @@ export const services: Service[] = [
     route: "/flow",
     index: "04",
     accent: { base: "#4b6f8c", soft: "#dfe7ee" },
-    tagline: { en: "Work that runs itself, so your team doesn't have to.", tr: "Kendi kendine işleyen işler; ekibin uğraşmasın diye." },
+    tagline: { en: "The work behind your brand, kept moving.", tr: "Markanın arkasındaki işler, aksamadan sürer." },
     summary: {
-      en: "AI agents and automations that take on the repetitive work around your brand and connect the tools you already use.",
-      tr: "Markanın etrafındaki tekrar eden işleri üstlenen, kullandığın araçları birbirine bağlayan yapay zekâ ajanları ve otomasyonlar.",
+      en: "Automations that take on the repetitive work around your brand, and agents that work together from its memory instead of starting from zero.",
+      tr: "Markanın etrafındaki tekrar eden işleri üstlenen otomasyonlar ve sıfırdan başlamak yerine markanın hafızasından birlikte çalışan ajanlar.",
     },
     categories: [
       {
-        id: "agents",
-        name: { en: "AI agents", tr: "Yapay zekâ ajanları" },
-        note: { en: "Assistants that answer, sort and follow up for you.", tr: "Senin yerine yanıtlayan, düzenleyen ve takip eden asistanlar." },
+        id: "team",
+        name: { en: "A coordinated team", tr: "Koordineli bir ekip" },
+        note: { en: "Agents that hand work to each other, not separate tools you have to connect.", tr: "Birbirine iş devreden ajanlar; senin bağlaman gereken ayrı araçlar değil." },
       },
       {
-        id: "workflows",
-        name: { en: "Workflow automation", tr: "İş akışı otomasyonu" },
-        note: { en: "Routine steps that happen on their own, in the right order.", tr: "Doğru sırayla, kendiliğinden gerçekleşen rutin adımlar." },
+        id: "memory",
+        name: { en: "Brand memory", tr: "Marka hafızası" },
+        note: { en: "Your strategy, past decisions and files, kept where every piece of work starts.", tr: "Stratejin, geçmiş kararların ve dosyaların; her işin başladığı yerde durur." },
       },
       {
         id: "content",
-        name: { en: "Content automation", tr: "İçerik otomasyonu" },
-        note: { en: "Drafts, variations and translations prepared for review.", tr: "Onayına hazır taslaklar, varyasyonlar ve çeviriler." },
+        name: { en: "Content & social automation", tr: "İçerik ve sosyal medya otomasyonu" },
+        note: { en: "Drafts, scheduling and publishing kept moving, with you approving.", tr: "Taslaklar, planlama ve yayınlama aksamadan sürer; onay sende." },
       },
       {
-        id: "social",
-        name: { en: "Social media automation", tr: "Sosyal medya otomasyonu" },
-        note: { en: "Scheduling, publishing and replies kept moving.", tr: "Planlama, yayınlama ve yanıtların aksamadan sürmesi." },
+        id: "workflows",
+        name: { en: "Sales & workflow automation", tr: "Satış ve iş akışı otomasyonu" },
+        note: { en: "Leads, replies and follow-ups that happen on their own, in the right order.", tr: "Doğru sırayla kendiliğinden ilerleyen talepler, yanıtlar ve takipler." },
       },
       {
         id: "integrations",
@@ -201,8 +202,8 @@ export const services: Service[] = [
         note: { en: "Your tools connected, so information goes where it is needed.", tr: "Araçların birbirine bağlı; bilgi ihtiyaç duyulan yere gider." },
       },
     ],
-    cta: { label: { en: "Talk about automation", tr: "Otomasyonu konuşalım" }, href: "/#contact" },
-    platformModule: { en: "Agents and automations", tr: "Ajanlar ve otomasyonlar" },
+    cta: { label: { en: "Start with SandyFlow", tr: "SandyFlow ile başla" }, href: "/#create" },
+    platformModule: { en: "Connects the team and runs the routine work", tr: "Ekibi birbirine bağlar, rutin işleri yürütür" },
   },
 ];
 

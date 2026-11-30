@@ -1,0 +1,175 @@
+/**
+ * The brand and service start ("Let's build your brand", components/site/CreateFlow.tsx):
+ * which steps a visitor goes through, what they can choose (a bundle from
+ * lib/ecosystem/plans.ts, or one service from lib/ecosystem/services.ts), and the draft of
+ * their answers kept on this device.
+ *
+ * There is no backend: nothing is sent. The answers are saved in this browser only
+ * (localStorage, `draftKey`), so nothing is lost before accounts and subscriptions open at
+ * launch. Only CreateFlow imports this file, so the offer's data stays out of the journey's
+ * first load.
+ */
+import { bundles, type Plan, type PlanId } from "@/lib/ecosystem/plans";
+import { services, type ServiceId } from "@/lib/ecosystem/services";
+import type { Localized } from "@/lib/i18n/types";
+import type { DesignStyle, SiteType } from "@/lib/site/create";
+
+/**
+ * The steps, in order. The website steps ("site", "style") are only there when the choice
+ * includes SandySites; "brief" is the wide writing field over the video; "summary" ends.
+ */
+export type StartStep = "brand" | "need" | "site" | "style" | "brief" | "summary";
+
+/** What the visitor chose: a bundle, or one service on its own. */
+export type StartChoice = { kind: "bundle"; id: PlanId } | { kind: "single"; id: ServiceId };
+
+export function chosenServices(choice: StartChoice | null): ServiceId[] {
+  if (!choice) return [];
+  if (choice.kind === "single") return [choice.id];
+  return bundles.find((b) => b.id === choice.id)?.services ?? [];
+}
+
+export function stepsFor(choice: StartChoice | null): StartStep[] {
+  const site = chosenServices(choice).includes("sites");
+  return site ? ["brand", "need", "site", "style", "brief", "summary"] : ["brand", "need", "brief", "summary"];
+}
+
+/**
+ * One service as a plan of its own: its tagline as the pitch, its first three areas as
+ * what the customer gets. No price yet (formatPrice says so).
+ */
+export const singlePlans: Plan[] = services.map((s) => ({
+  id: s.id,
+  kind: "single",
+  name: { en: s.name, tr: s.name },
+  pitch: s.tagline,
+  services: [s.id],
+  outcomes: s.categories.slice(0, 3).map((c) => c.name),
+  price: null,
+}));
+
+export function planFor(choice: StartChoice | null): Plan | undefined {
+  if (!choice) return undefined;
+  return (choice.kind === "bundle" ? bundles : singlePlans).find((p) => p.id === choice.id);
+}
+
+export { bundles };
+
+/** The answers, as saved on this device. */
+export type StartDraft = {
+  /** Bumped if the shape changes; an older draft is then ignored. */
+  v: 1;
+  /** When it was last saved (ISO 8601). */
+  savedAt: string;
+  brand: { name: string; needsName: boolean };
+  sector: string | null;
+  /** The industry written in when none of the list fits ("other"). */
+  sectorOther: string;
+  choice: StartChoice | null;
+  /** Only meaningful when the choice includes SandySites. */
+  site: SiteType | null;
+  style: DesignStyle | null;
+  /** "Tell us about your brand", in their own words. */
+  brief: string;
+  /** They reached the summary at least once (it opens there next time). */
+  finished: boolean;
+};
+
+export const draftKey = "sandy-start-draft";
+
+export function emptyDraft(): StartDraft {
+  return {
+    v: 1,
+    savedAt: "",
+    brand: { name: "", needsName: false },
+    sector: null,
+    sectorOther: "",
+    choice: null,
+    site: null,
+    style: null,
+    brief: "",
+    finished: false,
+  };
+}
+
+/** The saved answers, or empty ones (none saved, storage blocked, or an unknown shape). */
+export function loadDraft(): StartDraft {
+  try {
+    const raw = window.localStorage.getItem(draftKey);
+    if (!raw) return emptyDraft();
+    const d = JSON.parse(raw) as Partial<StartDraft>;
+    if (d?.v !== 1) return emptyDraft();
+    return { ...emptyDraft(), ...d, brand: { ...emptyDraft().brand, ...d.brand } };
+  } catch {
+    return emptyDraft();
+  }
+}
+
+/** Saves the answers on this device; false if the browser doesn't allow it. */
+export function saveDraft(draft: Omit<StartDraft, "v" | "savedAt">): boolean {
+  try {
+    const full: StartDraft = { ...draft, v: 1, savedAt: new Date().toISOString() };
+    window.localStorage.setItem(draftKey, JSON.stringify(full));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether this browser lets anything be saved on this device (private modes may not). */
+export function storageAvailable(): boolean {
+  try {
+    const probe = `${draftKey}-probe`;
+    window.localStorage.setItem(probe, "1");
+    window.localStorage.removeItem(probe);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearDraft() {
+  try {
+    window.localStorage.removeItem(draftKey);
+  } catch {
+    // Nothing saved, or storage blocked: nothing to clear.
+  }
+}
+
+type Copy = Localized;
+
+export const startCopy = {
+  progress: { en: "Step {n} of {total}", tr: "Adım {n} / {total}" },
+  brandLabel: { en: "Your brand's name", tr: "Markanızın adı" },
+  brandPlaceholder: { en: "e.g. Olive & Clay", tr: "Örn. Zeytin & Kil" },
+  needName: { en: "I need a name: Sandy will help find one", tr: "Bir isme ihtiyacım var: Sandy bulmama yardım etsin" },
+  needTitle: { en: "What does your brand need?", tr: "Markanızın neye ihtiyacı var?" },
+  needLegend: { en: "Choose a bundle or a single service", tr: "Bir paket ya da tek bir hizmet seçin" },
+  modeBundle: { en: "A bundle", tr: "Bir paket" },
+  modeSingle: { en: "Just one service", tr: "Tek bir hizmet" },
+  bundleNote: {
+    en: "Services in a bundle share one brand memory and work as one team.",
+    tr: "Paketteki hizmetler tek bir marka hafızasını paylaşır, tek ekip gibi çalışır.",
+  },
+  singleNote: { en: "Start with one; add the others whenever you're ready.", tr: "Biriyle başlayın; diğerlerini hazır olduğunuzda ekleyin." },
+  suggested: { en: "Suggested", tr: "Önerilen" },
+  summaryTitle: { en: "Your brand, in a few lines.", tr: "Markanız, birkaç satırda." },
+  rowBrand: { en: "Brand", tr: "Marka" },
+  rowIndustry: { en: "Industry", tr: "Sektör" },
+  rowNeed: { en: "What you need", tr: "İhtiyacınız" },
+  rowSite: { en: "Website", tr: "Web sitesi" },
+  rowStyle: { en: "Design style", tr: "Tasarım tarzı" },
+  rowBrief: { en: "About your brand", tr: "Markanız hakkında" },
+  nameWanted: { en: "Sandy will help you find a name", tr: "İsmi Sandy ile birlikte bulacağız" },
+  savedNote: {
+    en: "Accounts and subscriptions open at launch. Nothing has been sent: your answers are saved on this device, so you can pick up where you left off.",
+    tr: "Hesaplar ve abonelikler lansmanda açılıyor. Hiçbir şey gönderilmedi: cevaplarınız bu cihazda saklandı, kaldığınız yerden devam edebilirsiniz.",
+  },
+  unsavedNote: {
+    en: "Accounts and subscriptions open at launch. Nothing has been sent, and this browser doesn't allow saving your answers on this device: keep this page open or note them down.",
+    tr: "Hesaplar ve abonelikler lansmanda açılıyor. Hiçbir şey gönderilmedi; bu tarayıcı cevaplarınızı bu cihazda saklamaya izin vermiyor: bu sayfayı açık tutun ya da not alın.",
+  },
+  edit: { en: "Edit answers", tr: "Cevapları düzenle" },
+  clear: { en: "Clear my answers", tr: "Cevaplarımı sil" },
+  explore: { en: "Explore the services", tr: "Hizmetleri keşfedin" },
+} satisfies Record<string, Copy>;

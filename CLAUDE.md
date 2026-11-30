@@ -1,9 +1,12 @@
 # Sandy Labs
 
-Premium website creation studio. This repo is the marketing site (Next.js 16 App Router,
-React 19, TypeScript, Tailwind CSS v4, Lenis + GSAP ScrollTrigger; Lucide and Motion are
-installed but currently unused). The AI
-generation backend, auth, payments, database and publishing are later stages: never fake them.
+A subscription-based platform for creating and growing digital brands: each customer gets
+their brand's own digital agency (brand name, logo, identity, website, social content, ad
+creatives and funnels, SEO, automation), coordinated agents working from one brand memory.
+This repo is the public site (Next.js 16.4 App Router, React 19, TypeScript, Tailwind CSS v4,
+Lenis + GSAP ScrollTrigger, Motion; Lucide installed but unused). Accounts, the brand
+workspace, agents, billing and the database are the next stage (`docs/saas-architecture.md`):
+never fake them.
 
 ## Communication
 
@@ -19,6 +22,8 @@ npm run dev        # http://localhost:3000
 npm run build
 npm run lint
 npm run typecheck
+npm run test:e2e   # builds, starts on :3100, runs the Playwright tests (tests/e2e)
+npm run test:e2e:run  # the tests only, against a running build
 ```
 
 ## Design workflow
@@ -92,19 +97,22 @@ Rules:
   `build-journey.sh`); cloud A (880–1072) covers both cuts and opens on the open sea, its line (04)
   still in the middle, shown only where the cloud is behind it; cloud B (2166–2458) carries line 06
   the same way and opens at frame 2458, line 07 comes with the snowboarder. Lines are paced
-  for reading (in ~0.6 s, 2.2–3.4 s, out ~0.5 s at a calm scroll; README "Reading rhythm"); the closing line and its CTA stand on the left. The closing CTA (and the menu's) opens
-  "Create my website" (`components/site/CreateFlow.tsx`, `lib/site/create.ts`): the night plays back
-  to morning and the steps open (1. industry, 2. kind of website, its choices per industry in
-  `sitesFor`, 3. design style as moving previews, `StylePreview.tsx`, 4. the dream website in a
-  wide writing field over a silent video, `public/media/create`, release `create-video-2`);
-  nothing is sent (no backend), so step 4's Send isn't wired yet. `/studio` is the Story Studio (layout editor, not linked):
+  for reading (in ~0.6 s, 2.2–3.4 s, out ~0.5 s at a calm scroll; README "Reading rhythm"); the closing line and its CTA stand on the left. The closing CTA (and the menu's, and any
+  `/#create` link) opens the brand start flow (`components/site/CreateFlow.tsx`, steps and copy in
+  `lib/site/start.ts` and `lib/site/create.ts`): the night plays back to morning and the steps open
+  (1. brand name or "I need a name" + industry, 2. a bundle or one service from
+  `lib/ecosystem/plans.ts`, 3–4. website kind and design style only when SandySites is included,
+  then the brief in a wide writing field over a silent video, `public/media/create`, release
+  `create-video-2`, and a summary). Nothing is sent (no backend): the answers are saved on the
+  device (`localStorage` "sandy-start-draft", versioned) and the summary says so. `/studio` is the Story Studio (layout editor, not linked):
   its saved `lib/journey/story-layout.json` is applied over `story.ts` (`storyStore.ts`);
   when the user sends one, commit it as that file.
   A white loading screen (`LoadingScreen.tsx`, the mark's lines running) comes first.
   The opening (`components/site/IntroGate.tsx`: logo + start button over drifting clouds (`IntroClouds.tsx`, they go down with the camera on start), scroll held until
   start, scroll before it does nothing; the film runs quickly to the first phrase, then a "Scroll"
-  hint shows) hands over to the header (`SiteHeader.tsx`: "Contact us" top left (unwired), mark top centre, two-line menu with
-  Home and Create my website) and the progress line that replaces the scrollbar (`ScrollProgress.tsx`). Logo paths: `lib/brand/logo.ts` (traced from
+  hint shows) hands over to the header (`SiteHeader.tsx`: "Contact us" top left (to #contact), mark top
+  centre, menu with Home, the sections, Build Your Brand, the four services and EN/TR) and the
+  progress line that replaces the scrollbar (`ScrollProgress.tsx`). Logo paths: `lib/brand/logo.ts` (traced from
   `design/brand/sandy-labs-logo.jpg`).
   Shooting stars cross the night at the end now and then (`components/journey/ShootingStars.tsx`).
 - After the journey (Phase 1, ecosystem foundation; README "After the journey"): the introduction
@@ -116,7 +124,24 @@ Rules:
   Links go through `SmartLink` (`/#section` loads home there, `/#create` opens Create my website).
   The progress line follows the journey only. Accounts, workspaces, Sandy Dashboard: later phases,
   not built (`plannedRoutes` in `lib/site/nav.ts`).
-  `JourneyDebug` is a tuning panel, shown only with `?debug` in the URL.
+  Home: introduction (valley), ecosystem, how it works, plans (`HomePlans.tsx`: bundles from
+  `plans.ts`, prices `null` → "Pricing announced at launch", never invented), Sandy Platform
+  (brand memory + one team, in development), about, contact. Service pages show what the service
+  covers and how to subscribe (alone, or in which bundles).
+  `JourneyDebug` is a tuning panel, shown only with `?debug` in the URL (also the test hooks
+  `__journey`, `__jump`, `__pace.scrollFor`).
+- Film media loading: each size downloads only a window around the position (`readAheadSeconds`
+  45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone
+  cost ~12 MB instead of ~29 MB; the rest follows the scroll.
+- Security: headers and CSP in `next.config.ts` (all same-origin; inline allowed for Next's
+  static pages; dev adds eval/websocket). Check the CSP when adding any external service.
+  `proxy.ts`: `/studio` is open in development, 404 in production unless `STUDIO_PASSWORD` is set
+  on the server (then HTTP Basic auth).
+- Tests: Playwright (`playwright.config.ts`, `tests/e2e`): the journey's lines at their moments
+  (EN/TR), cloud A, the jump beat, headers, the Studio lock, home sections, service pages, the
+  start flow; desktop and phone projects. Run them before every push.
+- Unused media from the previous site: `public/media/intro` (~129 MB) and `public/media/hero`
+  (~0.7 MB); only `scripts/intro/` refers to them. Don't delete without the owner's approval.
 
 ## Code conventions
 

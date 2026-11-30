@@ -8,11 +8,12 @@
  */
 import type { Localized } from "@/lib/i18n/types";
 
-export type HomeSectionId = "introduction" | "ecosystem" | "platform" | "about" | "contact";
+export type HomeSectionId = "introduction" | "ecosystem" | "plans" | "platform" | "about" | "contact";
 
 export const homeSections: { id: HomeSectionId; label: Localized }[] = [
   { id: "introduction", label: { en: "Sandy Labs", tr: "Sandy Labs" } },
   { id: "ecosystem", label: { en: "Ecosystem", tr: "Ekosistem" } },
+  { id: "plans", label: { en: "Plans", tr: "Paketler" } },
   { id: "platform", label: { en: "Platform", tr: "Platform" } },
   { id: "about", label: { en: "About", tr: "Hakkımızda" } },
   { id: "contact", label: { en: "Contact", tr: "İletişim" } },

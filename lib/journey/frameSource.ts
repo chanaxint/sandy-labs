@@ -68,6 +68,13 @@ export type FrameSourceOptions = {
   maxBufferedBytes: number;
   /** Parallel downloads. */
   connections: number;
+  /**
+   * Film seconds around the position that are downloaded: ahead of the scroll (in the
+   * direction it moves) and behind it. Farther parts wait until the scroll comes nearer,
+   * so a visitor who hasn't scrolled far hasn't downloaded the whole film.
+   */
+  readAheadSeconds: number;
+  readBehindSeconds: number;
 };
 
 export class FrameSource {
@@ -314,8 +321,15 @@ export class FrameSource {
   private nextChunk(): Chunk | undefined {
     let best: Chunk | undefined;
     let bestScore = Infinity;
+    // Only within the read window around the position (in this encode's frames).
+    const here = Math.round(this.target);
+    const fps = this.index.fps;
+    const ahead = this.options.readAheadSeconds * fps;
+    const behind = this.options.readBehindSeconds * fps;
+    const lo = this.direction > 0 ? here - behind : here - ahead;
+    const hi = this.direction > 0 ? here + ahead : here + behind;
     this.chunks.forEach((c, i) => {
-      if (c.state !== "idle") return;
+      if (c.state !== "idle" || c.last < lo || c.first > hi) return;
       const score = this.chunkScore(i);
       if (score < bestScore) {
         bestScore = score;

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ArrowUp, CircleCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLang } from "@/lib/i18n/lang";
@@ -8,6 +8,9 @@ import { filmStatus } from "@/lib/journey/film";
 import { goToFrame } from "@/lib/journey/navigate";
 import { MorningSky } from "@/components/site/MorningSky";
 import { StylePreview } from "@/components/site/StylePreview";
+import { SmartLink } from "@/components/ui/SmartLink";
+import { getService, type ServiceId } from "@/lib/ecosystem/services";
+import { formatPrice } from "@/lib/ecosystem/plans";
 import {
   createCopy,
   createStore,
@@ -21,6 +24,20 @@ import {
   type SiteType,
 } from "@/lib/site/create";
 import { holdScroll, releaseScroll } from "@/lib/site/intro";
+import {
+  bundles,
+  chosenServices,
+  clearDraft,
+  loadDraft,
+  planFor,
+  saveDraft,
+  singlePlans,
+  startCopy,
+  stepsFor,
+  storageAvailable,
+  type StartChoice,
+  type StartStep,
+} from "@/lib/site/start";
 import { gsap, prefersReducedMotion } from "@/lib/scroll/engine";
 
 /** Seconds the night takes to turn back into morning. */
@@ -30,10 +47,11 @@ const nightFrame = 5040;
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /**
- * "Create my website": the night turns back into morning and the steps open over the
- * morning sky (1. the industry, 2. the kind of website, 3. the design style); for the
- * last (4. the dream website, in the visitor's words) the card gives way to a wide
- * writing field over a video. The film plays its dusk backwards by itself (the scroll position is
+ * "Let's build your brand": the night turns back into morning and the steps open over the
+ * morning sky (the brand, what it needs, and with SandySites the kind of website and the
+ * design style: lib/site/start.ts `stepsFor`); for "Tell us about your brand" the card
+ * gives way to a wide writing field over a video, then a summary closes in the card.
+ * Nothing is sent (no backend): the answers are saved on this device. The film plays its dusk backwards by itself (the scroll position is
  * animated, scroll held), a warm dawn light rises from the horizon on the way, and the
  * story's lines and the shooting stars step aside (`create-mode`, app/globals.css).
  * There is no way back to the night from it: it stays until the menu takes the visitor
@@ -96,21 +114,62 @@ export function CreateFlow() {
   );
 }
 
-/** The card, and the step in it: the answers are kept while going back and forth. */
+/**
+ * The card, and the step in it: the answers are kept while going back and forth, and saved
+ * on this device as they change (lib/site/start.ts), so a visitor coming back finds them.
+ */
 function CreateSteps() {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-  const [sector, setSector] = useState<string | null>(null);
+  const { lang } = useLang();
+  // Read once, as the steps open (client only: they open after the morning run).
+  const [draft] = useState(loadDraft);
+  const [brandName, setBrandName] = useState(draft.brand.name);
+  const [needsName, setNeedsName] = useState(draft.brand.needsName);
+  const [sector, setSector] = useState<string | null>(draft.sector);
   /** The industry written in when none of the list fits ("other"). */
-  const [other, setOther] = useState("");
-  const [site, setSite] = useState<SiteType | null>(null);
-  const [style, setStyle] = useState<DesignStyle | null>(null);
-  /** Step 4: the dream website, in the visitor's own words. */
-  const [dream, setDream] = useState("");
+  const [other, setOther] = useState(draft.sectorOther);
+  const [choice, setChoice] = useState<StartChoice | null>(draft.choice);
+  const [site, setSite] = useState<SiteType | null>(draft.site);
+  const [style, setStyle] = useState<DesignStyle | null>(draft.style);
+  /** "Tell us about your brand", in the visitor's own words. */
+  const [brief, setBrief] = useState(draft.brief);
+  const [finished, setFinished] = useState(draft.finished);
+  const [step, setStep] = useState<StartStep>(draft.finished ? "summary" : "brand");
+  /** Whether this browser lets the answers be saved on this device. */
+  const [saved] = useState(storageAvailable);
 
-  // Steps 1–3 in the card; step 4 leaves it for a wide writing field over a video.
+  // Saved as they change (nothing is sent: there is no backend).
+  useEffect(() => {
+    saveDraft({ brand: { name: brandName, needsName }, sector, sectorOther: other, choice, site, style, brief, finished });
+  }, [brandName, needsName, sector, other, choice, site, style, brief, finished]);
+
+  const order = stepsFor(choice);
+  const at = order.indexOf(step);
+  const go = (delta: 1 | -1) => () => {
+    const next = order[at + delta];
+    if (!next) return;
+    if (next === "summary") setFinished(true);
+    setStep(next);
+  };
+  const reset = () => {
+    clearDraft();
+    setBrandName("");
+    setNeedsName(false);
+    setSector(null);
+    setOther("");
+    setChoice(null);
+    setSite(null);
+    setStyle(null);
+    setBrief("");
+    setFinished(false);
+    setStep("brand");
+  };
+
+  // The steps before "brief" in the card; "brief" leaves it for a wide writing field over
+  // a video; the summary comes back to the card.
+  const counted = order.length - 1;
   return (
     <AnimatePresence mode="wait">
-      {step < 4 ? (
+      {step !== "brief" ? (
         <div key="card" className="fixed inset-0 z-40 grid place-items-center px-4 pt-20 pb-6 md:pt-24">
           <m.div
             role="dialog"
@@ -123,6 +182,11 @@ function CreateSteps() {
             exit={{ opacity: 0, y: 18, scale: 0.98 }}
             transition={{ duration: 0.6, ease }}
           >
+            {step !== "summary" ? (
+              <p className="mb-3 text-[0.74rem] font-medium tracking-[0.16em] text-snow/70 uppercase">
+                {startCopy.progress[lang].replace("{n}", String(at + 1)).replace("{total}", String(counted))}
+              </p>
+            ) : null}
             {/* One step leaves to the side, the next comes in from the other. */}
             <AnimatePresence mode="wait" initial={false}>
               <m.div
@@ -132,8 +196,12 @@ function CreateSteps() {
                 exit={{ opacity: 0, x: -24 }}
                 transition={{ duration: 0.35, ease }}
               >
-                {step === 1 ? (
-                  <SectorStep
+                {step === "brand" ? (
+                  <BrandStep
+                    brandName={brandName}
+                    setBrandName={setBrandName}
+                    needsName={needsName}
+                    setNeedsName={setNeedsName}
                     sector={sector}
                     setSector={(id) => {
                       if (id !== sector) setSite(null);
@@ -141,25 +209,35 @@ function CreateSteps() {
                     }}
                     other={other}
                     setOther={setOther}
-                    onNext={() => setStep(2)}
+                    onNext={go(1)}
                   />
-                ) : step === 2 ? (
-                  <SiteStep
-                    sector={sector ?? "other"}
-                    site={site}
-                    setSite={setSite}
-                    onBack={() => setStep(1)}
-                    onNext={() => setStep(3)}
-                  />
+                ) : step === "need" ? (
+                  <NeedStep choice={choice} setChoice={setChoice} onBack={go(-1)} onNext={go(1)} />
+                ) : step === "site" ? (
+                  <SiteStep sector={sector ?? "other"} site={site} setSite={setSite} onBack={go(-1)} onNext={go(1)} />
+                ) : step === "style" ? (
+                  <StyleStep style={style} setStyle={setStyle} onBack={go(-1)} onNext={go(1)} />
                 ) : (
-                  <StyleStep style={style} setStyle={setStyle} onBack={() => setStep(2)} onNext={() => setStep(4)} />
+                  <SummaryStep
+                    brandName={brandName}
+                    needsName={needsName}
+                    sector={sector}
+                    other={other}
+                    choice={choice}
+                    site={site}
+                    style={style}
+                    brief={brief}
+                    saved={saved}
+                    onEdit={() => setStep("brand")}
+                    onClear={reset}
+                  />
                 )}
               </m.div>
             </AnimatePresence>
           </m.div>
         </div>
       ) : (
-        <DreamStep key="dream" dream={dream} setDream={setDream} onBack={() => setStep(3)} />
+        <DreamStep key="dream" dream={brief} setDream={setBrief} onBack={go(-1)} onNext={go(1)} />
       )}
     </AnimatePresence>
   );
@@ -176,10 +254,12 @@ function StepTitle({ children, delay }: { children: string; delay: number }) {
   );
 }
 
-/** Focus on the step's chosen answer, or its first, as it comes in. */
+/** Focus on the step's own first place (`data-autofocus`), or its chosen answer, or its first, as it comes in. */
 function useStepFocus() {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const own = box.current?.querySelector<HTMLElement>("[data-autofocus]:not(:disabled)");
+    if (own) return own.focus({ preventScroll: true });
     const radios = box.current?.querySelectorAll<HTMLInputElement>("input[type=radio]");
     const chosen = radios && [...radios].find((r) => r.checked);
     (chosen ?? radios?.[0])?.focus({ preventScroll: true });
@@ -190,14 +270,22 @@ function useStepFocus() {
 const continueClass =
   "select-dark flex w-full items-center justify-center gap-2 rounded-full bg-snow py-3.5 font-medium text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40";
 
-/** 1. Which industry. */
-function SectorStep({
+/** 1. The brand: its name (or a wish for one), and its industry. */
+function BrandStep({
+  brandName,
+  setBrandName,
+  needsName,
+  setNeedsName,
   sector,
   setSector,
   other,
   setOther,
   onNext,
 }: {
+  brandName: string;
+  setBrandName: (v: string) => void;
+  needsName: boolean;
+  setNeedsName: (v: boolean) => void;
   sector: string | null;
   setSector: (id: string) => void;
   other: string;
@@ -222,10 +310,37 @@ function SectorStep({
   }, [sector]);
 
   const t = createCopy;
-  const ready = sector !== null && (sector !== "other" || other.trim() !== "");
+  const named = needsName || brandName.trim() !== "";
+  const ready = named && sector !== null && (sector !== "other" || other.trim() !== "");
   return (
     <div ref={box}>
       <StepTitle delay={0.3}>{t.title[lang]}</StepTitle>
+
+      <div className="mt-6">
+        <label htmlFor="brand-name" className="mb-2.5 block text-[1.02rem] text-snow/90">
+          {startCopy.brandLabel[lang]}
+        </label>
+        <div className="grid gap-2 sm:grid-cols-[1fr_auto] md:gap-2.5">
+          <input
+            id="brand-name"
+            data-autofocus
+            type="text"
+            name="brand-name"
+            value={brandName}
+            onChange={(e) => setBrandName(e.target.value)}
+            disabled={needsName}
+            placeholder={startCopy.brandPlaceholder[lang]}
+            maxLength={60}
+            autoComplete="organization"
+            className="min-h-[3.4rem] rounded-2xl border border-snow/30 bg-transparent px-4 text-[1rem] text-snow transition-[border-color,opacity] placeholder:text-snow/60 hover:border-snow/60 focus:border-snow focus:outline-none disabled:opacity-40 md:min-h-[3.6rem]"
+          />
+          <label className="create-option sm:max-w-[17rem]">
+            <input type="checkbox" checked={needsName} onChange={(e) => setNeedsName(e.target.checked)} className="peer sr-only" />
+            <span className="text-[0.88rem]">{startCopy.needName[lang]}</span>
+            <CircleCheck aria-hidden className="size-[18px] shrink-0 opacity-0 transition-opacity peer-checked:opacity-100" strokeWidth={1.6} />
+          </label>
+        </div>
+      </div>
 
       <fieldset className="mt-6">
         <legend className="mb-4 text-[1.02rem] text-snow/90">{t.question[lang]}</legend>
@@ -300,7 +415,82 @@ function SectorStep({
   );
 }
 
-/** 2. What kind of website: the choices that fit the industry, best first. */
+/** 2. What the brand needs: a bundle (the suggested one marked), or just one service. */
+function NeedStep({
+  choice,
+  setChoice,
+  onBack,
+  onNext,
+}: {
+  choice: StartChoice | null;
+  setChoice: (c: StartChoice) => void;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  const { lang } = useLang();
+  const box = useStepFocus();
+  const t = startCopy;
+  /** Which list shows; a choice made in the other one stays until another is picked. */
+  const [mode, setMode] = useState<StartChoice["kind"]>(choice?.kind ?? "bundle");
+  const plans = mode === "bundle" ? bundles : singlePlans;
+  return (
+    <div ref={box}>
+      <StepTitle delay={0.1}>{t.needTitle[lang]}</StepTitle>
+
+      <div role="group" aria-label={t.needLegend[lang]} className="mt-5 inline-flex rounded-full border border-snow/30 p-1">
+        {(["bundle", "single"] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={mode === k}
+            onClick={() => setMode(k)}
+            className={`rounded-full px-4 py-2 text-[0.9rem] transition-colors ${mode === k ? "bg-snow font-medium text-ink" : "text-snow/85 hover:text-snow"}`}
+          >
+            {k === "bundle" ? t.modeBundle[lang] : t.modeSingle[lang]}
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 text-[0.88rem] text-snow/75">{mode === "bundle" ? t.bundleNote[lang] : t.singleNote[lang]}</p>
+
+      <fieldset className="mt-4">
+        <legend className="sr-only">{mode === "bundle" ? t.modeBundle[lang] : t.modeSingle[lang]}</legend>
+        <div key={mode} className={`create-types grid gap-2 md:gap-2.5 ${mode === "single" ? "sm:grid-cols-2" : ""}`}>
+          {plans.map((p) => {
+            const checked = choice?.kind === mode && choice.id === p.id;
+            return (
+              <label key={p.id} className="create-option create-type">
+                <input
+                  type="radio"
+                  name={`plan-${mode}`}
+                  value={p.id}
+                  checked={checked}
+                  onChange={() => setChoice(mode === "bundle" ? { kind: "bundle", id: p.id } : { kind: "single", id: p.id as ServiceId })}
+                  className="peer sr-only"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {p.name[lang]}
+                    {p.featured ? (
+                      <span className="rounded-full bg-snow/15 px-2 py-0.5 text-[0.7rem] font-medium tracking-wide text-snow/90">{t.suggested[lang]}</span>
+                    ) : null}
+                  </span>
+                  <span className="mt-1 block text-[0.84rem] font-normal text-snow/80">{p.pitch[lang]}</span>
+                  <span className="mt-1.5 block text-[0.8rem] font-normal text-snow/70">{p.outcomes.map((o) => o[lang]).join(" · ")}</span>
+                  <span className="mt-1.5 block text-[0.76rem] font-normal tracking-wide text-snow/60">{formatPrice(p, lang)}</span>
+                </span>
+                <CircleCheck aria-hidden className="size-[18px] shrink-0 self-start opacity-0 transition-opacity peer-checked:opacity-100" strokeWidth={1.6} />
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <StepNav onBack={onBack} onNext={onNext} ready={choice?.kind === mode} />
+    </div>
+  );
+}
+
+/** What kind of website (only with SandySites): the choices that fit the industry, best first. */
 function SiteStep({
   sector,
   site,
@@ -377,7 +567,7 @@ function StepNav({ onBack, onNext, ready }: { onBack: () => void; onNext?: () =>
   );
 }
 
-/** 3. The design style: each shown as a small moving preview, named below it. */
+/** The design style (only with SandySites): each shown as a small moving preview, named below it. */
 function StyleStep({
   style,
   setStyle,
@@ -429,11 +619,22 @@ function StyleStep({
 }
 
 /**
- * 4. The dream website, in the visitor's own words: out of the card, a wide writing field
- * (like a chat box) a little below the middle, over a silent video looping behind it.
- * It grows with the text; sending isn't wired yet (no backend).
+ * "Tell us about your brand", in the visitor's own words: out of the card, a wide writing
+ * field (like a chat box) a little below the middle, over a silent video looping behind
+ * it. It grows with the text; its button goes on to the summary (nothing is sent: there
+ * is no backend; the words are saved on this device with the other answers).
  */
-function DreamStep({ dream, setDream, onBack }: { dream: string; setDream: (v: string) => void; onBack: () => void }) {
+function DreamStep({
+  dream,
+  setDream,
+  onBack,
+  onNext,
+}: {
+  dream: string;
+  setDream: (v: string) => void;
+  onBack: () => void;
+  onNext: () => void;
+}) {
   const { lang } = useLang();
   const t = createCopy;
   const field = useRef<HTMLTextAreaElement>(null);
@@ -511,19 +712,104 @@ function DreamStep({ dream, setDream, onBack }: { dream: string; setDream: (v: s
               <ArrowLeft aria-hidden className="size-[17px]" strokeWidth={1.8} />
               {t.back[lang]}
             </button>
-            {/* Not connected yet: there is no backend to send it to. */}
+            {/* On to the summary: nothing is sent (no backend). */}
             <button
               type="button"
               disabled={dream.trim() === ""}
-              aria-label={t.send[lang]}
+              onClick={onNext}
+              aria-label={t.continue[lang]}
               className="select-dark grid size-10 place-items-center rounded-full bg-snow text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <ArrowUp aria-hidden className="size-[19px]" strokeWidth={2} />
+              <ArrowRight aria-hidden className="size-[19px]" strokeWidth={2} />
             </button>
           </div>
         </m.div>
       </div>
     </m.div>
+  );
+}
+
+/**
+ * The end: what they chose, back in the card. Nothing is submitted (there is no backend):
+ * it says plainly that the answers are saved on this device and that accounts and
+ * subscriptions open at launch.
+ */
+function SummaryStep({
+  brandName,
+  needsName,
+  sector,
+  other,
+  choice,
+  site,
+  style,
+  brief,
+  saved,
+  onEdit,
+  onClear,
+}: {
+  brandName: string;
+  needsName: boolean;
+  sector: string | null;
+  other: string;
+  choice: StartChoice | null;
+  site: SiteType | null;
+  style: DesignStyle | null;
+  brief: string;
+  saved: boolean;
+  onEdit: () => void;
+  onClear: () => void;
+}) {
+  const { lang } = useLang();
+  const box = useStepFocus();
+  const t = startCopy;
+  const plan = planFor(choice);
+  const withSite = chosenServices(choice).includes("sites");
+  const industry = sector === "other" ? other.trim() : sectors.find((s) => s.id === sector)?.label[lang];
+  const included = plan?.kind === "bundle" ? plan.services.map((id) => getService(id)?.name).filter(Boolean).join(" · ") : "";
+  const rows: [string, string | undefined][] = [
+    [t.rowBrand[lang], needsName ? t.nameWanted[lang] : brandName.trim()],
+    [t.rowIndustry[lang], industry],
+    [t.rowNeed[lang], plan ? (included ? `${plan.name[lang]} (${included})` : plan.name[lang]) : undefined],
+    ...(withSite
+      ? ([
+          [t.rowSite[lang], site ? siteTypes[site].label[lang] : undefined],
+          [t.rowStyle[lang], designStyles.find((d) => d.id === style)?.label[lang]],
+        ] as [string, string | undefined][])
+      : []),
+    [t.rowBrief[lang], brief.trim()],
+  ];
+  return (
+    <div ref={box}>
+      <StepTitle delay={0.1}>{t.summaryTitle[lang]}</StepTitle>
+
+      <dl className="mt-5 divide-y divide-snow/15 border-y border-snow/15">
+        {rows
+          .filter(([, v]) => v)
+          .map(([k, v]) => (
+            <div key={k} className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+              <dt className="text-[0.8rem] tracking-wide text-snow/65">{k}</dt>
+              <dd className="line-clamp-4 text-[0.95rem] break-words whitespace-pre-line text-snow">{v}</dd>
+            </div>
+          ))}
+      </dl>
+      {plan ? <p className="mt-3 text-[0.8rem] tracking-wide text-snow/60">{formatPrice(plan, lang)}</p> : null}
+
+      <p className="mt-5 text-[0.92rem] leading-relaxed text-snow/85">{saved ? t.savedNote[lang] : t.unsavedNote[lang]}</p>
+
+      <div className="mt-6 grid gap-2 sm:grid-cols-[auto_auto_1fr] sm:items-center">
+        <button type="button" data-autofocus onClick={onEdit} className="create-back flex items-center justify-center gap-1.5 rounded-full px-4 py-3.5 text-snow/85 transition-colors hover:text-snow">
+          <ArrowLeft aria-hidden className="size-[18px]" strokeWidth={1.8} />
+          {t.edit[lang]}
+        </button>
+        <button type="button" onClick={onClear} className="create-back rounded-full px-4 py-3.5 text-snow/70 underline-offset-4 transition-colors hover:text-snow hover:underline">
+          {t.clear[lang]}
+        </button>
+        <SmartLink href="/#ecosystem" className={`${continueClass} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-snow`}>
+          {t.explore[lang]}
+          <ArrowRight aria-hidden className="size-[18px]" strokeWidth={1.8} />
+        </SmartLink>
+      </div>
+    </div>
   );
 }
 

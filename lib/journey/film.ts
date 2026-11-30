@@ -129,6 +129,8 @@ export function createFilm(stage: HTMLElement): SceneMedia {
       maxBufferedBytes: (coarse ? decode.bufferMBMobile : decode.bufferMB) * 1e6,
       // The fill-in size takes fewer connections, leaving the rest to the sharp one.
       connections: t === last && first !== last ? 2 : decode.connections,
+      readAheadSeconds: coarse ? decode.readAheadSecondsMobile : decode.readAheadSeconds,
+      readBehindSeconds: decode.readBehindSeconds,
     };
   };
   const openTier = (t: number) => {

@@ -125,6 +125,16 @@ export const journeyConfig = {
     /** Parallel downloads. */
     connections: 3,
     /**
+     * Film seconds downloaded ahead of the scroll (and behind it), per size: the rest waits
+     * until the scroll comes nearer. Phones (coarse pointer) read less ahead: a visitor
+     * who stays at the opening downloads a few MB, not the whole film; scrolling keeps the
+     * window ahead of the film (a fling faster than it shows the nearest decoded frame for
+     * a moment, as before).
+     */
+    readAheadSeconds: 45,
+    readAheadSecondsMobile: 20,
+    readBehindSeconds: 8,
+    /**
      * Decode speed (frames/s, frames copied to the GPU included) the sharp size needs on
      * this device: enough to play at the film's own pace with room to spare. Scrolling
      * faster than the device decodes is covered by the fill-in, so this is not about

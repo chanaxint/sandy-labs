@@ -1,12 +1,15 @@
 /**
- * "Create my website": the start of the website-creation questions. The call to action
- * (the closing phrase's, the menu's) turns the film's night back into morning and opens
- * the steps over the morning sky: 1. the industry, 2. the kind of website (its choices
- * depend on the industry), 3. the design style (shown as small moving previews), 4. the
- * dream website in their own words (a wide writing field over a video). There is no way back to the night from them; the menu still
- * takes the visitor to any chapter of the film.
+ * "Let's build your brand": the start of a brand and its services. The call to action
+ * (the closing phrase's "Build Your Brand", the menu's, links to `/#create`) turns the
+ * film's night back into morning and opens the steps over the morning sky: 1. the brand
+ * (its name, or a wish for one, and the industry), 2. what it needs (a bundle, or one
+ * service), then, only when SandySites is in the choice, the kind of website (its choices
+ * depend on the industry) and the design style (small moving previews); then the brand in
+ * their own words (a wide writing field over a video), and a summary. There is no way back
+ * to the night from them; the menu still takes the visitor to any chapter of the film.
  *
- * Only these four steps exist so far, and nothing is sent anywhere: there is no backend.
+ * Nothing is sent anywhere: there is no backend. The answers are kept on this device
+ * (lib/site/start.ts), which holds the steps' order, the offer and the draft.
  */
 import type { Lang } from "@/lib/journey/story";
 
@@ -40,32 +43,31 @@ export const morningFrame = 4600;
 type Copy = Record<Lang, string>;
 
 export const createCopy = {
-  title: { en: "First, let's get to know you.", tr: "Önce sizi biraz tanıyalım." },
+  title: { en: "Let's build your brand.", tr: "Markanızı birlikte kuralım." },
   question: { en: "Which industry are you in?", tr: "Hangi sektörde faaliyet gösteriyorsunuz?" },
   continue: { en: "Continue", tr: "Devam et" },
   back: { en: "Back", tr: "Geri" },
-  siteTitle: { en: "What kind of website do you want?", tr: "Nasıl bir web sitesi istiyorsunuz?" },
+  siteTitle: { en: "What kind of website does your brand need?", tr: "Markanız nasıl bir web sitesine ihtiyaç duyuyor?" },
   recommended: { en: "Recommended", tr: "Önerilen" },
   styleTitle: { en: "What design style suits you?", tr: "Tasarım tarzınız nasıl olsun?" },
-  dreamTitle: { en: "Describe your dream website.", tr: "Hayalinizdeki siteyi anlatın." },
+  dreamTitle: { en: "Tell us about your brand.", tr: "Bize markanızı anlatın." },
   /** After the title, these follow one another in its place (7 s each, sliding up), then it comes back. */
   dreamLines: [
-    { en: "We bring even the simplest site to life with scroll animations.", tr: "En sade siteye bile scroll animasyonlarıyla hayat veriyoruz." },
-    { en: "Every detail, designed around your brand.", tr: "Her detayı markanıza göre tasarlıyoruz." },
+    { en: "Who it's for, and what it should achieve.", tr: "Kime seslendiği, neyi başarması gerektiği." },
+    { en: "A name, a look and a voice that are yours.", tr: "Size ait bir isim, bir görünüm, bir ses." },
+    { en: "One brand memory behind every service.", tr: "Her hizmetin arkasında tek bir marka hafızası." },
     { en: "You describe it, we take care of the rest.", tr: "Siz anlatın, gerisini biz düşünelim." },
-    { en: "Fast, fluid and flawless on every screen.", tr: "Hızlı, akıcı ve her ekranda kusursuz." },
   ],
-  dreamLabel: { en: "Your dream website", tr: "Hayalinizdeki site" },
+  dreamLabel: { en: "About your brand", tr: "Markanız hakkında" },
   dreamPlaceholder: {
-    en: "The features you want, websites you like, colours… e.g. “A calm online store in black and white, airy like apple.com, with a booking page.”",
-    tr: "İstediğiniz özellikler, beğendiğiniz siteler, renkler… Örn: “Siyah-beyaz, sade bir online mağaza; apple.com gibi ferah, bir de rezervasyon sayfası olsun.”",
+    en: "What you do, who it's for, your goals, brands you like… e.g. “Handmade ceramics for young homes. Calm and warm, like Aesop. I want our first online orders this spring.”",
+    tr: "Ne yaptığınız, kime seslendiğiniz, hedefleriniz, beğendiğiniz markalar… Örn: “Genç evler için el yapımı seramikler. Aesop gibi sakin ve sıcak. Bu bahar ilk online siparişlerimizi almak istiyoruz.”",
   },
-  send: { en: "Send", tr: "Gönder" },
   otherLabel: { en: "Your industry", tr: "Sektörünüz" },
   otherPlaceholder: { en: "Write it here…", tr: "Buraya yazın…" },
 } satisfies Record<string, Copy | Copy[]>;
 
-/** The industries of the first step ("other" opens a field to write one in). */
+/** The industries of the first step (the brand) ("other" opens a field to write one in). */
 export const sectors: { id: string; label: Copy }[] = [
   { id: "fashion", label: { en: "Fashion & Apparel", tr: "Moda & Giyim" } },
   { id: "beauty", label: { en: "Beauty & Cosmetics", tr: "Güzellik & Kozmetik" } },
@@ -77,7 +79,7 @@ export const sectors: { id: string; label: Copy }[] = [
   { id: "other", label: { en: "Other", tr: "Diğer" } },
 ];
 
-/** The kinds of website of the second step. */
+/** The kinds of website (a website step, only when SandySites is chosen). */
 export type SiteType = "ecommerce" | "corporate" | "portfolio" | "booking" | "landing";
 
 export const siteTypes: Record<SiteType, { label: Copy; about: Copy }> = {
@@ -151,7 +153,7 @@ export const sitesFor: Record<string, { type: SiteType; about?: Copy }[]> = {
   other: [{ type: "ecommerce" }, { type: "corporate" }, { type: "portfolio" }, { type: "booking" }, { type: "landing" }],
 };
 
-/** The design styles of the third step, each shown as a small moving preview (StylePreview). */
+/** The design styles (a website step), each shown as a small moving preview (StylePreview). */
 export type DesignStyle = "minimal" | "modern" | "3d" | "cinematic" | "playful";
 
 export const designStyles: { id: DesignStyle; label: Copy }[] = [
@@ -162,7 +164,7 @@ export const designStyles: { id: DesignStyle; label: Copy }[] = [
   { id: "playful", label: { en: "Playful & colourful", tr: "Eğlenceli & renkli" } },
 ];
 
-/** The video behind the fourth step (public/media/create, scripts/create/build-dream.sh). */
+/** The video behind "Tell us about your brand" (public/media/create, scripts/create/build-dream.sh). */
 export const dreamVideo = {
   poster: "/media/create/dream-poster.jpg",
   sources: [
