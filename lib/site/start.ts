@@ -169,7 +169,41 @@ export const startCopy = {
     en: "Accounts and subscriptions open at launch. Nothing has been sent, and this browser doesn't allow saving your answers on this device: keep this page open or note them down.",
     tr: "Hesaplar ve abonelikler lansmanda açılıyor. Hiçbir şey gönderilmedi; bu tarayıcı cevaplarınızı bu cihazda saklamaya izin vermiyor: bu sayfayı açık tutun ya da not alın.",
   },
+  /** The note above, once accounts are connected (Supabase configured). */
+  savedNoteAccounts: {
+    en: "Nothing has been sent yet: your answers are saved on this device.",
+    tr: "Henüz hiçbir şey gönderilmedi: cevaplarınız bu cihazda saklandı.",
+  },
+  unsavedNoteAccounts: {
+    en: "Nothing has been sent yet, and this browser doesn't allow saving your answers on this device: save them to your account, or note them down.",
+    tr: "Henüz hiçbir şey gönderilmedi ve bu tarayıcı cevaplarınızı bu cihazda saklamaya izin vermiyor: hesabınıza kaydedin ya da not alın.",
+  },
+  account: {
+    title: { en: "Save to my account", tr: "Hesabıma kaydet" },
+    notConnected: {
+      en: "Saving to an account isn't available yet: accounts aren't connected. Your answers stay on this device until they open.",
+      tr: "Hesaba kaydetme henüz mümkün değil: hesaplar bağlı değil. Cevaplarınız hesaplar açılana kadar bu cihazda kalır.",
+    },
+    signedOut: {
+      en: "Create an account (or sign in) and these answers become your brand's first workspace. They stay on this device meanwhile.",
+      tr: "Bir hesap oluşturun (ya da giriş yapın), bu cevaplar markanızın ilk çalışma alanı olsun. Bu arada cevaplarınız bu cihazda kalır.",
+    },
+    signedIn: {
+      en: "Save these answers to a new brand workspace. The plan stays pending until billing opens at launch.",
+      tr: "Bu cevapları yeni bir marka çalışma alanına kaydedin. Plan, faturalandırma lansmanda açılana kadar beklemede kalır.",
+    },
+    save: { en: "Save to my account", tr: "Hesabıma kaydet" },
+    saving: { en: "Saving…", tr: "Kaydediliyor…" },
+    signUp: { en: "Create an account", tr: "Hesap oluştur" },
+    signIn: { en: "Sign in", tr: "Giriş yap" },
+    saved: { en: "Saved to your account.", tr: "Hesabınıza kaydedildi." },
+    open: { en: "Open the workspace", tr: "Çalışma alanını aç" },
+    failed: {
+      en: "It couldn't be saved just now. Your answers are still on this device; try again in a moment.",
+      tr: "Şu an kaydedilemedi. Cevaplarınız hâlâ bu cihazda; biraz sonra tekrar deneyin.",
+    },
+  },
   edit: { en: "Edit answers", tr: "Cevapları düzenle" },
   clear: { en: "Clear my answers", tr: "Cevaplarımı sil" },
   explore: { en: "Explore the services", tr: "Hizmetleri keşfedin" },
-} satisfies Record<string, Copy>;
+} satisfies Record<string, Copy | Record<string, Copy>>;

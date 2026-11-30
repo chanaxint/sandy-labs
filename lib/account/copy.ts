@@ -1,0 +1,351 @@
+/**
+ * The copy of the account pages (sign-in, the dashboard, a brand workspace), English and
+ * Turkish. Server actions and route handlers return codes (`AuthError`, `ActionError`…),
+ * never sentences, so every message is shown in the visitor's language from here.
+ */
+import type { MemoryKind, StepStatus, TaskStatus } from "@/lib/db/types";
+import type { Localized } from "@/lib/i18n/types";
+
+type Copy = Localized;
+
+export const accountCopy = {
+  brandsLink: { en: "Your brands", tr: "Markalarınız" },
+  signIn: { en: "Sign in", tr: "Giriş yap" },
+  signUp: { en: "Create an account", tr: "Hesap oluştur" },
+  signOut: { en: "Sign out", tr: "Çıkış yap" },
+  backHome: { en: "Back to Sandy Labs", tr: "Sandy Labs'e dön" },
+  accountNav: { en: "Account", tr: "Hesap" },
+  language: { en: "Language", tr: "Dil" },
+  saving: { en: "Saving…", tr: "Kaydediliyor…" },
+  sending: { en: "Sending…", tr: "Gönderiliyor…" },
+  notConnected: {
+    eyebrow: { en: "Accounts", tr: "Hesaplar" },
+    status: { en: "Not connected yet", tr: "Henüz bağlı değil" },
+    title: { en: "Accounts open soon.", tr: "Hesaplar yakında açılıyor." },
+    lede: {
+      en: "Sign-in and brand workspaces aren't connected yet, so nothing on this page pretends to work. When accounts open, this is where you'll sign in and find your brand's team.",
+      tr: "Giriş ve marka çalışma alanları henüz bağlı değil; bu sayfada hiçbir şey çalışıyormuş gibi yapmıyor. Hesaplar açıldığında burada giriş yapacak ve markanızın ekibini bulacaksınız.",
+    },
+    draft: {
+      en: "If you started your brand on the home page, your answers stay saved on this device until then.",
+      tr: "Ana sayfada markanızı başlattıysanız, cevaplarınız o zamana kadar bu cihazda saklı kalır.",
+    },
+    start: { en: "Start your brand", tr: "Markanızı başlatın" },
+  },
+} satisfies Record<string, Copy | Record<string, Copy>>;
+
+export type AuthError = "invalid_email" | "password_short" | "password_mismatch" | "credentials" | "generic" | "link" | "session";
+
+export const authCopy = {
+  email: { en: "E-mail", tr: "E-posta" },
+  password: { en: "Password", tr: "Şifre" },
+  newPassword: { en: "New password", tr: "Yeni şifre" },
+  confirmPassword: { en: "Repeat the password", tr: "Şifreyi tekrar yazın" },
+  passwordHint: { en: "At least 10 characters.", tr: "En az 10 karakter." },
+  forgot: { en: "Forgot your password?", tr: "Şifrenizi mi unuttunuz?" },
+  noAccount: { en: "New to Sandy Labs?", tr: "Sandy Labs'te yeni misiniz?" },
+  haveAccount: { en: "Already have an account?", tr: "Zaten hesabınız var mı?" },
+  signIn: {
+    eyebrow: { en: "Your account", tr: "Hesabınız" },
+    title: { en: "Welcome back.", tr: "Tekrar hoş geldiniz." },
+    lede: { en: "Sign in to your brand workspaces and the team working on them.", tr: "Marka çalışma alanlarınıza ve onlar üzerinde çalışan ekibe ulaşmak için giriş yapın." },
+    submit: { en: "Sign in", tr: "Giriş yap" },
+  },
+  signUp: {
+    eyebrow: { en: "Your account", tr: "Hesabınız" },
+    title: { en: "One account, every brand you build.", tr: "Tek hesap, kurduğunuz her marka." },
+    lede: {
+      en: "Create an account to keep your brand's memory, files and team in one place. We'll send you an e-mail to confirm it.",
+      tr: "Markanızın hafızasını, dosyalarını ve ekibini tek yerde tutmak için bir hesap oluşturun. Onaylamanız için size bir e-posta göndereceğiz.",
+    },
+    submit: { en: "Create my account", tr: "Hesabımı oluştur" },
+  },
+  checkEmail: {
+    eyebrow: { en: "Check your inbox", tr: "Gelen kutunuzu kontrol edin" },
+    signupTitle: { en: "Confirm your e-mail.", tr: "E-postanızı onaylayın." },
+    signupLede: {
+      en: "If this address can be used, a confirmation link is on its way. Open it on this device to finish creating your account.",
+      tr: "Bu adres kullanılabiliyorsa bir onay bağlantısı yolda. Hesabınızı tamamlamak için bağlantıyı bu cihazda açın.",
+    },
+    resetTitle: { en: "A reset link is on its way.", tr: "Sıfırlama bağlantısı yolda." },
+    resetLede: {
+      en: "If an account uses this address, we've sent a link to choose a new password. It works once and for a short time.",
+      tr: "Bu adresi kullanan bir hesap varsa yeni bir şifre belirlemeniz için bir bağlantı gönderdik. Bağlantı yalnızca bir kez ve kısa bir süre geçerli.",
+    },
+    spam: { en: "Nothing after a few minutes? Look in your spam folder, or try again.", tr: "Birkaç dakika içinde gelmedi mi? Spam klasörüne bakın ya da tekrar deneyin." },
+  },
+  reset: {
+    eyebrow: { en: "Password", tr: "Şifre" },
+    title: { en: "Choose a new password.", tr: "Yeni bir şifre belirleyin." },
+    lede: { en: "Tell us your e-mail and we'll send you a link to set a new password.", tr: "E-postanızı yazın; yeni bir şifre belirlemeniz için size bir bağlantı gönderelim." },
+    submit: { en: "Send the link", tr: "Bağlantıyı gönder" },
+  },
+  update: {
+    eyebrow: { en: "Password", tr: "Şifre" },
+    title: { en: "Set your new password.", tr: "Yeni şifrenizi belirleyin." },
+    lede: { en: "Choose a password you don't use anywhere else.", tr: "Başka hiçbir yerde kullanmadığınız bir şifre seçin." },
+    submit: { en: "Save the new password", tr: "Yeni şifreyi kaydet" },
+    expiredTitle: { en: "This link has expired.", tr: "Bu bağlantının süresi doldu." },
+    expiredLede: { en: "Reset links work once and for a short time. Ask for a new one.", tr: "Sıfırlama bağlantıları yalnızca bir kez ve kısa bir süre geçerlidir. Yeni bir bağlantı isteyin." },
+    again: { en: "Send a new link", tr: "Yeni bağlantı gönder" },
+  },
+  errors: {
+    invalid_email: { en: "Enter a valid e-mail address.", tr: "Geçerli bir e-posta adresi yazın." },
+    password_short: { en: "The password needs at least 10 characters.", tr: "Şifre en az 10 karakter olmalı." },
+    password_mismatch: { en: "The two passwords don't match.", tr: "İki şifre aynı değil." },
+    credentials: {
+      en: "We couldn't sign you in with these details. Check them, or confirm your e-mail first.",
+      tr: "Bu bilgilerle giriş yapılamadı. Bilgileri kontrol edin ya da önce e-postanızı onaylayın.",
+    },
+    generic: { en: "Something went wrong. Please try again in a moment.", tr: "Bir şeyler ters gitti. Lütfen biraz sonra tekrar deneyin." },
+    link: { en: "That link is invalid or has expired. Please ask for a new one.", tr: "Bu bağlantı geçersiz ya da süresi dolmuş. Lütfen yeni bir bağlantı isteyin." },
+    session: { en: "Your session has ended. Sign in again.", tr: "Oturumunuz sona erdi. Tekrar giriş yapın." },
+  } satisfies Record<AuthError, Copy>,
+};
+
+export const dashboardCopy = {
+  eyebrow: { en: "Your brands", tr: "Markalarınız" },
+  title: { en: "Every brand, with its own team.", tr: "Her marka, kendi ekibiyle." },
+  lede: {
+    en: "Each workspace is one brand: its memory, its files, the plan it's on and the team working from them.",
+    tr: "Her çalışma alanı bir markadır: hafızası, dosyaları, planı ve bunlardan çalışan ekibi.",
+  },
+  signedInAs: { en: "Signed in as", tr: "Giriş yapan" },
+  empty: { en: "No brand workspaces yet. Create the first one below, or bring in the answers you saved on this device.", tr: "Henüz bir marka çalışma alanı yok. İlkini aşağıda oluşturun ya da bu cihazda kaydettiğiniz cevapları aktarın." },
+  open: { en: "Open workspace", tr: "Çalışma alanını aç" },
+  noPlan: { en: "No plan chosen yet", tr: "Henüz plan seçilmedi" },
+  unnamed: { en: "A brand looking for its name", tr: "İsmini arayan bir marka" },
+  created: { en: "Created", tr: "Oluşturuldu" },
+  create: {
+    eyebrow: { en: "New brand", tr: "Yeni marka" },
+    title: { en: "Create a workspace", tr: "Çalışma alanı oluştur" },
+    name: { en: "Brand name", tr: "Marka adı" },
+    needsName: { en: "I need a name: Sandy will help find one", tr: "Bir isme ihtiyacım var: Sandy bulmama yardım etsin" },
+    sector: { en: "Industry (optional)", tr: "Sektör (isteğe bağlı)" },
+    submit: { en: "Create workspace", tr: "Çalışma alanını oluştur" },
+  },
+  import: {
+    eyebrow: { en: "Saved on this device", tr: "Bu cihazda kayıtlı" },
+    title: { en: "Your start-flow answers are here.", tr: "Başlangıç cevaplarınız burada." },
+    lede: {
+      en: "You started a brand on the home page. Save those answers to a new workspace: they become its first brand memory and its chosen plan (pending until billing opens).",
+      tr: "Ana sayfada bir marka başlattınız. Bu cevapları yeni bir çalışma alanına kaydedin: ilk marka hafızası ve seçilen planı olurlar (faturalandırma açılana kadar beklemede).",
+    },
+    submit: { en: "Save my answers to a new workspace", tr: "Cevaplarımı yeni bir çalışma alanına kaydet" },
+    done: { en: "Saved to your account.", tr: "Hesabınıza kaydedildi." },
+    openIt: { en: "Open the workspace", tr: "Çalışma alanını aç" },
+    brand: { en: "Brand", tr: "Marka" },
+    choice: { en: "Chosen", tr: "Seçim" },
+  },
+};
+
+export type ActionError =
+  | "not_configured"
+  | "signed_out"
+  | "not_member"
+  | "invalid"
+  | "not_pending"
+  | "too_large"
+  | "file_type"
+  | "admin_missing"
+  | "generic";
+
+export const actionErrors: Record<ActionError, Copy> = {
+  not_configured: { en: "Accounts aren't connected yet.", tr: "Hesaplar henüz bağlı değil." },
+  signed_out: { en: "Your session has ended. Sign in again.", tr: "Oturumunuz sona erdi. Tekrar giriş yapın." },
+  not_member: { en: "This workspace isn't available to your account.", tr: "Bu çalışma alanı hesabınıza açık değil." },
+  invalid: { en: "Some answers are missing or too long. Check them and try again.", tr: "Bazı cevaplar eksik ya da çok uzun. Kontrol edip tekrar deneyin." },
+  not_pending: {
+    en: "This subscription is no longer pending, so it can't be changed here.",
+    tr: "Bu abonelik artık beklemede değil, bu yüzden burada değiştirilemez.",
+  },
+  too_large: { en: "That file is too large (8 MB at most).", tr: "Bu dosya çok büyük (en fazla 8 MB)." },
+  file_type: {
+    en: "That kind of file can't be kept here. Use images, PDF, text, Office documents or short videos.",
+    tr: "Bu tür bir dosya burada saklanamaz. Görsel, PDF, metin, Office belgeleri ya da kısa videolar kullanın.",
+  },
+  admin_missing: {
+    en: "This part of the workspace isn't connected on the server yet.",
+    tr: "Çalışma alanının bu bölümü sunucuda henüz bağlı değil.",
+  },
+  generic: { en: "Something went wrong. Please try again in a moment.", tr: "Bir şeyler ters gitti. Lütfen biraz sonra tekrar deneyin." },
+};
+
+export const workspaceCopy = {
+  eyebrow: { en: "Brand workspace", tr: "Marka çalışma alanı" },
+  allBrands: { en: "All brands", tr: "Tüm markalar" },
+  unnamed: { en: "A brand looking for its name", tr: "İsmini arayan bir marka" },
+  tabsLabel: { en: "Workspace sections", tr: "Çalışma alanı bölümleri" },
+  tabs: {
+    overview: { en: "Overview", tr: "Genel bakış" },
+    assistant: { en: "Assistant", tr: "Asistan" },
+    memory: { en: "Memory", tr: "Hafıza" },
+    tasks: { en: "Tasks", tr: "Görevler" },
+    files: { en: "Files", tr: "Dosyalar" },
+    plan: { en: "Plan", tr: "Plan" },
+  },
+  overview: {
+    brand: { en: "Brand", tr: "Marka" },
+    sector: { en: "Industry", tr: "Sektör" },
+    plan: { en: "Plan", tr: "Plan" },
+    services: { en: "Services", tr: "Hizmetler" },
+    noPlan: { en: "No plan chosen yet.", tr: "Henüz plan seçilmedi." },
+    choosePlan: { en: "Choose a plan", tr: "Plan seçin" },
+    custom: { en: "Custom set of services", tr: "Özel hizmet seçimi" },
+    pending: { en: "Pending: billing opens at launch", tr: "Beklemede: faturalandırma lansmanda açılıyor" },
+    status: {
+      pending: { en: "Pending", tr: "Beklemede" },
+      trialing: { en: "Trial", tr: "Deneme" },
+      active: { en: "Active", tr: "Aktif" },
+      past_due: { en: "Payment due", tr: "Ödeme bekleniyor" },
+      canceled: { en: "Canceled", tr: "İptal edildi" },
+    },
+    usageTitle: { en: "This month", tr: "Bu ay" },
+    usageNote: {
+      en: "The team's work is measured as it happens. Limits keep each brand's use within its plan.",
+      tr: "Ekibin çalışması gerçekleştikçe ölçülür. Limitler her markanın kullanımını planı içinde tutar.",
+    },
+    tokens: { en: "Model tokens", tr: "Model token'ları" },
+    cost: { en: "Model cost", tr: "Model maliyeti" },
+    tasksToday: { en: "Tasks today", tr: "Bugünkü görevler" },
+    openTasks: { en: "Open tasks", tr: "Açık görevler" },
+    of: { en: "of", tr: "/" },
+    noLimits: { en: "Limits aren't set for this workspace yet.", tr: "Bu çalışma alanı için limitler henüz belirlenmedi." },
+  },
+  assistant: {
+    eyebrow: { en: "Brief your team", tr: "Ekibinize brif verin" },
+    title: { en: "Tell Sandy what your brand needs next.", tr: "Markanızın sıradaki ihtiyacını Sandy'ye anlatın." },
+    lede: {
+      en: "Write it the way you'd brief an agency. Sandy reads your brand memory, hands the work to the right part of your team, and brings proposals back here for your approval.",
+      tr: "Bir ajansa brif verir gibi yazın. Sandy marka hafızanızı okur, işi ekibinizin doğru parçasına verir ve önerileri onayınız için buraya getirir.",
+    },
+    label: { en: "Your brief", tr: "Brifiniz" },
+    placeholder: {
+      en: "e.g. Three name ideas that feel calm and coastal, easy to say in English and Turkish.",
+      tr: "Örn. Sakin ve kıyıyı hissettiren, İngilizce ve Türkçe söylemesi kolay üç isim önerisi.",
+    },
+    send: { en: "Send to the team", tr: "Ekibe gönder" },
+    thread: { en: "Earlier briefs", tr: "Önceki brifler" },
+    empty: { en: "Nothing here yet. Your first brief starts the thread.", tr: "Henüz bir şey yok. İlk brifiniz bu akışı başlatır." },
+    you: { en: "You", tr: "Siz" },
+    sandy: { en: "Sandy", tr: "Sandy" },
+    proposals: { en: "Awaiting your approval", tr: "Onayınızı bekleyenler" },
+    noProposals: { en: "No proposals waiting.", tr: "Bekleyen öneri yok." },
+    approve: { en: "Approve", tr: "Onayla" },
+    reject: { en: "Reject", tr: "Reddet" },
+    approveNote: {
+      en: "Approving keeps it in your brand memory as a decision. Rejecting leaves the memory as it is.",
+      tr: "Onaylarsanız marka hafızanızda bir karar olarak kalır. Reddederseniz hafıza olduğu gibi kalır.",
+    },
+    from: { en: "From", tr: "Gönderen" },
+    states: {
+      not_configured: { en: "The team isn't connected yet", tr: "Ekip henüz bağlı değil" },
+      limit_reached: { en: "This month's limit is reached", tr: "Bu ayın limiti doldu" },
+      service_not_included: { en: "Not in your plan", tr: "Planınızda yok" },
+      error: { en: "Something went wrong", tr: "Bir şeyler ters gitti" },
+    },
+    addService: { en: "Change the plan", tr: "Planı değiştir" },
+  },
+  memory: {
+    eyebrow: { en: "Brand memory", tr: "Marka hafızası" },
+    title: { en: "What every piece of work starts from.", tr: "Her işin başladığı yer." },
+    lede: {
+      en: "Your strategy, voice, audience and decisions. You can add and edit your own notes; the team's decisions appear once you approve them.",
+      tr: "Stratejiniz, diliniz, hedef kitleniz ve kararlarınız. Kendi notlarınızı ekleyip düzenleyebilirsiniz; ekibin kararları siz onayladığınızda burada görünür.",
+    },
+    empty: { en: "Nothing in this brand's memory yet.", tr: "Bu markanın hafızasında henüz bir şey yok." },
+    add: { en: "Add to memory", tr: "Hafızaya ekle" },
+    kind: { en: "Kind", tr: "Tür" },
+    entryTitle: { en: "Title", tr: "Başlık" },
+    body: { en: "What to remember", tr: "Hatırlanacak olan" },
+    save: { en: "Save", tr: "Kaydet" },
+    edit: { en: "Edit", tr: "Düzenle" },
+    cancel: { en: "Cancel", tr: "Vazgeç" },
+    sources: {
+      customer: { en: "Added by you", tr: "Sizin eklediğiniz" },
+      agent: { en: "From the team", tr: "Ekipten" },
+      team: { en: "From Sandy Labs", tr: "Sandy Labs'ten" },
+    },
+    approvedOn: { en: "Approved", tr: "Onaylandı" },
+    notApproved: { en: "Not approved", tr: "Onaylanmadı" },
+  },
+  tasks: {
+    eyebrow: { en: "Tasks", tr: "Görevler" },
+    title: { en: "What the team is working on.", tr: "Ekibin üzerinde çalıştıkları." },
+    lede: {
+      en: "Each brief becomes a task for one part of your team; its steps show who did what and what is waiting for you.",
+      tr: "Her brif ekibinizin bir parçası için bir görev olur; adımları kimin ne yaptığını ve neyin sizi beklediğini gösterir.",
+    },
+    empty: { en: "No tasks yet. A brief to your team starts the first one.", tr: "Henüz görev yok. Ekibinize vereceğiniz bir brif ilkini başlatır." },
+    steps: { en: "Steps", tr: "Adımlar" },
+    coordinator: { en: "Coordinator", tr: "Koordinatör" },
+  },
+  files: {
+    eyebrow: { en: "Files", tr: "Dosyalar" },
+    title: { en: "Your brand's files, kept private.", tr: "Markanızın dosyaları, gizli tutulur." },
+    lede: {
+      en: "Logos, photos, documents and references the team can work from. Only this workspace's members can open them; links last two minutes.",
+      tr: "Ekibin üzerinde çalışabileceği logolar, fotoğraflar, belgeler ve referanslar. Yalnızca bu çalışma alanının üyeleri açabilir; bağlantılar iki dakika geçerlidir.",
+    },
+    choose: { en: "Choose a file", tr: "Dosya seçin" },
+    label: { en: "Label (optional)", tr: "Etiket (isteğe bağlı)" },
+    upload: { en: "Upload", tr: "Yükle" },
+    uploading: { en: "Uploading…", tr: "Yükleniyor…" },
+    limits: {
+      en: "Up to 8 MB: images, PDF, text, Office documents, short MP4 or WebM videos.",
+      tr: "En fazla 8 MB: görseller, PDF, metin, Office belgeleri, kısa MP4 ya da WebM videolar.",
+    },
+    empty: { en: "No files yet.", tr: "Henüz dosya yok." },
+    open: { en: "Open", tr: "Aç" },
+    remove: { en: "Delete", tr: "Sil" },
+    removeConfirm: { en: "Delete this file for everyone in the workspace?", tr: "Bu dosya çalışma alanındaki herkes için silinsin mi?" },
+    linkMissing: { en: "Link unavailable", tr: "Bağlantı alınamadı" },
+  },
+  plan: {
+    eyebrow: { en: "Plan", tr: "Plan" },
+    title: { en: "What this brand subscribes to.", tr: "Bu markanın abone olduğu." },
+    lede: {
+      en: "Choose a bundle, a single service, or your own set of services. Billing opens at launch and prices aren't set yet: nothing is charged, and your choice stays pending until then.",
+      tr: "Bir paket, tek bir hizmet ya da kendi hizmet seçiminizi belirleyin. Faturalandırma lansmanda açılıyor ve fiyatlar henüz belli değil: hiçbir ücret alınmaz, seçiminiz o zamana kadar beklemede kalır.",
+    },
+    bundle: { en: "A bundle", tr: "Bir paket" },
+    single: { en: "One service", tr: "Tek hizmet" },
+    custom: { en: "My own set", tr: "Kendi seçimim" },
+    customNote: { en: "Pick the services this brand needs.", tr: "Bu markanın ihtiyaç duyduğu hizmetleri seçin." },
+    current: { en: "Current", tr: "Şu anki" },
+    save: { en: "Save the plan", tr: "Planı kaydet" },
+    saved: { en: "Saved. It stays pending until billing opens.", tr: "Kaydedildi. Faturalandırma açılana kadar beklemede kalır." },
+  },
+};
+
+export const memoryKinds: { id: MemoryKind; label: Copy }[] = [
+  { id: "profile", label: { en: "Profile", tr: "Profil" } },
+  { id: "strategy", label: { en: "Strategy", tr: "Strateji" } },
+  { id: "voice", label: { en: "Voice", tr: "Marka dili" } },
+  { id: "audience", label: { en: "Audience", tr: "Hedef kitle" } },
+  { id: "decision", label: { en: "Decisions", tr: "Kararlar" } },
+  { id: "asset", label: { en: "Assets", tr: "Varlıklar" } },
+  { id: "note", label: { en: "Notes", tr: "Notlar" } },
+];
+
+/** The kinds a customer writes themselves (decisions come from approved proposals). */
+export const customerKinds: MemoryKind[] = ["profile", "strategy", "voice", "audience", "asset", "note"];
+
+export const taskStatusCopy: Record<TaskStatus, Copy> = {
+  queued: { en: "Queued", tr: "Sırada" },
+  running: { en: "In progress", tr: "Sürüyor" },
+  awaiting_approval: { en: "Awaiting your approval", tr: "Onayınızı bekliyor" },
+  done: { en: "Done", tr: "Tamamlandı" },
+  failed: { en: "Failed", tr: "Başarısız" },
+  canceled: { en: "Canceled", tr: "İptal edildi" },
+};
+
+export const stepStatusCopy: Record<StepStatus, Copy> = {
+  queued: { en: "Queued", tr: "Sırada" },
+  running: { en: "In progress", tr: "Sürüyor" },
+  awaiting_approval: { en: "Awaiting approval", tr: "Onay bekliyor" },
+  approved: { en: "Approved", tr: "Onaylandı" },
+  rejected: { en: "Rejected", tr: "Reddedildi" },
+  done: { en: "Done", tr: "Tamamlandı" },
+  failed: { en: "Failed", tr: "Başarısız" },
+};

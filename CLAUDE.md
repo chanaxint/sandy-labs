@@ -140,6 +140,18 @@ Rules:
 - Tests: Playwright (`playwright.config.ts`, `tests/e2e`): the journey's lines at their moments
   (EN/TR), cloud A, the jump beat, headers, the Studio lock, home sections, service pages, the
   start flow; desktop and phone projects. Run them before every push.
+- Phase 02 (SaaS MVP, built, not yet connected): Supabase auth (`app/(account)/auth/*`, callback with
+  same-site `next` only, `lib/account/next.ts`), `/dashboard`, `/workspace/[id]` (overview, assistant,
+  memory, tasks, files, plan), API routes under `app/api/`. Data access in `lib/data/` (server only):
+  reads through the user's RLS client; the secret-key admin client (`lib/supabase/admin.ts`) only after
+  `memberContext` confirmed membership, every query filtered by `workspace_id`. Schema and policies:
+  `db/migrations/0001_foundation.sql`, `0002_storage.sql`; table contract `lib/db/types.ts` (keep in
+  step); isolation tests on a throwaway local Postgres: `bash scripts/db/test-rls.sh`.
+  AI: `lib/ai/` provider layer (Claude default `claude-opus-5-5`, OpenAI optional; `SANDY_AI_PROVIDER`),
+  `lib/agents/` (router = central Sandy assistant, four specialists, proposals wait for the customer's
+  approval before they become brand memory; limits per workspace), contract `lib/agents/contracts.ts`,
+  unit tests `npx playwright test --config playwright.unit.config.ts`. Env vars: `.env.example`.
+  Without Supabase/AI keys every account feature shows an honest "not connected yet" state.
 - Unused media from the previous site: `public/media/intro` (~129 MB) and `public/media/hero`
   (~0.7 MB); only `scripts/intro/` refers to them. Don't delete without the owner's approval.
 

@@ -3,12 +3,31 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV !== "production";
 
 /**
+ * The Supabase project (accounts, lib/supabase), when one is configured at build time: the
+ * browser may talk to it (https for auth and data, wss for realtime). Nothing is added
+ * while NEXT_PUBLIC_SUPABASE_URL is unset.
+ */
+function supabaseSources(): string {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!raw) return "";
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" && !isDev) return "";
+    const wss = `${url.protocol === "https:" ? "wss:" : "ws:"}//${url.host}`;
+    return ` ${url.origin} ${wss}`;
+  } catch {
+    return "";
+  }
+}
+
+/**
  * Content Security Policy. The site loads nothing from other origins: scripts, styles,
  * fonts (next/font, self-hosted), images, the film's byte ranges (fetch) and videos are all
  * same-origin; canvas, WebCodecs, GSAP and Lenis need no extra source. Inline scripts and
  * styles stay allowed ('unsafe-inline'): Next's static pages inline their bootstrap, and
  * the design uses inline styles; a nonce would force every page to render per request.
  * Dev adds what the dev server needs ('unsafe-eval' for fast refresh, its websocket).
+ * The one exception: the Supabase project's origin in connect-src, once configured.
  * The Studio frames the site itself (same origin only).
  */
 const csp = [
@@ -18,7 +37,7 @@ const csp = [
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self'${supabaseSources()}${isDev ? " ws: wss:" : ""}`,
   "worker-src 'self' blob:",
   "frame-src 'self'",
   "frame-ancestors 'self'",

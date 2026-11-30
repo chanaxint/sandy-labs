@@ -28,14 +28,16 @@ export async function startJourney(page: Page) {
 }
 
 /**
- * Jumps the scroll to a film frame and lets the lines settle. The smooth scroll can take a
- * native jump back while it is still easing, so it is checked and repeated if needed.
+ * Jumps the scroll to a film frame (the site's own immediate jump) and lets the lines
+ * settle; checked and repeated if the smooth scroll was still easing.
  */
 export async function goToFrame(page: Page, frame: number) {
   for (let attempt = 0; attempt < 4; attempt++) {
+    // Through the site's own jump (the smooth scroll's scrollTo), so a later wheel
+    // continues from there instead of from where the smooth scroll last was.
     await page.evaluate((f) => {
-      const pace = (window as unknown as { __pace: { scrollFor: (f: number) => number } }).__pace;
-      window.scrollTo(0, Math.round(pace.scrollFor(f)));
+      const pace = (window as unknown as { __pace: { goTo: (f: number) => void } }).__pace;
+      pace.goTo(f);
     }, frame);
     await page.waitForTimeout(400);
     const at = await page.evaluate(() => (window as unknown as { __journey: { target: number } }).__journey.target);

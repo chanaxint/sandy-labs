@@ -1,11 +1,28 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import type { Database } from "@/lib/db/types";
+import { isSupabaseConfigured, supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
+
+/**
+ * Two jobs, by path:
+ *  - /studio: the Story Studio lock (below, unchanged).
+ *  - /dashboard, /workspace/*, /auth/*, /api/*: the Supabase session is refreshed (its
+ *    cookies renewed on the response), and signed-out visitors to /dashboard and
+ *    /workspace/* are sent to sign in (`next` brings them back). Only while Supabase is
+ *    configured; until then the pages show their own "not connected yet" state.
+ */
+export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  if (path === "/studio" || path.startsWith("/studio/")) return studioLock(request);
+  return accountSession(request);
+}
 
 /**
  * The Story Studio (/studio) is an internal layout tool. In development it is open; in
  * production it is closed (404) unless `STUDIO_PASSWORD` is set on the server, and then
  * it asks for that password (HTTP Basic auth, any user name). Nothing else is affected.
  */
-export function proxy(request: NextRequest) {
+function studioLock(request: NextRequest) {
   if (process.env.NODE_ENV !== "production") return NextResponse.next();
   const password = process.env.STUDIO_PASSWORD;
   if (!password) return new NextResponse("Not found", { status: 404 });
@@ -30,4 +47,44 @@ function safeEqual(a: string, b: string) {
   return diff === 0;
 }
 
-export const config = { matcher: ["/studio", "/studio/:path*"] };
+/** Refreshes the visitor's Supabase session; sends signed-out visitors of private pages to sign in. */
+async function accountSession(request: NextRequest) {
+  if (!isSupabaseConfigured()) return NextResponse.next();
+
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient<Database>(supabaseUrl, supabasePublishableKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet, headers) {
+        for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
+        for (const [key, value] of Object.entries(headers ?? {})) response.headers.set(key, value);
+      },
+    },
+  });
+
+  // Verifies the token (and refreshes it when due); nothing may run between the client and this.
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims?.sub);
+
+  const path = request.nextUrl.pathname;
+  const isPrivate = path === "/dashboard" || path === "/workspace" || path.startsWith("/workspace/");
+  if (!signedIn && isPrivate) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/sign-in";
+    url.search = "";
+    url.searchParams.set("next", `${path}${request.nextUrl.search}`);
+    const redirect = NextResponse.redirect(url);
+    // Keep any cookie changes (a cleared, expired session) on the redirect too.
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
+  }
+  return response;
+}
+
+export const config = {
+  matcher: ["/studio", "/studio/:path*", "/dashboard", "/workspace/:path*", "/auth/:path*", "/api/:path*"],
+};

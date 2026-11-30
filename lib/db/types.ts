@@ -1,0 +1,167 @@
+/**
+ * The database's tables as the app sees them (Supabase `Database` shape). The SQL is in
+ * db/migrations/; keep the two in step (a later step can generate this with the Supabase
+ * CLI once a project exists). One workspace = one brand; every brand-owned row carries
+ * `workspace_id` and row-level security limits it to the workspace's members.
+ */
+import type { PlanId } from "@/lib/ecosystem/plans";
+import type { ServiceId } from "@/lib/ecosystem/services";
+
+type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type MemoryKind = "profile" | "strategy" | "voice" | "audience" | "decision" | "asset" | "note";
+export type TaskStatus = "queued" | "running" | "awaiting_approval" | "done" | "failed" | "canceled";
+export type StepStatus = "queued" | "running" | "awaiting_approval" | "approved" | "rejected" | "done" | "failed";
+export type AgentName = "coordinator" | ServiceId;
+export type SubscriptionStatus = "pending" | "trialing" | "active" | "past_due" | "canceled";
+export type MemberRole = "owner" | "member";
+
+type Table<Row, Required extends keyof Row = never> = {
+  Row: Row;
+  Insert: Partial<Row> & Pick<Row, Required>;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+export type ProfileRow = { id: string; display_name: string | null; locale: "en" | "tr"; created_at: string };
+export type WorkspaceRow = { id: string; brand_name: string | null; needs_name: boolean; sector: string | null; created_by: string | null; created_at: string };
+export type MembershipRow = { workspace_id: string; user_id: string; role: MemberRole; created_at: string };
+export type OnboardingSubmissionRow = {
+  id: string;
+  workspace_id: string;
+  draft_version: number;
+  choice_kind: "bundle" | "single" | "custom" | null;
+  choice_id: string | null;
+  site_type: string | null;
+  design_style: string | null;
+  brief: string | null;
+  raw: Json;
+  created_at: string;
+};
+export type SubscriptionRow = {
+  id: string;
+  workspace_id: string;
+  /** A bundle, one service, or "custom" (a chosen set of services). */
+  plan_id: PlanId | "custom";
+  services: ServiceId[];
+  status: SubscriptionStatus;
+  provider: string | null;
+  provider_ref: string | null;
+  current_period_end: string | null;
+  created_at: string;
+};
+export type BrandMemoryRow = {
+  id: string;
+  workspace_id: string;
+  kind: MemoryKind;
+  title: string;
+  body: string;
+  source: "customer" | "agent" | "team";
+  created_by: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+  superseded_by: string | null;
+  created_at: string;
+};
+export type BrandFileRow = {
+  id: string;
+  workspace_id: string;
+  /** In the private "brand-files" bucket, always under `<workspace_id>/`. */
+  storage_path: string;
+  mime_type: string | null;
+  bytes: number | null;
+  label: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+};
+export type AgentTaskRow = {
+  id: string;
+  workspace_id: string;
+  service_id: ServiceId;
+  goal: string;
+  status: TaskStatus;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+export type AgentStepRow = {
+  id: string;
+  task_id: string;
+  workspace_id: string;
+  agent: AgentName;
+  status: StepStatus;
+  input: Json | null;
+  output: Json | null;
+  needs_approval: boolean;
+  approved_by: string | null;
+  approved_at: string | null;
+  created_at: string;
+};
+export type DeliverableRow = {
+  id: string;
+  workspace_id: string;
+  task_id: string | null;
+  kind: string;
+  title: string;
+  content: Json | null;
+  file_id: string | null;
+  status: "draft" | "approved" | "published" | "archived";
+  created_at: string;
+};
+export type AssistantMessageRow = {
+  id: string;
+  workspace_id: string;
+  role: "user" | "assistant";
+  content: string;
+  task_id: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+export type WorkspaceLimitsRow = {
+  workspace_id: string;
+  monthly_token_limit: number;
+  monthly_cost_limit_usd: number;
+  daily_task_limit: number;
+  max_open_tasks: number;
+  updated_at: string;
+};
+export type UsageEventRow = {
+  id: string;
+  workspace_id: string;
+  task_id: string | null;
+  step_id: string | null;
+  provider: string;
+  model: string;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: number;
+  created_at: string;
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      profiles: Table<ProfileRow, "id">;
+      workspaces: Table<WorkspaceRow>;
+      memberships: Table<MembershipRow, "workspace_id" | "user_id">;
+      onboarding_submissions: Table<OnboardingSubmissionRow, "workspace_id" | "draft_version" | "raw">;
+      subscriptions: Table<SubscriptionRow, "workspace_id" | "plan_id">;
+      brand_memory: Table<BrandMemoryRow, "workspace_id" | "kind" | "title" | "body">;
+      brand_files: Table<BrandFileRow, "workspace_id" | "storage_path">;
+      agent_tasks: Table<AgentTaskRow, "workspace_id" | "service_id" | "goal">;
+      agent_steps: Table<AgentStepRow, "task_id" | "workspace_id" | "agent">;
+      deliverables: Table<DeliverableRow, "workspace_id" | "kind" | "title">;
+      assistant_messages: Table<AssistantMessageRow, "workspace_id" | "role" | "content">;
+      workspace_limits: Table<WorkspaceLimitsRow, "workspace_id">;
+      usage_events: Table<UsageEventRow, "workspace_id" | "provider" | "model">;
+    };
+    Views: Record<string, never>;
+    Functions: {
+      is_member: { Args: { ws: string }; Returns: boolean };
+      /** Server-side: creates a workspace with the caller as owner, default limits, in one transaction. */
+      create_workspace: { Args: { p_brand_name: string | null; p_needs_name: boolean; p_sector: string | null }; Returns: string };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+};

@@ -1305,3 +1305,68 @@ html[data-chrome="content"] .header-mark:focus-visible {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------ account pages */
+/* Form fields of the account pages (sign-in, a brand workspace): a quiet ivory field with a
+   hairline that darkens on focus. */
+.field {
+  width: 100%;
+  border: 1px solid rgb(15 30 44 / 0.22);
+  border-radius: 0.85rem;
+  background: var(--color-ivory);
+  padding: 0.85rem 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  transition: border-color 200ms ease;
+}
+.field::placeholder {
+  color: rgb(111 103 92 / 0.8);
+}
+.field:hover {
+  border-color: rgb(15 30 44 / 0.4);
+}
+.field:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-color: var(--color-ink);
+}
+textarea.field {
+  resize: vertical;
+}
+/* A workspace section's tab: a line grows under the current one. */
+.ws-tab {
+  position: relative;
+  white-space: nowrap;
+  padding: 0.9rem 0;
+  color: rgb(15 30 44 / 0.62);
+  transition: color 200ms ease;
+}
+.ws-tab::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--color-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ws-tab:hover,
+.ws-tab[aria-current="page"] {
+  color: var(--color-ink);
+}
+.ws-tab[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+.ws-tab:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .field,
+  .ws-tab,
+  .ws-tab::after {
+    transition: none;
+  }
+}

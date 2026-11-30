@@ -36,9 +36,12 @@ import {
   stepsFor,
   storageAvailable,
   type StartChoice,
+  type StartDraft,
   type StartStep,
 } from "@/lib/site/start";
 import { gsap, prefersReducedMotion } from "@/lib/scroll/engine";
+import { importedWorkspace, saveDraftToAccount } from "@/lib/account/draft";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 /** Seconds the night takes to turn back into morning. */
 const toMorning = 3.2;
@@ -762,6 +765,7 @@ function SummaryStep({
   const { lang } = useLang();
   const box = useStepFocus();
   const t = startCopy;
+  const accountsConnected = isSupabaseConfigured();
   const plan = planFor(choice);
   const withSite = chosenServices(choice).includes("sites");
   const industry = sector === "other" ? other.trim() : sectors.find((s) => s.id === sector)?.label[lang];
@@ -794,7 +798,13 @@ function SummaryStep({
       </dl>
       {plan ? <p className="mt-3 text-[0.8rem] tracking-wide text-snow/60">{formatPrice(plan, lang)}</p> : null}
 
-      <p className="mt-5 text-[0.92rem] leading-relaxed text-snow/85">{saved ? t.savedNote[lang] : t.unsavedNote[lang]}</p>
+      <p className="mt-5 text-[0.92rem] leading-relaxed text-snow/85">
+        {accountsConnected ? (saved ? t.savedNoteAccounts[lang] : t.unsavedNoteAccounts[lang]) : saved ? t.savedNote[lang] : t.unsavedNote[lang]}
+      </p>
+
+      <SaveToAccount
+        draft={{ v: 1, savedAt: "", brand: { name: brandName, needsName }, sector, sectorOther: other, choice, site, style, brief, finished: true }}
+      />
 
       <div className="mt-6 grid gap-2 sm:grid-cols-[auto_auto_1fr] sm:items-center">
         <button type="button" data-autofocus onClick={onEdit} className="create-back flex items-center justify-center gap-1.5 rounded-full px-4 py-3.5 text-snow/85 transition-colors hover:text-snow">
@@ -810,6 +820,88 @@ function SummaryStep({
         </SmartLink>
       </div>
     </div>
+  );
+}
+
+/**
+ * "Save to my account" in the summary. While accounts aren't connected it says so (no
+ * button that can't work). Once they are: signed in, the answers go to a new workspace
+ * (POST /api/start-draft); signed out, a link to create an account that comes back to
+ * the dashboard, which offers the import (the answers stay on this device meanwhile).
+ */
+function SaveToAccount({ draft }: { draft: StartDraft }) {
+  const { lang } = useLang();
+  const t = startCopy.account;
+  const connected = isSupabaseConfigured();
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [savedTo, setSavedTo] = useState<string | null>(null);
+  const already = savedTo ?? (typeof window === "undefined" ? null : importedWorkspace(draft));
+
+  useEffect(() => {
+    if (!connected) return;
+    let live = true;
+    fetch("/api/account/session", { cache: "no-store" })
+      .then((r) => r.json() as Promise<{ signedIn?: boolean }>)
+      .then((b) => live && setSignedIn(Boolean(b.signedIn)))
+      .catch(() => live && setSignedIn(false));
+    return () => {
+      live = false;
+    };
+  }, [connected]);
+
+  const save = async () => {
+    setBusy(true);
+    setFailed(false);
+    const r = await saveDraftToAccount({ ...draft, savedAt: new Date().toISOString() }, lang);
+    setBusy(false);
+    if (r.ok) setSavedTo(r.workspaceId);
+    else setFailed(true);
+  };
+
+  const next = encodeURIComponent("/dashboard?import=1");
+  const link = "rounded-full border border-snow/40 px-4 py-2.5 text-[0.9rem] text-snow transition-colors hover:border-snow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-snow";
+  return (
+    <section aria-labelledby="save-account-title" data-save-account={connected ? (signedIn ? "signed-in" : "signed-out") : "not-connected"} className="mt-5 rounded-2xl border border-snow/20 p-4">
+      <h3 id="save-account-title" className="text-[0.74rem] font-medium tracking-[0.16em] text-snow/75 uppercase">
+        {t.title[lang]}
+      </h3>
+      {!connected ? (
+        <p className="mt-2 text-[0.9rem] leading-relaxed text-snow/80">{t.notConnected[lang]}</p>
+      ) : already ? (
+        <p className="mt-2 flex flex-wrap items-center gap-3 text-[0.9rem] text-snow/90">
+          {t.saved[lang]}
+          <a href={`/workspace/${already}`} className={link}>
+            {t.open[lang]}
+          </a>
+        </p>
+      ) : signedIn === null ? null : signedIn ? (
+        <div className="mt-2 grid gap-3">
+          <p className="text-[0.9rem] leading-relaxed text-snow/80">{t.signedIn[lang]}</p>
+          {failed ? (
+            <p role="alert" className="text-[0.88rem] text-snow">
+              {t.failed[lang]}
+            </p>
+          ) : null}
+          <button type="button" onClick={save} disabled={busy} className={`${link} justify-self-start disabled:opacity-50`}>
+            {busy ? t.saving[lang] : t.save[lang]}
+          </button>
+        </div>
+      ) : (
+        <div className="mt-2 grid gap-3">
+          <p className="text-[0.9rem] leading-relaxed text-snow/80">{t.signedOut[lang]}</p>
+          <p className="flex flex-wrap gap-2">
+            <a href={`/auth/sign-up?next=${next}`} className={link}>
+              {t.signUp[lang]}
+            </a>
+            <a href={`/auth/sign-in?next=${next}`} className={`${link} border-transparent`}>
+              {t.signIn[lang]}
+            </a>
+          </p>
+        </div>
+      )}
+    </section>
   );
 }
 

@@ -59,7 +59,7 @@ Account (person) ──< Membership >── Workspace (one brand)
   `media-src`/`connect-src` in the CSP (`next.config.ts`). Until then Vercel serves it.
 - **Database, auth, files: Supabase Pro, EU region.** Postgres with row-level security,
   email/OAuth sign-in, storage and pgvector in one service; the Free plan pauses after a
-  week of inactivity, so not for production. Schema draft: `db/0001_foundation.draft.sql`.
+  week of inactivity, so not for production. Schema draft: `db/migrations/0001_foundation.sql (+ 0002_storage.sql; isolation tests: bash scripts/db/test-rls.sh)`.
 - **AI: Claude API.** The central Sandy assistant on the Messages API with tools
   (streaming, prompt caching of the brand memory); longer specialist work (name + logo
   brief, site draft) as background jobs, either our own job runner or Managed Agents
