@@ -46,6 +46,26 @@ Account (person) ──< Membership >── Workspace (one brand)
 | Email | Resend **or** Postmark | Sign-in links, notifications |
 | Analytics / errors | Plausible or Vercel Analytics; Sentry | Privacy-friendly; consent banner if cookies are used |
 
+## Recommendation for the 72-hour launch (pending the owner's approval)
+
+- **App hosting: Vercel (Pro for commercial use).** Next.js 16 runs as built, including
+  `proxy.ts` (the Studio lock). Cloudflare (Workers + OpenNext) was weighed and set aside
+  for now: static asset files are capped at 25 MiB (the film's parts are 42–45 MB), the
+  adapter does not recognise Next 16 `proxy.ts` yet (Node middleware), and Cloudflare
+  itself now points new apps to another framework (vinext). Revisit after launch.
+- **Film media: Cloudflare R2** (zero egress; ~0.5 GB costs cents a month) on a custom
+  media domain, so the ~465 MB journey does not eat the host's bandwidth. Needs: a media
+  base URL in `lib/journey/config.ts`, CORS for range requests, and that origin added to
+  `media-src`/`connect-src` in the CSP (`next.config.ts`). Until then Vercel serves it.
+- **Database, auth, files: Supabase Pro, EU region.** Postgres with row-level security,
+  email/OAuth sign-in, storage and pgvector in one service; the Free plan pauses after a
+  week of inactivity, so not for production. Schema draft: `db/0001_foundation.draft.sql`.
+- **AI: Claude API.** The central Sandy assistant on the Messages API with tools
+  (streaming, prompt caching of the brand memory); longer specialist work (name + logo
+  brief, site draft) as background jobs, either our own job runner or Managed Agents
+  (beta; bills session runtime on top of tokens). Per-workspace budgets from day one.
+- **Payments: later**, once prices exist (iyzico for TRY subscriptions; Stripe optional).
+
 ## Day-2 order (MVP)
 
 1. Approve the services above; create the projects; keys go to the hosting provider's
