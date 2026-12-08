@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Applies db/migrations/ to a throwaway local PostgreSQL 16 (with minimal Supabase stubs)
-# and runs the row-level security tests in scripts/db/rls-test.sql.
+# and runs the row-level security tests in scripts/db/rls-test.sql, the launch integration
+# tests in scripts/db/launch-test.sql (0003) and two concurrency races (two connections).
 #
 #   bash scripts/db/test-rls.sh
 #
@@ -77,7 +78,69 @@ echo "== RLS tests"
 set +e
 run_sql "$ROOT/scripts/db/rls-test.sql" 2>&1 | tee "$WORK/test.log" | sed -e 's/^psql:[^ ]*: NOTICE:  //'
 status=${PIPESTATUS[0]}
+if [[ "$status" == "0" ]]; then
+  echo "== Launch integration tests (0003)"
+  run_sql "$ROOT/scripts/db/launch-test.sql" 2>&1 | tee -a "$WORK/test.log" | sed -e 's/^psql:[^ ]*: NOTICE:  //'
+  status=${PIPESTATUS[0]}
+fi
 set -e
+
+# Concurrency: two connections at once, as the app's servers would make them.
+pass() { echo "PASS: $1"; echo "NOTICE:  PASS: $1" >>"$WORK/test.log"; }
+fail() { echo "FAIL: $1" >&2; status=1; }
+psql_at() { "$PSQL" -X -q -A -t -h "$WORK" -p "$PORT" -U postgres -d postgres -v ON_ERROR_STOP=1 "$@"; }
+
+if [[ "$status" == "0" ]]; then
+  echo "== Concurrency tests"
+  race_ws="$(psql_at -c "select t.id('ws_race')")"
+  user_c="$(psql_at -c "select t.id('user_c')")"
+
+  # Two servers reserve the last allowance (1000 tokens; 600 each) at the same moment:
+  # the limits row lock lets exactly one through.
+  for i in 1 2; do
+    psql_at >"$WORK/reserve-$i.out" 2>&1 <<SQL &
+begin;
+set local role service_role;
+select 'reserved ' || public.reserve_usage('$race_ws', 600, 0);
+select pg_sleep(1);
+commit;
+SQL
+    sleep 0.2
+  done
+  wait || true
+  ok=$(cat "$WORK"/reserve-*.out | grep -c '^reserved ' || true)
+  refused=$(cat "$WORK"/reserve-*.out | grep -c 'ERROR:  limit:tokens' || true)
+  if [[ "$ok" == "1" && "$refused" == "1" ]]; then
+    pass "concurrency: two connections reserving the last allowance, exactly one succeeds"
+  else
+    fail "concurrency: reserve gave $ok success(es), $refused refusal(s)"; cat "$WORK"/reserve-*.out >&2
+  fi
+  held="$(psql_at -c "select count(*) from public.usage_reservations where workspace_id = '$race_ws'")"
+  [[ "$held" == "1" ]] && pass "concurrency: one reservation held after the race" || fail "concurrency: $held reservations held"
+
+  # The same draft imported twice at once (double click, two tabs): one workspace.
+  payload="$(psql_at -c "select t.draft('{\"brand\": {\"name\": \"Race Tea\", \"needsName\": false}}')")"
+  for i in 1 2; do
+    psql_at >"$WORK/import-$i.out" 2>&1 <<SQL &
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '$user_c', true) is not null;
+select 'imported ' || public.import_start_draft('$payload'::jsonb, 'key-race-000001');
+select pg_sleep(1);
+commit;
+SQL
+    sleep 0.1
+  done
+  wait || true
+  ids=$(grep -h '^imported ' "$WORK"/import-*.out | sort -u | wc -l)
+  calls=$(grep -h '^imported ' "$WORK"/import-*.out | wc -l)
+  made="$(psql_at -c "select count(*) from public.workspaces where brand_name = 'Race Tea'")"
+  if [[ "$calls" == "2" && "$ids" == "1" && "$made" == "1" ]]; then
+    pass "concurrency: the same draft imported twice at once gives one workspace, the same id to both"
+  else
+    fail "concurrency: import gave $calls result(s), $ids distinct id(s), $made workspace(s)"; cat "$WORK"/import-*.out >&2
+  fi
+fi
 
 passed=$(grep -c 'NOTICE:  PASS: ' "$WORK/test.log" || true)
 if [[ "$status" != "0" ]]; then

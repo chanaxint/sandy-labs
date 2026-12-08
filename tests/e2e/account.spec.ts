@@ -8,7 +8,22 @@ import { collectErrors, openHome } from "./helpers";
  * about saving to an account.
  */
 
-const accountPages = ["/auth/sign-in", "/auth/sign-up", "/auth/check-email", "/auth/reset", "/auth/update-password", "/dashboard", "/workspace/x"];
+const ws = "/workspace/00000000-0000-4000-8000-000000000000";
+const accountPages = [
+  "/auth/sign-in",
+  "/auth/sign-up",
+  "/auth/check-email",
+  "/auth/reset",
+  "/auth/update-password",
+  "/dashboard",
+  "/workspace/x",
+  `${ws}/approvals`,
+  `${ws}/deliverables`,
+  `${ws}/tasks`,
+  `${ws}/plan`,
+  `${ws}/service/sites`,
+  `${ws}/service/presence`,
+];
 
 for (const lang of ["en", "tr"] as const) {
   test(`account pages show the not-connected state (${lang})`, async ({ page }) => {
@@ -56,6 +71,37 @@ test("the account API answers not_configured without Supabase", async ({ request
   expect(await session.json()).toEqual({ configured: false, signedIn: false });
   const assistant = await request.post("/api/workspaces/00000000-0000-4000-8000-000000000000/assistant", { data: { message: "hi" } });
   expect(assistant.status()).toBe(503);
+  const retry = await request.post("/api/workspaces/00000000-0000-4000-8000-000000000000/tasks/00000000-0000-4000-8000-000000000001/retry", { data: { lang: "en" } });
+  expect(retry.status()).toBe(503);
+  expect(await retry.json()).toEqual({ error: "not_configured" });
+  const step = await request.post("/api/workspaces/00000000-0000-4000-8000-000000000000/steps/00000000-0000-4000-8000-000000000002", { data: { approve: true } });
+  expect(step.status()).toBe(503);
+});
+
+test("no sign-in links while accounts aren't connected", async ({ page }) => {
+  const errors = collectErrors(page);
+  // A service page's header (and its phone menu).
+  await page.goto("/sites");
+  await expect(page.locator("header").first()).toBeVisible();
+  // Give the header time to ask for the session (it must not, without Supabase settings).
+  await page.waitForTimeout(800);
+  await expect(page.locator('header a[href^="/auth/"], header a[href="/dashboard"]')).toHaveCount(0);
+  const toggle = page.locator('button[aria-controls="page-menu"]');
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    await expect(page.locator("#page-menu")).toBeVisible();
+    await expect(page.locator("#page-menu [data-account-links]")).toHaveCount(0);
+    await expect(page.locator('#page-menu a[href^="/auth/"]')).toHaveCount(0);
+  }
+  // The home page's menu.
+  await openHome(page, "en");
+  await expect(page.locator(".intro-start")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.locator("#site-menu")).toBeVisible();
+  await page.waitForTimeout(800);
+  await expect(page.locator("#site-menu [data-account-links]")).toHaveCount(0);
+  await expect(page.locator('#site-menu a[href^="/auth/"], #site-menu a[href="/dashboard"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test("the start-flow summary is honest about saving to an account", async ({ page }) => {

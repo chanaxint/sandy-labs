@@ -6,6 +6,8 @@
 import { z } from "zod";
 import { getService, type ServiceId } from "@/lib/ecosystem/services";
 import { BRAND_CONTEXT_RULES } from "./brand-context";
+import { HISTORY_RULES } from "./history";
+import { ACTION_POLICY_RULES, ProposedActionSchema, StoredActionSchema } from "./policy";
 
 export type Lang = "en" | "tr";
 
@@ -29,8 +31,17 @@ export const ProposalSchema = z.object({
     )
     .describe("Decisions worth remembering if the customer approves (saved to brand memory)."),
   questions: z.array(z.string()).describe("Open questions for the customer, only those that change the result."),
+  // Nullable rather than optional: OpenAI's structured outputs require every field.
+  actions: z
+    .array(ProposedActionSchema)
+    .nullable()
+    .describe("External or irreversible actions this work would need (publishing, spending, sending, connecting…), for the customer to carry out. Null or empty when none. You never perform them."),
 });
 export type Proposal = z.infer<typeof ProposalSchema>;
+
+/** A proposal as stored on its step: actions marked as needing approval, never executed. */
+export const StoredProposalSchema = ProposalSchema.extend({ actions: z.array(StoredActionSchema).nullish() });
+export type StoredProposal = z.infer<typeof StoredProposalSchema>;
 
 type Specialist = { agent: ServiceId; role: string; covers: string; craft: string };
 
@@ -80,11 +91,13 @@ export function specialistSystemPrompt(serviceId: ServiceId, lang: Lang, brandCo
     "- Build on the brand memory: keep earlier approved decisions unless the goal asks to change them, and say when you do.",
     "- Outcome-led, premium and calm. Concrete, no hype, no filler, no exclamation marks.",
     "- Your output is a proposal for the customer to approve. You only write: never claim to have published, launched, bought, registered, sent or connected anything.",
+    `- ${ACTION_POLICY_RULES}`,
     "- Put in `decisions` only what should be remembered once approved (choices, rules, positioning), not every detail.",
     "- Ask in `questions` only what would change the result; leave it empty when nothing is missing.",
     `- Write every customer-facing string in ${languageName[lang]}.`,
     "",
     BRAND_CONTEXT_RULES,
+    HISTORY_RULES,
     "",
     brandContext,
   ]
@@ -92,7 +105,11 @@ export function specialistSystemPrompt(serviceId: ServiceId, lang: Lang, brandCo
     .join("\n");
 }
 
-/** The user turn the specialist receives: the coordinator's goal and the customer's own words. */
-export function specialistUserMessage(goal: string, customerMessage: string): string {
-  return [`Goal from the coordinator: ${goal}`, "", "The customer's message:", customerMessage].join("\n");
+/**
+ * The user turn the specialist receives: the recent conversation (fenced data, may be
+ * empty), the coordinator's goal and the customer's own words.
+ */
+export function specialistUserMessage(goal: string, customerMessage: string, history = ""): string {
+  const parts = [`Goal from the coordinator: ${goal}`, "", "The customer's message:", customerMessage];
+  return (history ? [history, "", ...parts] : parts).join("\n");
 }

@@ -9,7 +9,8 @@
  *   OPENAI_API_KEY      key for OpenAI
  *   SANDY_AI_MODEL      optional model override (default claude-opus-5-5 / gpt-5.5)
  *   SANDY_AI_PRICE_INPUT_PER_M, SANDY_AI_PRICE_OUTPUT_PER_M
- *                       optional USD per 1M tokens for models without a built-in price
+ *                       owner-confirmed USD per 1M tokens for a model without a verified
+ *                       price (required for such a model: without it calls are blocked)
  *
  * No key for the chosen provider → null: the app says the assistant is not connected yet.
  * It never fakes an answer.

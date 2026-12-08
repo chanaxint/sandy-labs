@@ -7,7 +7,9 @@ import { T } from "@/components/account/T";
 import { WorkspaceCard } from "@/components/account/WorkspaceCard";
 import { dashboardCopy } from "@/lib/account/copy";
 import { param, type SearchParams } from "@/lib/account/params";
+import { servicesWithAccess } from "@/lib/data/access";
 import { sessionContext } from "@/lib/data/context";
+import { workspaceSignals } from "@/lib/data/views";
 import { getMyWorkspaces } from "@/lib/data/workspaces";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -19,6 +21,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const session = await sessionContext();
   if (!session) redirect("/auth/sign-in?next=/dashboard");
   const workspaces = (await getMyWorkspaces()) ?? [];
+  // Only ids of workspaces the visitor is a member of (and RLS again in the query).
+  const signals = await workspaceSignals(
+    session.supabase,
+    workspaces.map((w) => w.workspace.id),
+  );
   const highlightImport = (await param(searchParams, "import")) === "1";
   const c = dashboardCopy;
 
@@ -55,7 +62,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
           <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {workspaces.map(({ workspace, subscription }) => (
               <li key={workspace.id}>
-                <WorkspaceCard workspace={workspace} subscription={subscription} />
+                <WorkspaceCard
+                  workspace={workspace}
+                  subscription={subscription}
+                  openServices={servicesWithAccess(subscription)}
+                  approvals={signals.get(workspace.id)?.approvals ?? 0}
+                  failed={signals.get(workspace.id)?.failed ?? 0}
+                />
               </li>
             ))}
           </ul>

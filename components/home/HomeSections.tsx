@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore, type CSSProperties } from "react";
 import { ServiceCard } from "@/components/ecosystem/ServiceCard";
+import { ContactForm } from "@/components/home/ContactForm";
 import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -130,8 +131,11 @@ export function HomeAbout() {
   );
 }
 
-/** Contact: start now and choose a plan, or begin from one service. */
-export function HomeContact() {
+/**
+ * Contact: start now and choose a plan, begin from one service, or write to us
+ * (`contactReady`: whether anything can receive a message, lib/contact/config.ts).
+ */
+export function HomeContact({ contactReady = false }: { contactReady?: boolean }) {
   const { lang } = useLang();
   const c = home.contact;
   const cta = useSyncExternalStore(storyStore.subscribe, () => storyStore.get().cta, () => storyStore.get().cta);
@@ -164,6 +168,11 @@ export function HomeContact() {
               </li>
             ))}
           </ul>
+        </div>
+      </div>
+      <div id="contact-form" className="mt-16 grid scroll-mt-24 lg:mt-20 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <ContactForm ready={contactReady} />
         </div>
       </div>
     </Section>

@@ -8,6 +8,13 @@
  *   `server-side-fallback-2026-07-01`), so a policy decline is re-run on the model Anthropic
  *   recommends for that category inside the same call. A `stop_reason: "refusal"` that
  *   still comes back means the whole chain declined; it is checked before reading content.
+ * - Prompt caching: the system prompt (role, rules, brand context) is the stable prefix and
+ *   carries an explicit `cache_control` breakpoint; the conversation history and the new
+ *   message come after it in `messages`, uncached (they change every turn).
+ * - Timeouts/retries: `maxRetries: 2` on the client; the SDK retries only what can help
+ *   (408/409/429/5xx and connection errors; never other 4xx, and a refusal is a 200 so it
+ *   is never retried). Each call passes a per-attempt `timeout` and an AbortSignal that ends
+ *   the call, retries included, when its deadline passes.
  * - Errors are mapped from the SDK's typed error classes, never by matching messages.
  *
  * The API key is passed in by lib/ai/registry.ts (server only); this file reads no env.
@@ -15,7 +22,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { BetaMessage, MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import { estimateCostUsd, priceFor, type ModelPrice } from "./pricing";
+import { checkPrice, estimateCostUsd, priceFor, type ModelPrice } from "./pricing";
 import {
   AIProviderError,
   type AIProvider,
@@ -31,6 +38,8 @@ export const DEFAULT_CLAUDE_MODEL = "claude-opus-5-5";
 const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 /** Non-streaming ceiling that stays well under the SDK's HTTP timeout. */
 const DEFAULT_MAX_TOKENS = 16_000;
+/** SDK retries for retryable errors only (the SDK decides: 408/409/429/5xx/connection). */
+const MAX_RETRIES = 2;
 
 /** Models that accept server-side refusal fallback (Haiku has none: don't send it there). */
 function supportsServerFallback(model: string): boolean {
@@ -52,7 +61,7 @@ export type AnthropicProviderOptions = {
 };
 
 export function createAnthropicProvider(options: AnthropicProviderOptions): AIProvider {
-  const client = new Anthropic({ apiKey: options.apiKey, baseURL: options.baseURL });
+  const client = new Anthropic({ apiKey: options.apiKey, baseURL: options.baseURL, maxRetries: MAX_RETRIES });
   const model = options.model ?? DEFAULT_CLAUDE_MODEL;
   const priceOverride = options.priceOverride ?? null;
 
@@ -60,10 +69,10 @@ export function createAnthropicProvider(options: AnthropicProviderOptions): AIPr
     const params: MessageCreateParamsNonStreaming = {
       model,
       max_tokens: input.maxTokens ?? DEFAULT_MAX_TOKENS,
-      system: input.system,
+      // The stable prefix (role, rules, brand context): an explicit breakpoint on it. The
+      // messages after it are unique per turn, so no automatic (tail) caching.
+      system: [{ type: "text", text: input.system, cache_control: { type: "ephemeral" } }],
       messages: input.messages.map((m) => ({ role: m.role, content: m.content })),
-      // The system prompt and brand context are the stable prefix; cache it when long enough.
-      cache_control: { type: "ephemeral" },
     };
     if (supportsAdaptiveThinking(model)) {
       params.thinking = { type: "adaptive" };
@@ -81,7 +90,7 @@ export function createAnthropicProvider(options: AnthropicProviderOptions): AIPr
     model,
 
     async generateText(input: GenerateTextInput): Promise<GenerateTextResult> {
-      const response = await call(() => client.beta.messages.create(baseParams(input)));
+      const response = await call(() => client.beta.messages.create(baseParams(input), requestOptions(input)), input.signal);
       const usage = usageOf(response);
       const stopReason = stopReasonOf(response);
       if (stopReason === "refusal") throw refusal(response, usage);
@@ -91,11 +100,13 @@ export function createAnthropicProvider(options: AnthropicProviderOptions): AIPr
 
     async generateObject<T>(input: GenerateObjectInput<T>): Promise<GenerateObjectResult<T>> {
       const base = baseParams(input);
-      const response = await call(() =>
-        client.beta.messages.parse({
-          ...base,
-          output_config: { ...base.output_config, format: betaZodOutputFormat(input.schema) },
-        }),
+      const response = await call(
+        () =>
+          client.beta.messages.parse(
+            { ...base, output_config: { ...base.output_config, format: betaZodOutputFormat(input.schema) } },
+            requestOptions(input),
+          ),
+        input.signal,
       );
       const usage = usageOf(response);
       const stopReason = stopReasonOf(response);
@@ -113,7 +124,15 @@ export function createAnthropicProvider(options: AnthropicProviderOptions): AIPr
     estimateCostUsd(usage: AIUsage, servedModel: string): number | null {
       return estimateCostUsd(usage, priceFor(servedModel, priceOverride));
     },
+
+    checkPrice(forModel?: string) {
+      return checkPrice(forModel ?? model, priceOverride);
+    },
   };
+}
+
+function requestOptions(input: { timeoutMs?: number; signal?: AbortSignal }) {
+  return { timeout: input.timeoutMs, signal: input.signal, maxRetries: MAX_RETRIES };
 }
 
 function usageOf(response: BetaMessage): AIUsage {
@@ -144,16 +163,24 @@ function refusal(response: BetaMessage, usage: AIUsage): AIProviderError {
 }
 
 /** Runs one SDK call and maps its typed errors to `AIProviderError`. */
-async function call<R>(fn: () => Promise<R>): Promise<R> {
+async function call<R>(fn: () => Promise<R>, signal?: AbortSignal): Promise<R> {
   try {
     return await fn();
   } catch (error) {
-    throw mapError(error);
+    throw mapError(error, signal);
   }
 }
 
-function mapError(error: unknown): AIProviderError {
+function mapError(error: unknown, signal?: AbortSignal): AIProviderError {
   if (error instanceof AIProviderError) return error;
+  // Our deadline aborted the call (the reason is the timeout error set by the agents).
+  if (error instanceof Anthropic.APIUserAbortError) {
+    if (signal?.reason instanceof AIProviderError) return signal.reason;
+    return new AIProviderError("timeout", "The Claude call was stopped at its deadline.", { retryable: true, cause: error });
+  }
+  if (error instanceof Anthropic.APIConnectionTimeoutError) {
+    return new AIProviderError("timeout", "The Claude API did not answer in time.", { retryable: true, cause: error });
+  }
   if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
     return new AIProviderError("auth", "The Claude API key was rejected.", { cause: error });
   }

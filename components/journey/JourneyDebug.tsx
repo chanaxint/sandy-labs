@@ -9,10 +9,24 @@ import { frameAt, paceAt, progressAt } from "@/lib/journey/pace";
 import { getLenis, gsap } from "@/lib/scroll/engine";
 
 /**
+ * Whether this build carries the tuning panel and the test hooks (`window.__journey`,
+ * `__jump`, `__pace`): always in development, and in a production build only when it was
+ * made with NEXT_PUBLIC_TEST_HOOKS=1 (`npm run test:e2e` does that). Both are inlined at
+ * build time, so a normal production build drops the panel's code altogether and `?debug`
+ * does nothing there.
+ */
+export const testHooksEnabled = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_TEST_HOOKS === "1";
+
+/**
  * Tuning panel for the journey film: hidden unless the URL has `?debug` (also what the
- * browser tests open). Updated from the shared GSAP ticker, a few times a second.
+ * browser tests open), and only in builds with test hooks (above). Updated from the shared
+ * GSAP ticker, a few times a second.
  */
 export function JourneyDebug() {
+  return testHooksEnabled ? <DebugPanel /> : null;
+}
+
+function DebugPanel() {
   const out = useRef<HTMLPreElement>(null);
 
   useEffect(() => {

@@ -5,8 +5,9 @@
  * - "message": the month's token and cost budgets must not be used up.
  * - "task": the same, plus today's task count and the number of open tasks.
  *
- * Calls whose price is unknown are recorded at cost 0 (lib/ai/pricing.ts), so for those
- * models the monthly token cap is the limit that holds.
+ * This is a fast pre-check only. The authority is `BrandStore.reserveUsage`, which reserves
+ * each call's worst-case spend atomically before the call (lib/agents/team.ts). Calls to a
+ * model without a verified or owner-confirmed price never run (lib/ai/pricing.ts).
  */
 import type { LimitState } from "./contracts";
 

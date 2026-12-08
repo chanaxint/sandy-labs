@@ -5,12 +5,14 @@ import "./globals.css";
 import { Instrument_Sans, Instrument_Serif } from "next/font/google";
 import { SmoothScroll } from "@/components/scroll/SmoothScroll";
 import { LangProvider } from "@/lib/i18n/lang";
+import { rootMetadata } from "@/lib/site/seo";
 
 const instrument = Instrument_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-instrument", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-serif", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Sandy Labs",
+  // metadataBase (NEXT_PUBLIC_SITE_URL), the default description and share cards: lib/site/seo.ts.
+  ...rootMetadata(),
   // Chrome's own signal not to offer a translation (with translate="no" below).
   other: { google: "notranslate" },
 };

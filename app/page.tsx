@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { JourneyDebug } from "@/components/journey/JourneyDebug";
 import { HomeEntry } from "@/components/home/HomeEntry";
 import { HomeAbout, HomeContact, HomeEcosystem, HomeHowItWorks, HomeIntroduction, HomePlatform } from "@/components/home/HomeSections";
@@ -10,7 +11,12 @@ import { LoadingScreen } from "@/components/site/LoadingScreen";
 import { ScrollProgress } from "@/components/site/ScrollProgress";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { WhatWeDo } from "@/components/site/WhatWeDo";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { StudioBridgeLoader } from "@/components/studio/StudioBridgeLoader";
+import { isContactConfigured } from "@/lib/contact/config";
+import { homeJsonLd, homeMetadata } from "@/lib/site/seo";
+
+export const metadata: Metadata = homeMetadata();
 
 export default function HomePage() {
   return (
@@ -27,7 +33,8 @@ export default function HomePage() {
       <HomePlans />
       <HomePlatform />
       <HomeAbout />
-      <HomeContact />
+      {/* Decided when the page is built (it is static); the action checks again per message. */}
+      <HomeContact contactReady={isContactConfigured()} />
       <SiteFooter />
       <HomeEntry />
       <IntroGate />
@@ -37,6 +44,7 @@ export default function HomePage() {
       <LoadingScreen />
       <StudioBridgeLoader />
       <JourneyDebug />
+      <JsonLd data={homeJsonLd()} />
     </main>
   );
 }

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { SandyMark } from "@/components/brand/SandyLogo";
 import { LangSwitch } from "@/components/ui/LangSwitch";
 import { SmartLink } from "@/components/ui/SmartLink";
+import { accountCopy } from "@/lib/account/copy";
+import { accountLinks, useAccountSession } from "@/lib/account/session";
 import { services, type ServiceId } from "@/lib/ecosystem/services";
 import { useLang } from "@/lib/i18n/lang";
 import { copy } from "@/lib/site/copy";
@@ -12,8 +14,9 @@ import { homeHref, homeSections } from "@/lib/site/nav";
 
 /**
  * The header of the pages beyond the journey (the service pages, and later ones): the
- * Sandy Labs mark (home), the four services, the language and contact. On phones the
- * services fold into a panel under the bar.
+ * Sandy Labs mark (home), the four services, the language, contact and, once accounts are
+ * connected, sign-in (or the dashboard when signed in). On phones the services and the
+ * account links fold into a panel under the bar.
  */
 export function PageHeader({ current }: { current?: ServiceId }) {
   const { lang } = useLang();
@@ -27,6 +30,7 @@ export function PageHeader({ current }: { current?: ServiceId }) {
   }, [open]);
 
   const contact = homeSections.find((s) => s.id === "contact")!.label[lang];
+  const account = accountLinks(useAccountSession());
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ivory/95 text-ink">
@@ -52,6 +56,19 @@ export function PageHeader({ current }: { current?: ServiceId }) {
           <SmartLink href={homeHref("contact")} className="text-link hidden py-1 text-[0.95rem] sm:inline">
             {contact}
           </SmartLink>
+          {account.map((a, i) => (
+            <SmartLink
+              key={a.key}
+              href={a.href}
+              className={
+                i === 0
+                  ? "text-link hidden py-1 text-[0.95rem] sm:inline"
+                  : "hidden rounded-full border border-ink/25 px-4 py-1.5 text-[0.9rem] transition-colors hover:border-ink xl:inline-flex"
+              }
+            >
+              {accountCopy[a.key][lang]}
+            </SmartLink>
+          ))}
           <button
             type="button"
             aria-expanded={open}
@@ -86,6 +103,20 @@ export function PageHeader({ current }: { current?: ServiceId }) {
                 {contact}
               </SmartLink>
             </li>
+            {account.length ? (
+              <li className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4" data-account-links>
+                {account.map((a, i) => (
+                  <SmartLink
+                    key={a.key}
+                    href={a.href}
+                    onNavigate={() => setOpen(false)}
+                    className={i === 0 ? "text-link py-1 text-[1rem]" : "inline-flex rounded-full border border-ink/25 px-4 py-2 text-[0.95rem]"}
+                  >
+                    {accountCopy[a.key][lang]}
+                  </SmartLink>
+                ))}
+              </li>
+            ) : null}
           </ul>
         </nav>
       ) : null}

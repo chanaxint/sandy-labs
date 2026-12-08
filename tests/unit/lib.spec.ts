@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { resolveAIConfig } from "@/lib/ai/config";
-import { claudePrices, estimateCostUsd, priceFor, priceOverrideFromEnv } from "@/lib/ai/pricing";
+import { checkPrice, estimateCostUsd, modelPrices, priceFor, priceOverrideFromEnv } from "@/lib/ai/pricing";
 import { escapeFenced, MAX_MEMORY_ENTRIES, renderBrandContext } from "@/lib/agents/brand-context";
 import type { BrandSnapshot } from "@/lib/agents/contracts";
 import { checkLimits } from "@/lib/agents/limits";
@@ -13,7 +13,8 @@ test.describe("pricing", () => {
     expect(estimateCostUsd({ inputTokens: 1_000_000, outputTokens: 1_000_000 }, opus)).toBeCloseTo(24, 10);
     expect(estimateCostUsd({ inputTokens: 10_000, outputTokens: 2_000 }, opus)).toBeCloseTo(0.04 + 0.04, 10);
     expect(estimateCostUsd({ inputTokens: 2_000, outputTokens: 1_000 }, priceFor("claude-sonnet-5-5"))).toBeCloseTo(0.004 + 0.01, 10);
-    expect(priceFor("anthropic.claude-opus-5-5")).toEqual(claudePrices["claude-opus-5-5"]);
+    expect(priceFor("anthropic.claude-opus-5-5")).toEqual({ inputPerM: 4, outputPerM: 20 });
+    expect(priceFor("claude-opus-5")).toEqual({ inputPerM: 5, outputPerM: 25 });
   });
 
   test("Haiku 5.5 long-prompt tier", () => {
@@ -29,8 +30,31 @@ test.describe("pricing", () => {
     expect(estimateCostUsd({ inputTokens: 1_000_000, outputTokens: 500_000 }, priceFor("gpt-5.5", override))).toBeCloseTo(4.5, 10);
     expect(priceOverrideFromEnv({ SANDY_AI_PRICE_INPUT_PER_M: "1.5" })).toBeNull();
     expect(priceOverrideFromEnv({ SANDY_AI_PRICE_INPUT_PER_M: "abc", SANDY_AI_PRICE_OUTPUT_PER_M: "6" })).toBeNull();
-    // The built-in Claude table wins over the override.
-    expect(priceFor("claude-opus-5-5", override)).toEqual(claudePrices["claude-opus-5-5"]);
+    // A verified table price wins over the override.
+    expect(priceFor("claude-opus-5-5", override)).toEqual({ inputPerM: 4, outputPerM: 20 });
+  });
+
+  test("every price says whether it is verified and where it comes from", () => {
+    for (const [model, entry] of Object.entries(modelPrices)) {
+      expect(entry.source.length, model).toBeGreaterThan(0);
+      expect(entry.verified, model).toBe(model.startsWith("claude-"));
+    }
+    expect(modelPrices["claude-opus-5-5"]).toMatchObject({ inputPerM: 4, outputPerM: 20, verified: true });
+    expect(modelPrices["claude-sonnet-5-5"]).toMatchObject({ inputPerM: 2, outputPerM: 10, verified: true });
+    expect(modelPrices["claude-haiku-5-5"]).toMatchObject({ inputPerM: 0.1, outputPerM: 0.5, longPrompt: { aboveInputTokens: 100_000, inputPerM: 0.5, outputPerM: 2.5 } });
+    expect(modelPrices["claude-opus-4-8"].source).toContain("2026-11-03");
+    expect(modelPrices["gpt-5.5"]).toMatchObject({ inputPerM: 5, outputPerM: 30, verified: false });
+  });
+
+  test("checkPrice: verified allowed, unverified/unknown blocked unless owner-confirmed", () => {
+    expect(checkPrice("claude-opus-5-5")).toMatchObject({ ok: true, basis: "verified", price: { inputPerM: 4, outputPerM: 20 } });
+    expect(checkPrice("gpt-5.5")).toMatchObject({ ok: false, reason: "unverified" });
+    expect(checkPrice("some-new-model")).toMatchObject({ ok: false, reason: "unknown" });
+    const owner = { inputPerM: 6, outputPerM: 31 };
+    // The owner's price replaces the unconfirmed third-party figure.
+    expect(checkPrice("gpt-5.5", owner)).toEqual({ ok: true, price: owner, basis: "owner_confirmed", source: expect.stringContaining("SANDY_AI_PRICE") });
+    expect(checkPrice("some-new-model", owner)).toMatchObject({ ok: true, basis: "owner_confirmed" });
+    expect(checkPrice("claude-opus-5-5", owner)).toMatchObject({ basis: "verified", price: { inputPerM: 4 } });
   });
 });
 

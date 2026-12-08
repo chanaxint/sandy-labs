@@ -22,9 +22,14 @@ npm run dev        # http://localhost:3000
 npm run build
 npm run lint
 npm run typecheck
-npm run test:e2e   # builds, starts on :3100, runs the Playwright tests (tests/e2e)
+npm run test:e2e   # builds WITH test hooks (NEXT_PUBLIC_TEST_HOOKS=1), runs tests/e2e on :3100
 npm run test:e2e:run  # the tests only, against a running build
+npm run test:e2e:prod # normal build, then checks no test hooks reach visitors
+npx playwright test --config playwright.unit.config.ts  # AI/agent unit tests
+bash scripts/db/test-rls.sh  # schema + isolation suite on a throwaway local Postgres 16
 ```
+(The e2e scripts set env vars bash-style; on Windows PowerShell set `$env:NEXT_PUBLIC_TEST_HOOKS="1"`
+then run `npx next build` and `npx playwright test`.)
 
 ## Design workflow
 
@@ -128,8 +133,9 @@ Rules:
   `plans.ts`, prices `null` → "Pricing announced at launch", never invented), Sandy Platform
   (brand memory + one team, in development), about, contact. Service pages show what the service
   covers and how to subscribe (alone, or in which bundles).
-  `JourneyDebug` is a tuning panel, shown only with `?debug` in the URL (also the test hooks
-  `__journey`, `__jump`, `__pace.scrollFor`).
+  `JourneyDebug` is a tuning panel shown with `?debug` (also the test hooks `__journey`, `__jump`,
+  `__pace.scrollFor/goTo`), but only in development or a build made with NEXT_PUBLIC_TEST_HOOKS=1;
+  `next.config.ts` always inlines that variable, so a normal production build drops it entirely.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone
   cost ~12 MB instead of ~29 MB; the rest follows the scroll.
@@ -152,6 +158,23 @@ Rules:
   approval before they become brand memory; limits per workspace), contract `lib/agents/contracts.ts`,
   unit tests `npx playwright test --config playwright.unit.config.ts`. Env vars: `.env.example`.
   Without Supabase/AI keys every account feature shows an honest "not connected yet" state.
+- Launch integration / Phase 03 (built, external services not connected):
+  migration `0003_launch_integration.sql`: atomic idempotent onboarding import (`import_start_draft`),
+  spend reservations (`reserve_usage`/`settle_usage`/`release_usage`, row-locked, so concurrent calls
+  can't overshoot), `hit_rate_limit`, `fail_stale_tasks`, `contact_messages`. Assistant: conversation
+  history (~6k tokens, fenced as data) + brand memory with prompt caching; every model call reserves
+  its worst-case cost first; models without a verified price (pricing.ts) are blocked unless the owner
+  sets SANDY_AI_PRICE_*; agents never execute external or irreversible actions (`lib/agents/policy.ts`:
+  they are listed for the customer to carry out); per-call timeouts, SDK retries for retryable errors,
+  `retryTask` (max 2). Paid access: pending subscriptions get services only while
+  SANDY_PENDING_ACCESS="preview" (default), within the workspace limits; no checkout exists.
+  Rate limits on auth actions and API routes (`lib/account/guard.ts`, table in its header), errors
+  never leak internals. Workspace: per-service team pages, approvals, deliverables, plan/subscription
+  status. Site: SEO (`lib/site/seo.ts`, sitemap, robots, canonical, OG, JSON-LD with only real facts;
+  no hreflang because both languages share one URL), legal pages (`app/legal/[doc]`, show "being
+  prepared" until `lib/site/company.ts` facts and lawyer-reviewed text in `lib/site/legal.ts` exist;
+  never invent them), contact form (`app/actions/contact.ts`: stores via Supabase and/or e-mails via
+  Resend; says honestly when neither is configured). Supabase setup steps: `docs/supabase-setup.md`.
 - Unused media from the previous site: `public/media/intro` (~129 MB) and `public/media/hero`
   (~0.7 MB); only `scripts/intro/` refers to them. Don't delete without the owner's approval.
 

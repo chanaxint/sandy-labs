@@ -44,7 +44,7 @@ export const home = {
         title: { en: "It keeps growing", tr: "Büyümeye devam eder" },
         note: {
           en: "Content, campaigns, SEO and automations go on month after month, from what your brand already knows.",
-          tr: "İçerikler, kampanyalar, SEO ve otomasyonlar ay be ay sürer; markanın zaten bildiklerinden.",
+          tr: "İçerikler, kampanyalar, SEO ve otomasyonlar ay be ay sürer; hepsi markanın zaten bildiklerinden yola çıkar.",
         },
       },
     ] as { title: Localized; note: Localized }[],
@@ -54,7 +54,7 @@ export const home = {
     title: { en: "Four services, one brand.", tr: "Dört hizmet, tek marka." },
     lede: {
       en: "How your brand looks, where it lives, how it is found and the work that keeps it running. Take one on its own, or let them work together.",
-      tr: "Markanın nasıl göründüğü, nerede yaşadığı, nasıl bulunduğu ve onu ayakta tutan işler. Birini tek başına al ya da hepsinin birlikte çalışmasına izin ver.",
+      tr: "Markanın nasıl göründüğü, nerede yaşadığı, nasıl bulunduğu ve onu ayakta tutan işler. Birini tek başına seç ya da hepsini birlikte çalıştır.",
     },
     explore: { en: "Explore", tr: "Keşfet" },
   },
@@ -63,7 +63,7 @@ export const home = {
     title: { en: "Subscribe to what your brand needs.", tr: "Markanın ihtiyacı olana abone ol." },
     lede: {
       en: "Choose a bundle, or a single service on its own. Every plan works from the same brand memory, so you can add more as you grow.",
-      tr: "Bir paket seç ya da tek bir hizmete abone ol. Her plan aynı marka hafızasından çalışır; büyüdükçe yenilerini ekleyebilirsin.",
+      tr: "Bir paket seç ya da tek bir hizmete abone ol. Her abonelik aynı marka hafızasından çalışır; büyüdükçe yeni hizmetler ekleyebilirsin.",
     },
     bundle: { en: "Bundle", tr: "Paket" },
     featured: { en: "Suggested", tr: "Önerilen" },
@@ -92,7 +92,7 @@ export const home = {
         { en: "Files and brand assets", tr: "Dosyalar ve marka varlıkları" },
       ] as Localized[],
     },
-    teamTitle: { en: "The team that works from it", tr: "Ondan çalışan ekip" },
+    teamTitle: { en: "The team that works from it", tr: "Bu hafızadan çalışan ekip" },
   },
   about: {
     eyebrow: { en: "About Sandy Labs", tr: "Sandy Labs hakkında" },
@@ -127,11 +127,60 @@ export const home = {
       tr: "Birkaç adımda başla ve sana uyan planı seç ya da markanın önce ihtiyaç duyduğu hizmetten başla.",
     },
     servicesTitle: { en: "Or start from", tr: "Ya da buradan başla" },
+    /** The contact form (components/home/ContactForm.tsx). */
+    form: {
+      title: { en: "Or write to us", tr: "Ya da bize yaz" },
+      name: { en: "Name", tr: "Adın" },
+      email: { en: "E-mail", tr: "E-posta" },
+      company: { en: "Company", tr: "Şirket" },
+      optional: { en: "optional", tr: "isteğe bağlı" },
+      topic: { en: "Topic", tr: "Konu" },
+      topicChoose: { en: "Choose a topic", tr: "Bir konu seç" },
+      topicOther: { en: "Something else", tr: "Başka bir konu" },
+      message: { en: "Message", tr: "Mesajın" },
+      /** "{link}" is the privacy notice's link (`consentLink`). */
+      consent: { en: "I have read the {link} on how my message will be processed.", tr: "Mesajımın nasıl işleneceğini anlatan {link} okudum." },
+      consentLink: { en: "privacy notice", tr: "aydınlatma metnini" },
+      honeypot: { en: "Leave this field empty", tr: "Bu alanı boş bırak" },
+      submit: { en: "Send message", tr: "Mesajı gönder" },
+      sending: { en: "Sending…", tr: "Gönderiliyor…" },
+      sent: {
+        en: "Thank you. Your message has reached us, and we will reply by e-mail.",
+        tr: "Teşekkürler. Mesajın bize ulaştı; e-postayla yanıt vereceğiz.",
+      },
+      notConnected: {
+        status: { en: "Not connected yet", tr: "Henüz bağlı değil" },
+        title: { en: "Messages can't be received here yet.", tr: "Buradan henüz mesaj alınamıyor." },
+        note: {
+          en: "The contact form isn't connected yet, so it stays closed rather than pretending to send. Until it opens, you can start with your brand in a few steps; your answers are saved on this device.",
+          tr: "İletişim formu henüz bağlı değil; bu yüzden gönderiyormuş gibi yapmak yerine kapalı duruyor. Form açılana kadar birkaç adımda markanla başlayabilirsin; yanıtların bu cihazda saklanır.",
+        },
+      },
+      errors: {
+        invalid: { en: "Please check the marked fields.", tr: "Lütfen işaretli alanları kontrol et." },
+        not_connected: { en: "Messages can't be received here yet.", tr: "Buradan henüz mesaj alınamıyor." },
+        rate_limited: {
+          en: "Too many messages from here in a short time. Please try again in an hour.",
+          tr: "Kısa sürede buradan çok fazla mesaj gönderildi. Lütfen bir saat sonra tekrar dene.",
+        },
+        forbidden: { en: "This form can only be sent from the Sandy Labs site.", tr: "Bu form yalnızca Sandy Labs sitesinden gönderilebilir." },
+        failed: { en: "Your message couldn't be delivered. Please try again later.", tr: "Mesajın iletilemedi. Lütfen daha sonra tekrar dene." },
+      },
+      fieldErrors: {
+        name: { en: "Please enter your name.", tr: "Lütfen adını yaz." },
+        email: { en: "Please enter a valid e-mail address.", tr: "Lütfen geçerli bir e-posta adresi yaz." },
+        company: { en: "Please shorten the company name.", tr: "Lütfen şirket adını kısalt." },
+        topic: { en: "Please choose a topic.", tr: "Lütfen bir konu seç." },
+        message: { en: "Please write a message of 10 to 4,000 characters.", tr: "Lütfen 10 ile 4.000 karakter arasında bir mesaj yaz." },
+        consent: { en: "Please confirm you have read the privacy notice.", tr: "Lütfen aydınlatma metnini okuduğunu onayla." },
+      },
+    },
   },
   footer: {
     line: { en: "Your brand's own digital agency, by subscription.", tr: "Abonelikle, markanın kendi dijital ajansı." },
     services: { en: "Ecosystem", tr: "Ekosistem" },
     company: { en: "Sandy Labs", tr: "Sandy Labs" },
     language: { en: "Language", tr: "Dil" },
+    legal: { en: "Legal", tr: "Yasal" },
   },
 } as const;

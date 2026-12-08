@@ -62,6 +62,9 @@ const nextConfig: NextConfig = {
   // Hide the floating Next.js "N" badge shown in development.
   devIndicators: false,
   poweredByHeader: false,
+  // Always inlined (empty unless the build sets it), so a normal production build drops the
+  // journey's test hooks and tuning panel as dead code (components/journey/JourneyDebug.tsx).
+  env: { NEXT_PUBLIC_TEST_HOOKS: process.env.NEXT_PUBLIC_TEST_HOOKS ?? "" },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -5,13 +5,16 @@
  * The default model (`gpt-5.5`, the one in the package README) can be replaced with
  * SANDY_AI_MODEL. No OpenAI prices are built in: set SANDY_AI_PRICE_INPUT_PER_M /
  * SANDY_AI_PRICE_OUTPUT_PER_M, otherwise costs are unknown and token caps apply
- * (lib/ai/pricing.ts). The API key is passed in by lib/ai/registry.ts; no env is read here.
+ * (lib/ai/pricing.ts). gpt-5.5's reported price is unverified, so without the owner-confirmed
+ * env prices the assistant stays blocked ("not configured"). Timeouts and retries work as in
+ * lib/ai/anthropic.ts (SDK retries only retryable errors; per-call timeout + AbortSignal).
+ * The API key is passed in by lib/ai/registry.ts; no env is read here.
  */
 import OpenAI from "openai";
 import { ContentFilterFinishReasonError, LengthFinishReasonError } from "openai/error";
 import { zodTextFormat } from "openai/helpers/zod";
 import type { Response, ResponseCreateParamsNonStreaming } from "openai/resources/responses/responses";
-import { estimateCostUsd, priceFor, type ModelPrice } from "./pricing";
+import { checkPrice, estimateCostUsd, priceFor, type ModelPrice } from "./pricing";
 import {
   AIProviderError,
   type AIProvider,
@@ -25,6 +28,7 @@ import {
 
 export const DEFAULT_OPENAI_MODEL = "gpt-5.5";
 const DEFAULT_MAX_TOKENS = 16_000;
+const MAX_RETRIES = 2;
 
 /** Reasoning models take `reasoning.effort`; others reject it. */
 function supportsReasoningEffort(model: string): boolean {
@@ -34,7 +38,7 @@ function supportsReasoningEffort(model: string): boolean {
 export type OpenAIProviderOptions = { apiKey: string; model?: string; priceOverride?: ModelPrice | null; baseURL?: string };
 
 export function createOpenAIProvider(options: OpenAIProviderOptions): AIProvider {
-  const client = new OpenAI({ apiKey: options.apiKey, baseURL: options.baseURL });
+  const client = new OpenAI({ apiKey: options.apiKey, baseURL: options.baseURL, maxRetries: MAX_RETRIES });
   const model = options.model ?? DEFAULT_OPENAI_MODEL;
   const priceOverride = options.priceOverride ?? null;
 
@@ -56,7 +60,7 @@ export function createOpenAIProvider(options: OpenAIProviderOptions): AIProvider
     model,
 
     async generateText(input: GenerateTextInput): Promise<GenerateTextResult> {
-      const response = await call(() => client.responses.create(baseParams(input)));
+      const response = await call(() => client.responses.create(baseParams(input), requestOptions(input)), input.signal);
       const usage = usageOf(response);
       const stopReason = stopReasonOf(response);
       if (stopReason === "refusal") throw new AIProviderError("refusal", "The model declined this request.", { usage, model: response.model });
@@ -64,8 +68,9 @@ export function createOpenAIProvider(options: OpenAIProviderOptions): AIProvider
     },
 
     async generateObject<T>(input: GenerateObjectInput<T>): Promise<GenerateObjectResult<T>> {
-      const response = await call(() =>
-        client.responses.parse({ ...baseParams(input), text: { format: zodTextFormat(input.schema, input.schemaName) } }),
+      const response = await call(
+        () => client.responses.parse({ ...baseParams(input), text: { format: zodTextFormat(input.schema, input.schemaName) } }, requestOptions(input)),
+        input.signal,
       );
       const usage = usageOf(response);
       const stopReason = stopReasonOf(response);
@@ -81,7 +86,15 @@ export function createOpenAIProvider(options: OpenAIProviderOptions): AIProvider
     estimateCostUsd(usage: AIUsage, servedModel: string): number | null {
       return estimateCostUsd(usage, priceFor(servedModel, priceOverride));
     },
+
+    checkPrice(forModel?: string) {
+      return checkPrice(forModel ?? model, priceOverride);
+    },
   };
+}
+
+function requestOptions(input: { timeoutMs?: number; signal?: AbortSignal }) {
+  return { timeout: input.timeoutMs, signal: input.signal, maxRetries: MAX_RETRIES };
 }
 
 function usageOf(response: Response): AIUsage {
@@ -95,16 +108,23 @@ function stopReasonOf(response: Response): AIStopReason {
   return response.status === "completed" ? "end" : "other";
 }
 
-async function call<R>(fn: () => Promise<R>): Promise<R> {
+async function call<R>(fn: () => Promise<R>, signal?: AbortSignal): Promise<R> {
   try {
     return await fn();
   } catch (error) {
-    throw mapError(error);
+    throw mapError(error, signal);
   }
 }
 
-function mapError(error: unknown): AIProviderError {
+function mapError(error: unknown, signal?: AbortSignal): AIProviderError {
   if (error instanceof AIProviderError) return error;
+  if (error instanceof OpenAI.APIUserAbortError) {
+    if (signal?.reason instanceof AIProviderError) return signal.reason;
+    return new AIProviderError("timeout", "The OpenAI call was stopped at its deadline.", { retryable: true, cause: error });
+  }
+  if (error instanceof OpenAI.APIConnectionTimeoutError) {
+    return new AIProviderError("timeout", "The OpenAI API did not answer in time.", { retryable: true, cause: error });
+  }
   if (error instanceof OpenAI.AuthenticationError || error instanceof OpenAI.PermissionDeniedError) {
     return new AIProviderError("auth", "The OpenAI API key was rejected.", { cause: error });
   }

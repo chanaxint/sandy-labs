@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "next build && playwright test",
-    "test:e2e:run": "playwright test"
+    "test:e2e": "NEXT_PUBLIC_TEST_HOOKS=1 next build && playwright test",
+    "test:e2e:run": "playwright test",
+    "test:e2e:prod": "next build && PROD_CHECK=1 playwright test tests/e2e/production.spec.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

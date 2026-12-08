@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SandyMark } from "@/components/brand/SandyLogo";
 import { LangSwitch } from "@/components/ui/LangSwitch";
 import { SmartLink } from "@/components/ui/SmartLink";
+import { accountCopy } from "@/lib/account/copy";
+import { accountLinks, useAccountSession } from "@/lib/account/session";
 import { services } from "@/lib/ecosystem/services";
 import { useLang } from "@/lib/i18n/lang";
 import { goToFrame } from "@/lib/journey/navigate";
@@ -123,6 +125,7 @@ function SiteMenu({
   onClose: () => void;
 }) {
   const cta = useSyncExternalStore(storyStore.subscribe, () => storyStore.get().cta, () => storyStore.get().cta);
+  const account = accountLinks(useAccountSession());
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (open) first.current?.focus();
@@ -199,6 +202,29 @@ function SiteMenu({
                     </li>
                   ))}
                 </ul>
+                {account.length ? (
+                  <div className="mt-8" data-account-links>
+                    <p className="eyebrow text-snow/55">{accountCopy.accountLinks[lang]}</p>
+                    <ul className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+                      {account.map((a, i) => (
+                        <li key={a.key}>
+                          <SmartLink
+                            href={a.href}
+                            onNavigate={onClose}
+                            className={
+                              i === 0
+                                ? "flex items-center gap-2 py-1 text-[1.05rem] text-snow/90 hover:text-white"
+                                : "inline-flex rounded-full border border-snow/35 px-4 py-2 text-[0.92rem] text-snow/90 transition-colors hover:border-snow hover:text-white"
+                            }
+                          >
+                            {accountCopy[a.key][lang]}
+                            {a.key === "dashboardLink" ? <span aria-hidden>→</span> : null}
+                          </SmartLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
                 <LangSwitch label={home.footer.language[lang]} className="mt-8 text-snow" />
               </m.div>
             </m.nav>

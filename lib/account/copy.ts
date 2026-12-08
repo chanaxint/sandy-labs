@@ -13,6 +13,8 @@ export const accountCopy = {
   signIn: { en: "Sign in", tr: "Giriş yap" },
   signUp: { en: "Create an account", tr: "Hesap oluştur" },
   signOut: { en: "Sign out", tr: "Çıkış yap" },
+  dashboardLink: { en: "Dashboard", tr: "Panelim" },
+  accountLinks: { en: "Your account", tr: "Hesabınız" },
   backHome: { en: "Back to Sandy Labs", tr: "Sandy Labs'e dön" },
   accountNav: { en: "Account", tr: "Hesap" },
   language: { en: "Language", tr: "Dil" },
@@ -34,7 +36,10 @@ export const accountCopy = {
   },
 } satisfies Record<string, Copy | Record<string, Copy>>;
 
-export type AuthError = "invalid_email" | "password_short" | "password_mismatch" | "credentials" | "generic" | "link" | "session";
+export type AuthError = "invalid_email" | "password_short" | "password_mismatch" | "credentials" | "generic" | "link" | "session" | "rate_limited";
+
+/** The one answer every rate limit gives (no hint whether an account or address exists). */
+export const rateLimitedCopy: Copy = { en: "Too many attempts. Please try again later.", tr: "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin." };
 
 export const authCopy = {
   email: { en: "E-mail", tr: "E-posta" },
@@ -100,6 +105,7 @@ export const authCopy = {
     generic: { en: "Something went wrong. Please try again in a moment.", tr: "Bir şeyler ters gitti. Lütfen biraz sonra tekrar deneyin." },
     link: { en: "That link is invalid or has expired. Please ask for a new one.", tr: "Bu bağlantı geçersiz ya da süresi dolmuş. Lütfen yeni bir bağlantı isteyin." },
     session: { en: "Your session has ended. Sign in again.", tr: "Oturumunuz sona erdi. Tekrar giriş yapın." },
+    rate_limited: rateLimitedCopy,
   } satisfies Record<AuthError, Copy>,
 };
 
@@ -124,6 +130,16 @@ export const dashboardCopy = {
     sector: { en: "Industry (optional)", tr: "Sektör (isteğe bağlı)" },
     submit: { en: "Create workspace", tr: "Çalışma alanını oluştur" },
   },
+  pendingApprovals: { en: "awaiting approval", tr: "onay bekliyor" },
+  noPending: { en: "Nothing awaiting approval", tr: "Onay bekleyen yok" },
+  failedTasks: { en: "failed", tr: "başarısız" },
+  quick: {
+    assistant: { en: "Brief", tr: "Brif" },
+    approvals: { en: "Approvals", tr: "Onaylar" },
+    deliverables: { en: "Deliverables", tr: "Teslimler" },
+    plan: { en: "Plan", tr: "Plan" },
+  },
+  quickLabel: { en: "Quick links", tr: "Hızlı bağlantılar" },
   import: {
     eyebrow: { en: "Saved on this device", tr: "Bu cihazda kayıtlı" },
     title: { en: "Your start-flow answers are here.", tr: "Başlangıç cevaplarınız burada." },
@@ -150,7 +166,16 @@ export type ActionError =
   | "admin_missing"
   | "generic";
 
-export const actionErrors: Record<ActionError, Copy> = {
+/** What the browser can get back from an account API route: an ActionError, or a rate limit (429). */
+export type ClientError = ActionError | "rate_limited";
+
+/** A code from a response body, if it is one we have words for; "generic" otherwise. */
+export function clientError(code: unknown): ClientError {
+  return typeof code === "string" && code in actionErrors ? (code as ClientError) : "generic";
+}
+
+export const actionErrors: Record<ClientError, Copy> = {
+  rate_limited: rateLimitedCopy,
   not_configured: { en: "Accounts aren't connected yet.", tr: "Hesaplar henüz bağlı değil." },
   signed_out: { en: "Your session has ended. Sign in again.", tr: "Oturumunuz sona erdi. Tekrar giriş yapın." },
   not_member: { en: "This workspace isn't available to your account.", tr: "Bu çalışma alanı hesabınıza açık değil." },
@@ -183,7 +208,11 @@ export const workspaceCopy = {
     tasks: { en: "Tasks", tr: "Görevler" },
     files: { en: "Files", tr: "Dosyalar" },
     plan: { en: "Plan", tr: "Plan" },
+    approvals: { en: "Approvals", tr: "Onaylar" },
+    deliverables: { en: "Deliverables", tr: "Teslimler" },
   },
+  teamsLabel: { en: "Your teams", tr: "Ekipleriniz" },
+  notInPlanShort: { en: "not in plan", tr: "planda yok" },
   overview: {
     brand: { en: "Brand", tr: "Marka" },
     sector: { en: "Industry", tr: "Sektör" },
@@ -279,6 +308,89 @@ export const workspaceCopy = {
     empty: { en: "No tasks yet. A brief to your team starts the first one.", tr: "Henüz görev yok. Ekibinize vereceğiniz bir brif ilkini başlatır." },
     steps: { en: "Steps", tr: "Adımlar" },
     coordinator: { en: "Coordinator", tr: "Koordinatör" },
+    retry: { en: "Try again", tr: "Tekrar dene" },
+    retrying: { en: "Trying again…", tr: "Tekrar deneniyor…" },
+    retryNote: {
+      en: "Runs the same brief once more, within this month's limits. A task can be retried twice.",
+      tr: "Aynı brifi bu ayın limitleri içinde bir kez daha çalıştırır. Bir görev iki kez yeniden denenebilir.",
+    },
+    retried: { en: "The team took it up again.", tr: "Ekip işi yeniden ele aldı." },
+  },
+  approvals: {
+    eyebrow: { en: "Approvals", tr: "Onaylar" },
+    title: { en: "Proposals waiting for your word.", tr: "Sözünüzü bekleyen öneriler." },
+    lede: {
+      en: "Every team's proposals in one place. Approving keeps the decisions in your brand memory and the work as deliverables; rejecting leaves everything as it is.",
+      tr: "Tüm ekiplerin önerileri tek yerde. Onaylarsanız kararlar marka hafızanızda, işler teslim olarak kalır; reddederseniz her şey olduğu gibi kalır.",
+    },
+    empty: { en: "Nothing is waiting for your approval.", tr: "Onayınızı bekleyen bir şey yok." },
+    actionsTitle: { en: "Steps you would take yourself", tr: "Sizin atacağınız adımlar" },
+    actionsNote: {
+      en: "Sandy never carries these out. Approving only saves the proposal; each step stays yours to take, or not.",
+      tr: "Sandy bunları asla kendisi yapmaz. Onaylamak yalnızca öneriyi kaydeder; her adımı atmak ya da atmamak size kalır.",
+    },
+    questions: { en: "Open questions", tr: "Açık sorular" },
+    decided: { en: "Saved.", tr: "Kaydedildi." },
+    rejected: { en: "Rejected. Your brand memory is unchanged.", tr: "Reddedildi. Marka hafızanız değişmedi." },
+  },
+  deliverables: {
+    eyebrow: { en: "Deliverables", tr: "Teslimler" },
+    title: { en: "The work you approved.", tr: "Onayladığınız işler." },
+    lede: {
+      en: "Names, briefs, outlines, copy and plans from your team, kept once you approved them. Nothing here has been published anywhere.",
+      tr: "Ekibinizden gelen isimler, brifler, taslaklar, metinler ve planlar; onayladığınızda burada saklanır. Buradakilerin hiçbiri bir yerde yayımlanmadı.",
+    },
+    empty: { en: "No deliverables yet. They appear here when you approve a proposal.", tr: "Henüz teslim yok. Bir öneriyi onayladığınızda burada görünürler." },
+    open: { en: "Read", tr: "Oku" },
+    status: {
+      draft: { en: "Draft", tr: "Taslak" },
+      approved: { en: "Approved", tr: "Onaylandı" },
+      published: { en: "Published", tr: "Yayımlandı" },
+      archived: { en: "Archived", tr: "Arşivlendi" },
+    },
+  },
+  service: {
+    eyebrow: { en: "Team", tr: "Ekip" },
+    covers: { en: "What this team does for your brand", tr: "Bu ekip markanız için ne yapar" },
+    inPlan: { en: "In your plan", tr: "Planınızda" },
+    preview: { en: "Open as a launch preview: billing opens at launch", tr: "Lansman önizlemesi olarak açık: faturalandırma lansmanda açılıyor" },
+    notInPlan: { en: "Not in your plan", tr: "Planınızda yok" },
+    notInPlanLede: {
+      en: "This team isn't part of what this brand subscribes to, so it can't take briefs yet.",
+      tr: "Bu ekip, bu markanın abone olduğu hizmetlerin arasında değil; bu yüzden henüz brif alamıyor.",
+    },
+    includedIn: { en: "Available on its own, or in", tr: "Tek başına ya da şu paketlerle alınabilir:" },
+    onItsOwn: { en: "Available on its own.", tr: "Tek başına alınabilir." },
+    changePlan: { en: "Change the plan", tr: "Planı değiştir" },
+    briefTitle: { en: "Brief this team", tr: "Bu ekibe brif verin" },
+    briefLede: {
+      en: "Your brief goes to Sandy, the central assistant, with this team named as the context. Sandy still decides where the work goes and brings the proposal back for your approval.",
+      tr: "Brifiniz, bu ekip bağlam olarak belirtilerek merkezdeki asistan Sandy'ye gider. İşin nereye gideceğine yine Sandy karar verir ve öneriyi onayınız için geri getirir.",
+    },
+    sent: { en: "Sandy answered:", tr: "Sandy'nin cevabı:" },
+    thread: { en: "See the whole thread", tr: "Tüm yazışmayı görün" },
+    tasks: { en: "This team's tasks", tr: "Bu ekibin görevleri" },
+    noTasks: { en: "No tasks for this team yet.", tr: "Bu ekip için henüz görev yok." },
+    proposals: { en: "Waiting for your approval", tr: "Onayınızı bekleyenler" },
+    noProposals: { en: "No proposals from this team are waiting.", tr: "Bu ekipten bekleyen öneri yok." },
+    deliverables: { en: "Approved deliverables", tr: "Onaylanan teslimler" },
+    noDeliverables: { en: "Nothing approved from this team yet.", tr: "Bu ekipten henüz onaylanan bir şey yok." },
+    allTasks: { en: "All tasks", tr: "Tüm görevler" },
+  },
+  planManage: {
+    current: { en: "Current subscription", tr: "Mevcut abonelik" },
+    access: { en: "Teams open to this brand", tr: "Bu markaya açık ekipler" },
+    noAccess: { en: "No team is open yet: choose a plan below.", tr: "Henüz açık bir ekip yok: aşağıdan bir plan seçin." },
+    accessClosed: {
+      en: "During launch, pending plans aren't opened as a preview on this server.",
+      tr: "Lansman sürecinde bu sunucuda bekleyen planlar önizleme olarak açılmıyor.",
+    },
+    facts: [
+      { en: "Nothing is charged: no payment details are asked for and there is no checkout yet.", tr: "Hiçbir ücret alınmaz: ödeme bilgisi istenmez ve henüz bir ödeme adımı yok." },
+      { en: "Prices are announced at launch. Until then your plan stays pending.", tr: "Fiyatlar lansmanda açıklanacak. O zamana kadar planınız beklemede kalır." },
+      { en: "You can change the bundle, a single service or your own set while it is pending.", tr: "Beklemedeyken paketi, tek hizmeti ya da kendi seçiminizi değiştirebilirsiniz." },
+    ],
+    change: { en: "Change the plan", tr: "Planı değiştirin" },
   },
   files: {
     eyebrow: { en: "Files", tr: "Dosyalar" },

@@ -36,6 +36,10 @@ export type OnboardingSubmissionRow = {
   design_style: string | null;
   brief: string | null;
   raw: Json;
+  /** Who sent it through import_start_draft (null for the browser's own inserts). */
+  submitted_by: string | null;
+  /** import_start_draft's key: same user + same key = the same workspace. */
+  idempotency_key: string | null;
   created_at: string;
 };
 export type SubscriptionRow = {
@@ -138,6 +142,37 @@ export type UsageEventRow = {
   created_at: string;
 };
 
+/** Spend held for a model call in progress (0003; server only, never the browser). */
+export type UsageReservationRow = {
+  id: string;
+  workspace_id: string;
+  tokens: number;
+  cost_usd: number;
+  created_at: string;
+  /** Stops counting after this (10 minutes); deleted an hour later. */
+  expires_at: string;
+};
+/** Fixed-window counters (0003; server only). Keys are hashed before they get here. */
+export type RateLimitHitRow = {
+  bucket: string;
+  key: string;
+  window_start: string;
+  expires_at: string;
+  hits: number;
+};
+/** The contact form's messages (0003; written by the server, read by nobody in the browser). */
+export type ContactMessageRow = {
+  id: string;
+  name: string;
+  email: string;
+  company: string | null;
+  topic: string;
+  message: string;
+  lang: "en" | "tr";
+  ip_hash: string | null;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -154,12 +189,44 @@ export type Database = {
       assistant_messages: Table<AssistantMessageRow, "workspace_id" | "role" | "content">;
       workspace_limits: Table<WorkspaceLimitsRow, "workspace_id">;
       usage_events: Table<UsageEventRow, "workspace_id" | "provider" | "model">;
+      usage_reservations: Table<UsageReservationRow, "workspace_id" | "tokens" | "cost_usd">;
+      rate_limit_hits: Table<RateLimitHitRow, "bucket" | "key" | "window_start" | "expires_at">;
+      contact_messages: Table<ContactMessageRow, "name" | "email" | "topic" | "message">;
     };
     Views: Record<string, never>;
     Functions: {
       is_member: { Args: { ws: string }; Returns: boolean };
       /** Server-side: creates a workspace with the caller as owner, default limits, in one transaction. */
       create_workspace: { Args: { p_brand_name: string | null; p_needs_name: boolean; p_sector: string | null }; Returns: string };
+      /**
+       * Browser (authenticated): the start flow's draft (StartDraft v1 + `lang`) becomes a
+       * workspace, submission, pending subscription (services derived in SQL) and customer
+       * memory, in one transaction. Same user + same key returns the same workspace id.
+       * Invalid input: sqlstate 22023.
+       */
+      import_start_draft: { Args: { p_payload: Json; p_idempotency_key: string }; Returns: string };
+      /** Server only. Raises 54000 'limit:tokens' | 'limit:cost' when the estimate does not fit. */
+      reserve_usage: { Args: { p_workspace: string; p_tokens: number; p_cost: number }; Returns: string };
+      /** Server only. Records the usage in the reservation's workspace and drops the reservation. */
+      settle_usage: {
+        Args: {
+          p_reservation: string;
+          p_provider: string;
+          p_model: string;
+          p_input: number;
+          p_output: number;
+          p_cost: number;
+          p_task?: string | null;
+          p_step?: string | null;
+        };
+        Returns: undefined;
+      };
+      /** Server only. */
+      release_usage: { Args: { p_reservation: string }; Returns: undefined };
+      /** Server only. True = allowed (fixed window per bucket + hashed key). */
+      hit_rate_limit: { Args: { p_bucket: string; p_key: string; p_window_seconds: number; p_max: number }; Returns: boolean };
+      /** Server only. Running tasks not updated for `p_older_than` (default 10 minutes) become failed; returns how many. */
+      fail_stale_tasks: { Args: { p_workspace: string; p_older_than?: string }; Returns: number };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

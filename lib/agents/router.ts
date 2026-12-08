@@ -3,9 +3,11 @@
  * context and decide whether to answer directly or hand a task to one specialist.
  */
 import { z } from "zod";
-import type { AIProvider, AIUsage } from "@/lib/ai/types";
+import type { AIUsage, GenerateObjectInput } from "@/lib/ai/types";
 import { services, type ServiceId } from "@/lib/ecosystem/services";
 import { BRAND_CONTEXT_RULES } from "./brand-context";
+import { HISTORY_RULES } from "./history";
+import { ROUTER_ACTION_POLICY } from "./policy";
 import type { Lang } from "./specialists";
 
 const serviceIdEnum = z.enum(["sites", "reach", "presence", "flow"] satisfies [ServiceId, ...ServiceId[]]);
@@ -19,6 +21,8 @@ export const RouteSchema = z.object({
 export type Route = z.infer<typeof RouteSchema>;
 
 export type RouteResult = { route: Route; usage: AIUsage; model: string };
+
+export const ROUTER_MAX_TOKENS = 8_000;
 
 const languageName: Record<Lang, string> = { en: "English", tr: "Turkish" };
 
@@ -36,22 +40,28 @@ export function routerSystemPrompt(lang: Lang, brandContext: string): string {
     '- intent "task": the customer wants work produced (names, a logo brief, a site plan, ad concepts, an automation, content…). Pick the ONE service that fits best, even if the brand is not subscribed to it (the app explains plans), and write a clear goal.',
     "",
     "Tone: outcome-led, premium, calm, concise. No hype. Never claim that anything was published, launched or sent.",
+    ROUTER_ACTION_POLICY,
     `Write \`reply\` and \`goal\` in ${languageName[lang]}.`,
     "",
     BRAND_CONTEXT_RULES,
+    HISTORY_RULES,
     "",
     brandContext,
   ].join("\n");
 }
 
-export async function routeMessage(provider: AIProvider, input: { message: string; lang: Lang; brandContext: string }): Promise<RouteResult> {
-  const result = await provider.generateObject({
+/**
+ * The router call: the stable system prompt (cached) first, then one user turn with the
+ * fenced recent history (may be empty) and the customer's new message.
+ */
+export function routeCall(input: { message: string; lang: Lang; brandContext: string; history: string }): GenerateObjectInput<Route> {
+  const content = input.history ? [input.history, "", "The customer's new message:", input.message].join("\n") : input.message;
+  return {
     system: routerSystemPrompt(input.lang, input.brandContext),
-    messages: [{ role: "user", content: input.message }],
+    messages: [{ role: "user", content }],
     schema: RouteSchema,
     schemaName: "route",
     effort: "low",
-    maxTokens: 8_000,
-  });
-  return { route: result.object, usage: result.usage, model: result.model };
+    maxTokens: ROUTER_MAX_TOKENS,
+  };
 }

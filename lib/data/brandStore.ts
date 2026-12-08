@@ -2,8 +2,9 @@ import "server-only";
 import type { BrandStore, LimitState } from "@/lib/agents/contracts";
 import type { AgentStepRow, Database } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { servicesWithAccess } from "./access";
 import { memberContext } from "./context";
-import { getLimitState } from "./limits";
+import { failStaleTasks, getLimitState } from "./limits";
 
 type Json = Database["public"]["Tables"]["agent_steps"]["Insert"]["input"];
 
@@ -39,9 +40,9 @@ function toJson(value: unknown): Json {
  * One workspace's data for the agents (lib/agents), bound to that workspace and to the
  * signed-in user `userId`. Membership is checked first (the visitor's own session must be
  * `userId` and a member); only then is the admin client used, and only for the writes the
- * browser may never make (agent tasks and steps, their status, usage, the team's memory,
- * the assistant thread). Reads go through the member's own client (RLS). Every query is
- * filtered by `workspace_id`.
+ * browser may never make (agent tasks and steps, their status, usage and its reservations,
+ * deliverables, the team's memory, the assistant thread). Reads go through the member's
+ * own client (RLS). Every query is filtered by `workspace_id`.
  */
 export async function brandStore(workspaceId: string, userId: string): Promise<BrandStoreResult> {
   const ctx = await memberContext(workspaceId);
@@ -73,12 +74,14 @@ export async function brandStore(workspaceId: string, userId: string): Promise<B
         brandName: wsRes.data.brand_name,
         needsName: wsRes.data.needs_name,
         sector: wsRes.data.sector,
-        services: sub && sub.status !== "canceled" ? sub.services : [],
+        // Paid access only (active/trialing; pending as a launch preview): lib/data/access.ts.
+        services: servicesWithAccess(sub),
         memory: memRes.data ?? [],
       };
     },
 
     async limits() {
+      // getLimitState fails stale running tasks first, so they free their slots.
       return (await getLimitState(supabase, ws)) ?? noAllowance;
     },
 
@@ -151,6 +154,102 @@ export async function brandStore(workspaceId: string, userId: string): Promise<B
         .from("assistant_messages")
         .insert({ workspace_id: ws, role, content, task_id: taskId ?? null, created_by: role === "user" ? createdBy : null });
       if (error) throw new Error("Could not save the message");
+    },
+
+    async recentMessages(limit) {
+      const n = Math.min(100, Math.max(1, Math.floor(limit) || 1));
+      const { data, error } = await supabase
+        .from("assistant_messages")
+        .select("role, content, created_at")
+        .eq("workspace_id", ws)
+        .order("created_at", { ascending: false })
+        .limit(n);
+      if (error) throw new Error("Could not read the assistant thread");
+      // Newest n, returned oldest first, as a thread reads.
+      return (data ?? []).reverse().map((m) => ({ role: m.role, content: m.content, createdAt: m.created_at }));
+    },
+
+    async reserveUsage({ tokens, costUsd }) {
+      const { data, error } = await admin.rpc("reserve_usage", {
+        p_workspace: ws,
+        p_tokens: Math.max(0, Math.ceil(tokens)),
+        p_cost: Math.max(0, costUsd),
+      });
+      if (error) {
+        if (error.code === "54000" && error.message === "limit:cost") return { ok: false, limit: "cost" };
+        if (error.code === "54000") return { ok: false, limit: "tokens" };
+        throw new Error("Could not reserve usage");
+      }
+      if (!data) throw new Error("Could not reserve usage");
+      return { ok: true, reservationId: data };
+    },
+
+    async settleUsage(reservationId, u) {
+      // The database takes the workspace from the reservation and checks task/step belong to it.
+      const { error } = await admin.rpc("settle_usage", {
+        p_reservation: reservationId,
+        p_provider: u.provider,
+        p_model: u.model,
+        p_input: Math.max(0, Math.round(u.inputTokens)),
+        p_output: Math.max(0, Math.round(u.outputTokens)),
+        p_cost: Math.max(0, u.costUsd),
+        p_task: u.taskId ?? null,
+        p_step: u.stepId ?? null,
+      });
+      if (error) throw new Error("Could not record usage");
+    },
+
+    async releaseUsage(reservationId) {
+      // Best effort: an unreleased reservation stops counting after 10 minutes anyway, and
+      // a failure here must not hide the error that made the caller release.
+      await admin.rpc("release_usage", { p_reservation: reservationId });
+    },
+
+    async getTask(taskId) {
+      await failStaleTasks(ws);
+      const { data, error } = await supabase.from("agent_tasks").select("*").eq("id", taskId).eq("workspace_id", ws).maybeSingle();
+      if (error) return null;
+      return data ?? null;
+    },
+
+    async addDeliverable({ taskId, kind, title, content }) {
+      const { data: task } = await admin.from("agent_tasks").select("id").eq("id", taskId).eq("workspace_id", ws).maybeSingle();
+      if (!task) throw new Error("Unknown task");
+      const { error } = await admin.from("deliverables").insert({
+        workspace_id: ws,
+        task_id: taskId,
+        kind: kind.slice(0, 64),
+        title: title.slice(0, 200),
+        content: toJson(content),
+        status: "approved",
+      });
+      if (error) throw new Error("Could not save the deliverable");
+    },
+
+    async listTaskSteps(taskId) {
+      const { data, error } = await supabase
+        .from("agent_steps")
+        .select("*")
+        .eq("task_id", taskId)
+        .eq("workspace_id", ws)
+        .order("created_at", { ascending: true })
+        .limit(200);
+      if (error) throw new Error("Could not read the task's steps");
+      return data ?? [];
+    },
+
+    async transitionTaskStatus(taskId, from, to) {
+      // One conditional UPDATE: only the request that still finds `from` moves the task,
+      // so a double click (or two tabs) cannot claim it twice.
+      const { data, error } = await admin
+        .from("agent_tasks")
+        .update({ status: to, updated_at: new Date().toISOString() })
+        .eq("id", taskId)
+        .eq("workspace_id", ws)
+        .eq("status", from)
+        .select("id");
+      if (error) throw new Error("Could not update the task");
+      return (data?.length ?? 0) > 0;
     },
 
     async getStep(stepId) {

@@ -1,10 +1,11 @@
 /**
  * TEST DOUBLE: an in-memory BrandStore for one workspace, with the extra methods
- * `approveStep` needs. Several stores can share one `MemoryDatabase` to test that a store
+ * `approveStep` needs. Reservations behave like the database's: open ones count against
+ * the monthly allowance, and a reservation that would overshoot it is refused. Several stores can share one `MemoryDatabase` to test that a store
  * never reaches another workspace's rows.
  */
 import type { BrandSnapshot, BrandStore, LimitState, UsageRecord } from "@/lib/agents/contracts";
-import type { AgentStepRow, AgentTaskRow, AssistantMessageRow, BrandMemoryRow } from "@/lib/db/types";
+import type { AgentStepRow, AgentTaskRow, AssistantMessageRow, BrandMemoryRow, DeliverableRow } from "@/lib/db/types";
 import type { ServiceId } from "@/lib/ecosystem/services";
 
 export class MemoryDatabase {
@@ -13,6 +14,8 @@ export class MemoryDatabase {
   memory: BrandMemoryRow[] = [];
   messages: AssistantMessageRow[] = [];
   usage: (UsageRecord & { workspaceId: string })[] = [];
+  deliverables: DeliverableRow[] = [];
+  reservations: { id: string; workspaceId: string; tokens: number; costUsd: number; state: "open" | "settled" | "released" }[] = [];
   private seq = 0;
   id(prefix: string): string {
     this.seq += 1;
@@ -77,13 +80,18 @@ export class MemoryBrandStore implements BrandStore {
     };
   }
 
+  get openReservations() {
+    return this.db.reservations.filter((r) => r.workspaceId === this.workspaceId && r.state === "open");
+  }
+
   async limits(): Promise<LimitState> {
     const mine = this.db.usage.filter((u) => u.workspaceId === this.workspaceId);
+    const open = this.openReservations;
     const tasks = this.db.tasks.filter((t) => t.workspace_id === this.workspaceId);
     return {
       ...defaultLimits,
-      tokensThisMonth: mine.reduce((n, u) => n + u.inputTokens + u.outputTokens, 0),
-      costThisMonthUsd: mine.reduce((n, u) => n + u.costUsd, 0),
+      tokensThisMonth: mine.reduce((n, u) => n + u.inputTokens + u.outputTokens, 0) + open.reduce((n, r) => n + r.tokens, 0),
+      costThisMonthUsd: mine.reduce((n, u) => n + u.costUsd, 0) + open.reduce((n, r) => n + r.costUsd, 0),
       tasksToday: tasks.length,
       openTasks: tasks.filter((t) => ["queued", "running", "awaiting_approval"].includes(t.status)).length,
       ...this.limitOverrides,
@@ -175,5 +183,67 @@ export class MemoryBrandStore implements BrandStore {
     step.status = status;
     step.approved_by = approvedBy;
     step.approved_at = approvedBy ? now() : null;
+  }
+
+  async recentMessages(limit: number) {
+    return this.db.messages
+      .filter((m) => m.workspace_id === this.workspaceId)
+      .slice(-limit)
+      .map((m) => ({ role: m.role, content: m.content, createdAt: m.created_at }));
+  }
+
+  async reserveUsage(estimate: { tokens: number; costUsd: number }) {
+    const state = await this.limits(); // includes open reservations
+    if (state.tokensThisMonth + estimate.tokens > state.monthlyTokenLimit) return { ok: false as const, limit: "tokens" as const };
+    if (state.costThisMonthUsd + estimate.costUsd > state.monthlyCostLimitUsd) return { ok: false as const, limit: "cost" as const };
+    const id = this.db.id("res");
+    this.db.reservations.push({ id, workspaceId: this.workspaceId, ...estimate, state: "open" });
+    return { ok: true as const, reservationId: id };
+  }
+
+  private reservation(id: string) {
+    const r = this.db.reservations.find((x) => x.id === id && x.workspaceId === this.workspaceId);
+    if (!r) throw new Error("reservation not found");
+    if (r.state !== "open") throw new Error(`reservation already ${r.state}`);
+    return r;
+  }
+
+  async settleUsage(reservationId: string, actual: UsageRecord): Promise<void> {
+    this.reservation(reservationId).state = "settled";
+    await this.recordUsage(actual);
+  }
+
+  async releaseUsage(reservationId: string): Promise<void> {
+    this.reservation(reservationId).state = "released";
+  }
+
+  async getTask(taskId: string): Promise<AgentTaskRow | null> {
+    return this.db.tasks.find((t) => t.id === taskId && t.workspace_id === this.workspaceId) ?? null;
+  }
+
+  async transitionTaskStatus(taskId: string, from: AgentTaskRow["status"], to: AgentTaskRow["status"]): Promise<boolean> {
+    const task = this.db.tasks.find((t) => t.id === taskId && t.workspace_id === this.workspaceId);
+    if (!task || task.status !== from) return false;
+    task.status = to;
+    task.updated_at = now();
+    return true;
+  }
+
+  async listTaskSteps(taskId: string): Promise<AgentStepRow[]> {
+    return this.db.steps.filter((s) => s.task_id === taskId && s.workspace_id === this.workspaceId);
+  }
+
+  async addDeliverable(input: { taskId: string; kind: string; title: string; content: unknown }): Promise<void> {
+    this.db.deliverables.push({
+      id: this.db.id("dlv"),
+      workspace_id: this.workspaceId,
+      task_id: input.taskId,
+      kind: input.kind,
+      title: input.title,
+      content: JSON.parse(JSON.stringify(input.content ?? null)),
+      file_id: null,
+      status: "approved",
+      created_at: now(),
+    });
   }
 }

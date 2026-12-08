@@ -16,6 +16,7 @@ const proposal: Proposal = {
     { title: "Voice", body: "Calm, warm and precise; never loud." },
   ],
   questions: ["Do you plan to sell beans online?"],
+  actions: null,
 };
 
 const taskRoute = { intent: "task", serviceId: "presence", goal: "Propose brand name directions.", reply: "SandyPresence takes this on." };
@@ -39,7 +40,7 @@ test.describe("runAssistantTurn", () => {
 
   test("an answer is stored with the user message and usage is recorded", async () => {
     const store = new MemoryBrandStore();
-    const provider = new FakeProvider({ route: [answerRoute] }, 0.0123);
+    const provider = new FakeProvider({ route: [answerRoute] }, { costPerCall: 0.0123 });
     const result = await createAssistant(provider).runAssistantTurn(store, { message: "What is our voice?", userId: user, lang: "en" });
     expect(result).toEqual({ status: "ok", reply: answerRoute.reply, routedTo: null, taskId: null, awaitingApprovalStepId: null });
     expect(store.db.messages.map((m) => [m.role, m.content])).toEqual([
@@ -50,14 +51,6 @@ test.describe("runAssistantTurn", () => {
     expect(store.db.usage[0]).toMatchObject({ provider: "fake", model: "fake-model", inputTokens: 1000, outputTokens: 200, costUsd: 0.0123, taskId: null });
     expect(provider.calls[0]).toMatchObject({ schemaName: "route", effort: "low" });
     expect(store.db.tasks).toHaveLength(0);
-  });
-
-  test("unknown price → usage recorded at cost 0 (token caps apply)", async () => {
-    const store = new MemoryBrandStore();
-    const provider = new FakeProvider({ route: [answerRoute] }, null);
-    await createAssistant(provider).runAssistantTurn(store, { message: "Hi", userId: user, lang: "en" });
-    expect(store.db.usage[0].costUsd).toBe(0);
-    expect(store.db.usage[0].inputTokens).toBe(1000);
   });
 
   for (const [limit, overrides] of [
@@ -127,7 +120,7 @@ test.describe("runAssistantTurn", () => {
       ["presence", "awaiting_approval", true],
     ]);
     expect(store.db.steps[0].output).toEqual({ intent: "task", serviceId: "presence", goal: taskRoute.goal });
-    expect(store.db.steps[1].output).toEqual(proposal);
+    expect(store.db.steps[1].output).toEqual({ ...proposal, actions: [] });
     expect(provider.calls.map((c) => [c.schemaName, c.effort])).toEqual([
       ["route", "low"],
       ["proposal", "medium"],
@@ -138,7 +131,7 @@ test.describe("runAssistantTurn", () => {
     expect(store.db.messages.at(-1)).toMatchObject({ role: "assistant", task_id: task.id });
 
     const approved = await assistant.approveStep(store, { stepId: result.awaitingApprovalStepId!, userId: user, approve: true, lang: "en" });
-    expect(approved).toEqual({ status: "ok" });
+    expect(approved.status).toBe("ok");
     const decisions = store.myMemory.filter((m) => m.kind === "decision");
     expect(decisions.map((d) => d.title)).toEqual(["Positioning", "Voice"]);
     for (const m of store.myMemory) {
@@ -148,11 +141,16 @@ test.describe("runAssistantTurn", () => {
     expect(store.myMemory.filter((m) => m.kind === "note")).toHaveLength(1);
     expect(store.db.steps[1]).toMatchObject({ status: "approved", approved_by: user });
     expect(store.db.tasks[0].status).toBe("done");
+    expect(store.db.deliverables.map((d) => [d.kind, d.title, d.status, d.task_id])).toEqual([
+      ["name option", "Name option: Ember & Oak", "approved", task.id],
+      ["name option", "Name option: Kiln", "approved", task.id],
+    ]);
 
     // A second approval is refused and writes nothing.
     const again = await assistant.approveStep(store, { stepId: result.awaitingApprovalStepId!, userId: user, approve: true, lang: "en" });
     expect(again.status).toBe("error");
     expect(store.myMemory).toHaveLength(3);
+    expect(store.db.deliverables).toHaveLength(2);
   });
 
   test("reject leaves memory unchanged and cancels the task", async () => {

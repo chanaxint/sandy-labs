@@ -4,6 +4,7 @@
  * never import a vendor SDK themselves.
  */
 import type { z } from "zod";
+import type { PriceCheck } from "./pricing";
 
 /** How hard the model should think: "low" for routing, "medium" for specialist work. */
 export type AIEffort = "low" | "medium" | "high";
@@ -14,7 +15,16 @@ export type AIUsage = { inputTokens: number; outputTokens: number };
 
 export type AIStopReason = "end" | "max_tokens" | "refusal" | "other";
 
-export type GenerateTextInput = {
+/** Per-call deadline controls; the agents set both (lib/agents/team.ts). */
+export type AICallControl = {
+  /** Per-attempt HTTP timeout handed to the SDK (ms). */
+  timeoutMs?: number;
+  /** Aborts the call (and any SDK retry) when the call's or the turn's deadline passes. */
+  signal?: AbortSignal;
+};
+
+export type GenerateTextInput = AICallControl & {
+  /** Stable prefix (role, rules, brand context): sent first and marked for prompt caching. */
   system: string;
   messages: AIMessage[];
   maxTokens?: number;
@@ -29,7 +39,7 @@ export type GenerateTextResult = {
   stopReason: AIStopReason;
 };
 
-export type GenerateObjectInput<T> = {
+export type GenerateObjectInput<T> = AICallControl & {
   system: string;
   messages: AIMessage[];
   schema: z.ZodType<T>;
@@ -53,6 +63,11 @@ export interface AIProvider {
    * (then the workspace's token caps are the only limit; see lib/ai/pricing.ts).
    */
   estimateCostUsd(usage: AIUsage, model: string): number | null;
+  /**
+   * Whether calls to `model` (default: `this.model`) may run, and at which price. An
+   * unverified or unknown price blocks calls unless the owner confirmed one (pricing.ts).
+   */
+  checkPrice(model?: string): PriceCheck;
 }
 
 export type AIErrorKind =
@@ -64,6 +79,7 @@ export type AIErrorKind =
   | "refusal"
   | "truncated"
   | "invalid_output"
+  | "timeout"
   | "unknown";
 
 /**
