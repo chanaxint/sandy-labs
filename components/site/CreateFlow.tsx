@@ -20,6 +20,7 @@ import {
   sectors,
   sitesFor,
   siteTypes,
+  takeCreateEntry,
   type DesignStyle,
   type SiteType,
 } from "@/lib/site/create";
@@ -136,7 +137,8 @@ function CreateSteps() {
   /** "Tell us about your brand", in the visitor's own words. */
   const [brief, setBrief] = useState(draft.brief);
   const [finished, setFinished] = useState(draft.finished);
-  const [step, setStep] = useState<StartStep>(draft.finished ? "summary" : "brand");
+  // From the journey's last question stop: straight to the writing field.
+  const [step, setStep] = useState<StartStep>(() => (takeCreateEntry() === "brief" ? "brief" : draft.finished ? "summary" : "brand"));
   /** Whether this browser lets the answers be saved on this device. */
   const [saved] = useState(storageAvailable);
 
@@ -274,7 +276,7 @@ const continueClass =
   "select-dark flex w-full items-center justify-center gap-2 rounded-full bg-snow py-3.5 font-medium text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40";
 
 /** 1. The brand: its name (or a wish for one), and its industry. */
-function BrandStep({
+export function BrandStep({
   brandName,
   setBrandName,
   needsName,
@@ -419,7 +421,7 @@ function BrandStep({
 }
 
 /** 2. What the brand needs: a bundle (the suggested one marked), or just one service. */
-function NeedStep({
+export function NeedStep({
   choice,
   setChoice,
   onBack,
@@ -427,7 +429,7 @@ function NeedStep({
 }: {
   choice: StartChoice | null;
   setChoice: (c: StartChoice) => void;
-  onBack: () => void;
+  onBack?: () => void;
   onNext: () => void;
 }) {
   const { lang } = useLang();
@@ -494,7 +496,7 @@ function NeedStep({
 }
 
 /** What kind of website (only with SandySites): the choices that fit the industry, best first. */
-function SiteStep({
+export function SiteStep({
   sector,
   site,
   setSite,
@@ -504,7 +506,7 @@ function SiteStep({
   sector: string;
   site: SiteType | null;
   setSite: (t: SiteType) => void;
-  onBack: () => void;
+  onBack?: () => void;
   onNext: () => void;
 }) {
   const { lang } = useLang();
@@ -552,15 +554,18 @@ function SiteStep({
 }
 
 /** Back and Continue at the foot of a later step. */
-function StepNav({ onBack, onNext, ready }: { onBack: () => void; onNext?: () => void; ready: boolean }) {
+function StepNav({ onBack, onNext, ready }: { onBack?: () => void; onNext?: () => void; ready: boolean }) {
   const { lang } = useLang();
   const t = createCopy;
   return (
     <div className="mt-6 flex items-center gap-2">
-      <button type="button" onClick={onBack} className="create-back flex items-center gap-1.5 rounded-full px-4 py-3.5 text-snow/85 transition-colors hover:text-snow">
-        <ArrowLeft aria-hidden className="size-[18px]" strokeWidth={1.8} />
-        {t.back[lang]}
-      </button>
+      {/* No way back from a question asked on its own in the journey (JourneyQuestions). */}
+      {onBack ? (
+        <button type="button" onClick={onBack} className="create-back flex items-center gap-1.5 rounded-full px-4 py-3.5 text-snow/85 transition-colors hover:text-snow">
+          <ArrowLeft aria-hidden className="size-[18px]" strokeWidth={1.8} />
+          {t.back[lang]}
+        </button>
+      ) : null}
       {/* Without onNext, not connected yet: the next steps (and any backend) don't exist in this project. */}
       <button type="button" disabled={!ready} onClick={onNext} className={continueClass}>
         {t.continue[lang]}
@@ -571,7 +576,7 @@ function StepNav({ onBack, onNext, ready }: { onBack: () => void; onNext?: () =>
 }
 
 /** The design style (only with SandySites): each shown as a small moving preview, named below it. */
-function StyleStep({
+export function StyleStep({
   style,
   setStyle,
   onBack,
@@ -579,7 +584,7 @@ function StyleStep({
 }: {
   style: DesignStyle | null;
   setStyle: (s: DesignStyle) => void;
-  onBack: () => void;
+  onBack?: () => void;
   onNext: () => void;
 }) {
   const { lang } = useLang();

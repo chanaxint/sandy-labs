@@ -67,3 +67,45 @@ test("the jump beat holds on the freeze and hands the scroll back", async ({ pag
   await expect(page.locator('[data-story="snowboard-b"]')).toBeVisible();
   await expect.poll(state, { timeout: 8_000 }).toBe("done");
 });
+
+test("the start questions come inside the journey: the film holds until answered or skipped", async ({ page }) => {
+  const errors = collectErrors(page);
+  await openHome(page, "en");
+  await startJourney(page);
+  const jump = (f: number) => page.evaluate((x) => (window as unknown as { __pace: { goTo: (f: number) => void } }).__pace.goTo(x), f);
+  const held = () => page.evaluate(() => document.documentElement.classList.contains("scroll-held"));
+  await jump(500);
+  await page.waitForTimeout(400);
+  await jump(640);
+  const card = page.locator("[data-journey-question='brand']");
+  await expect(card).toBeVisible();
+  expect(await held()).toBe(true);
+  // Answered: saved with the start flow's draft, and the story goes on.
+  await page.locator("#brand-name").fill("Olive & Clay");
+  await card.locator("fieldset .create-option").first().click();
+  await card.getByRole("button", { name: "Continue" }).click();
+  await expect(card).toBeHidden();
+  expect(await held()).toBe(false);
+  const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "{}"));
+  expect(draft.brand.name).toBe("Olive & Clay");
+  // The next stop is skipped: nothing asked again on this visit.
+  await jump(3250);
+  await page.waitForTimeout(400);
+  await jump(3330);
+  const need = page.locator("[data-journey-question='need']");
+  await expect(need).toBeVisible();
+  await need.getByRole("button", { name: "Skip for now" }).click();
+  await expect(need).toBeHidden();
+  expect(await held()).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test("'Just watch' plays the journey without its questions; a jump across a stop asks nothing", async ({ page }) => {
+  await openHome(page, "en");
+  await page.locator(".intro-watch").click();
+  await page.waitForFunction(() => !document.documentElement.classList.contains("scroll-held") && (window as unknown as { __journey: { shown: number } }).__journey.shown > 300, null, { timeout: 30_000 });
+  await page.evaluate(() => (window as unknown as { __pace: { goTo: (f: number) => void } }).__pace.goTo(640));
+  await page.waitForTimeout(1200);
+  await expect(page.locator("[data-journey-question]")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.classList.contains("scroll-held"))).toBe(false);
+});

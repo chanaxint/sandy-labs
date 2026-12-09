@@ -32,9 +32,23 @@ export const createStore = {
   },
 };
 
-/** Opens the creation steps (from the story, or the menu). */
-export function openCreate() {
-  if (createStore.get() === "closed") createStore.set("opening");
+/**
+ * The step the creation opens on, once: "brief" when the journey's last question stop opens
+ * it (the earlier questions were asked in the film, lib/journey/questions.ts); otherwise
+ * the first step (or the summary of a finished draft).
+ */
+let entry: "brief" | null = null;
+export function takeCreateEntry(): "brief" | null {
+  const e = entry;
+  entry = null;
+  return e;
+}
+
+/** Opens the creation steps (from the story, the menu, or the journey's last question stop). */
+export function openCreate(at?: "brief") {
+  if (createStore.get() !== "closed") return;
+  entry = at ?? null;
+  createStore.set("opening");
 }
 
 /** The film frame the night turns back to: the clear blue sky of the day, before dusk. */

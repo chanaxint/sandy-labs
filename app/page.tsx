@@ -7,6 +7,7 @@ import { JourneyFilm } from "@/components/journey/JourneyFilm";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CreateFlow } from "@/components/site/CreateFlow";
 import { IntroGate } from "@/components/site/IntroGate";
+import { JourneyQuestions } from "@/components/site/JourneyQuestions";
 import { LoadingScreen } from "@/components/site/LoadingScreen";
 import { ScrollProgress } from "@/components/site/ScrollProgress";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -38,6 +39,7 @@ export default function HomePage() {
       <SiteFooter />
       <HomeEntry />
       <IntroGate />
+      <JourneyQuestions />
       <CreateFlow />
       <SiteHeader />
       <ScrollProgress />

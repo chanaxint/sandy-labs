@@ -105,7 +105,7 @@ export function CinematicTextOverlay({
             }`}
           >
             {/* Opens the first step of Create my website (components/site/CreateFlow.tsx). */}
-            <button type="button" onClick={openCreate} className="story-cta pointer-events-auto">
+            <button type="button" onClick={() => openCreate()} className="story-cta pointer-events-auto">
               {ctaLabel}
             </button>
             {/* The ecosystem's services, on the home page after the journey. */}

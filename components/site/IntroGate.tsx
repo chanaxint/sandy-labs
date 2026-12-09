@@ -5,6 +5,7 @@ import { SandyMark, SandyWordmark } from "@/components/brand/SandyLogo";
 import { IntroClouds } from "@/components/site/IntroClouds";
 import { useLang } from "@/lib/i18n/lang";
 import { goToFrame } from "@/lib/journey/navigate";
+import { questionStore } from "@/lib/journey/questions";
 import { storyStore } from "@/lib/journey/storyStore";
 import { copy } from "@/lib/site/copy";
 import { holdScroll, introStore, releaseScroll } from "@/lib/site/intro";
@@ -55,8 +56,11 @@ export function IntroGate() {
   /** The opening is coming back (scrolled up past the start): it animates in. */
   const returning = useRef(false);
 
-  const startJourney = () => {
+  const watchRef = useRef<HTMLButtonElement>(null);
+  /** The journey with the start questions on the way ("ask"), or the film alone ("watch"). */
+  const startJourney = (mode: "ask" | "watch") => {
     if (introStore.get() !== "intro") return;
+    questionStore.setMode(mode);
     introStore.set("leaving");
     const reduce = prefersReducedMotion();
     const slot = document.querySelector<HTMLElement>("[data-header-mark]");
@@ -94,7 +98,7 @@ export function IntroGate() {
     const from = mark.getBoundingClientRect();
     const to = slot.getBoundingClientRect();
     const tl = gsap.timeline({ onComplete: finish });
-    tl.to(buttonRef.current, { autoAlpha: 0, y: 14, duration: 0.45, ease: "power2.in" }, 0);
+    tl.to([buttonRef.current, watchRef.current], { autoAlpha: 0, y: 14, duration: 0.45, ease: "power2.in" }, 0);
     tl.to(wordRef.current, { autoAlpha: 0, y: -10, filter: "blur(6px)", duration: 0.6, ease: "power2.in" }, 0.05);
     tl.to(
       mark,
@@ -223,7 +227,7 @@ export function IntroGate() {
       ease: "power3.inOut",
     });
     tl.from(wordRef.current, { autoAlpha: 0, y: -10, filter: "blur(6px)", duration: 0.6, ease: "power2.out" }, 0.75);
-    tl.from(buttonRef.current, { autoAlpha: 0, y: 14, duration: 0.5, ease: "power2.out" }, 0.9);
+    tl.from([buttonRef.current, watchRef.current], { autoAlpha: 0, y: 14, duration: 0.5, ease: "power2.out" }, 0.9);
     return () => void tl.kill();
   }, [state]);
 
@@ -257,9 +261,13 @@ export function IntroGate() {
             <SandyWordmark className="block w-[calc(var(--mh)*2)]" title="Sandy Labs" />
           </div>
         </div>
-        <div className="absolute bottom-[max(10vh,4.5rem)] left-1/2 -translate-x-1/2">
-          <button ref={buttonRef} type="button" onClick={startJourney} className="intro-start pointer-events-auto whitespace-nowrap">
+        <div className="absolute bottom-[max(7vh,2.5rem)] left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
+          <button ref={buttonRef} type="button" onClick={() => startJourney("ask")} className="intro-start pointer-events-auto whitespace-nowrap">
             {copy.start[lang]}
+          </button>
+          {/* Quieter: the same film without the start questions on the way. */}
+          <button ref={watchRef} type="button" onClick={() => startJourney("watch")} className="intro-watch pointer-events-auto whitespace-nowrap">
+            {copy.justWatch[lang]}
           </button>
         </div>
       </div>

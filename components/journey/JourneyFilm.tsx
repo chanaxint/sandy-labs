@@ -5,6 +5,7 @@ import { journeyConfig } from "@/lib/journey/config";
 import { createFilm } from "@/lib/journey/film";
 import { filmLength } from "@/lib/journey/pace";
 import { createJumpBeat } from "@/lib/journey/jumpBeat";
+import { createQuestionStops } from "@/lib/journey/questionStops";
 import { createRider } from "@/lib/journey/rider";
 import { createStory } from "@/lib/journey/storyTimeline";
 import { createVeils, veils, wallImages } from "@/lib/journey/veils";
@@ -16,11 +17,12 @@ const { media, scrub } = journeyConfig;
 /** Scene length in viewport heights, from the film's duration and the scroll pace. */
 const length = filmLength;
 
-/** The film, the cloud over two of its cuts, the story on it, the rider in front of the jump's phrase, and the jump's beat. */
+/** The film, the cloud over two of its cuts, the story on it, the rider in front of the jump's phrase, the jump's beat and the question stops. */
 function journeyMedia(stage: HTMLElement): SceneMedia {
-  // The jump's beat goes last: it may set the scroll back onto the take-off frame, which
-  // runs every part again with that position before anything draws.
-  const parts = [createFilm(stage), createVeils(stage), createStory(stage), createRider(stage), createJumpBeat(stage, "journey")];
+  // The jump's beat and the question stops go last: they may set the scroll back (onto the
+  // take-off frame, onto a stop), which runs every part again with that position before
+  // anything draws.
+  const parts = [createFilm(stage), createVeils(stage), createStory(stage), createRider(stage), createJumpBeat(stage, "journey"), createQuestionStops()];
   return {
     render: (u) => parts.forEach((p) => p.render(u)),
     dispose: () => parts.forEach((p) => p.dispose?.()),
