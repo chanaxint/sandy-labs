@@ -126,6 +126,8 @@ Rules:
   development), About, Contact, footer (`components/home/`, copy in `lib/site/home.ts`). Four
   service pages `/sites` `/reach` `/presence` `/flow` from one layout (`app/[service]`,
   `components/ecosystem/ServicePage.tsx`); every service comes from `lib/ecosystem/services.ts`.
+  `/flow` also lists the ready-made business bots (`lib/ecosystem/bots.ts`, `BusinessBots.tsx`); the
+  bots themselves run on a separate bot server (not in this repo, never commit their code here).
   Links go through `SmartLink` (`/#section` loads home there, `/#create` opens Create my website).
   The progress line follows the journey only. Accounts, workspaces, Sandy Dashboard: later phases,
   not built (`plannedRoutes` in `lib/site/nav.ts`).

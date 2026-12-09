@@ -197,6 +197,11 @@ export const services: Service[] = [
         note: { en: "Leads, replies and follow-ups that happen on their own, in the right order.", tr: "Doğru sırayla kendiliğinden ilerleyen talepler, yanıtlar ve takipler." },
       },
       {
+        id: "bots",
+        name: { en: "Ready-made business bots", tr: "Hazır iş botları" },
+        note: { en: "Invoices, collections, quotes, reports and customer messages, handled with your files and rules.", tr: "Faturalar, tahsilat, teklifler, raporlar ve müşteri mesajları; senin dosyaların ve kurallarınla." },
+      },
+      {
         id: "integrations",
         name: { en: "Business integrations", tr: "İş entegrasyonları" },
         note: { en: "Your tools connected, so information goes where it is needed.", tr: "Araçların birbirine bağlı; bilgi ihtiyaç duyulan yere gider." },

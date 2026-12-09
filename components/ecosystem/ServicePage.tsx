@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { BusinessBots } from "@/components/ecosystem/BusinessBots";
 import { ServiceCard } from "@/components/ecosystem/ServiceCard";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -75,6 +76,9 @@ export function ServicePage({ id }: { id: ServiceId }) {
             ))}
           </ol>
         </Section>
+
+        {/* SandyFlow only: its ready-made business bots. */}
+        {id === "flow" ? <BusinessBots /> : null}
 
         {/* How to subscribe: this service on its own, or the bundles that include it. */}
         <Section tone="cream" labelledBy="subscribe-title">

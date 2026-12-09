@@ -35,6 +35,15 @@ test("the four service pages open, and nothing else", async ({ page }) => {
   expect((await page.goto("/nope"))?.status()).toBe(404);
 });
 
+test("SandyFlow lists the business bots; the other service pages do not", async ({ page }) => {
+  await page.goto("/flow");
+  const bots = page.locator("section[aria-labelledby='bots-title']");
+  await expect(bots.locator("h2")).toHaveText("Ready-made bots for the routine office work.");
+  await expect(bots.locator("li")).toHaveCount(8);
+  await page.goto("/sites");
+  await expect(page.locator("#bots-title")).toHaveCount(0);
+});
+
 test("the start flow: brand, a bundle without a website, brief, summary saved on this device", async ({ page }) => {
   const errors = collectErrors(page);
   await openHome(page, "en", "#create");

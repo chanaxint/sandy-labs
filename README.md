@@ -275,6 +275,9 @@ its page. Everything shares one design system and one set of data.
 - Services: `lib/ecosystem/services.ts` is the one source (name, route, accent, copy EN/TR,
   categories, call to action, the Sandy Platform module each becomes). A new service is a
   new entry there; its page, card, menu and footer links follow.
+- SandyFlow's page adds the ready-made business bots (`lib/ecosystem/bots.ts`,
+  `components/ecosystem/BusinessBots.tsx`): what goes in and what comes out of each. The bots
+  run on a separate bot server, not in this repo; the site does not talk to it yet.
 - Copy: `lib/site/home.ts` (home sections), `lib/site/servicePage.ts` (shared service page
   copy), `lib/site/copy.ts` (chrome). No client names, quotes or figures: none are real yet.
 - Navigation: `lib/site/nav.ts` (home sections; routes reserved for later phases:
