@@ -327,29 +327,6 @@ body {
   border-color: var(--color-snow);
   text-shadow: none;
 }
-/* Under the start button, quieter: the journey without its questions. */
-.intro-watch {
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  color: rgb(246 247 244 / 0.86);
-  font-size: 0.92rem;
-  letter-spacing: 0.01em;
-  text-shadow: 0 1px 10px rgb(8 20 32 / 0.45);
-  text-decoration: underline;
-  text-decoration-color: rgb(246 247 244 / 0.35);
-  text-underline-offset: 5px;
-  cursor: pointer;
-  transition: color 240ms ease, text-decoration-color 240ms ease;
-}
-.intro-watch:hover {
-  color: var(--color-snow);
-  text-decoration-color: var(--color-snow);
-}
-.intro-watch:focus-visible {
-  outline: 2px solid var(--color-snow);
-  outline-offset: 4px;
-}
-
 /* A question asked inside the journey (JourneyQuestions): the film a little darker round the card. */
 .journey-question-shade {
   background: radial-gradient(ellipse at 50% 55%, rgb(8 20 32 / 0.38), rgb(8 20 32 / 0.18) 70%);

@@ -88,7 +88,7 @@ test("the start questions come inside the journey: the film holds until answered
   expect(await held()).toBe(false);
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "{}"));
   expect(draft.brand.name).toBe("Olive & Clay");
-  // The next stop is skipped: nothing asked again on this visit.
+  // The next stop is skipped: the story goes on.
   await jump(3250);
   await page.waitForTimeout(400);
   await jump(3330);
@@ -100,12 +100,18 @@ test("the start questions come inside the journey: the film holds until answered
   expect(errors).toEqual([]);
 });
 
-test("'Just watch' plays the journey without its questions; a jump across a stop asks nothing", async ({ page }) => {
+test("answers from an earlier visit come back filled in at the stop", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "sandy-start-draft",
+      JSON.stringify({ v: 1, brand: { name: "Olive & Clay", needsName: false }, sector: "food", sectorOther: "", choice: null, site: null, style: null, brief: "", finished: false, savedAt: "" }),
+    ),
+  );
   await openHome(page, "en");
-  await page.locator(".intro-watch").click();
-  await page.waitForFunction(() => !document.documentElement.classList.contains("scroll-held") && (window as unknown as { __journey: { shown: number } }).__journey.shown > 300, null, { timeout: 30_000 });
+  await startJourney(page);
+  await page.evaluate(() => (window as unknown as { __pace: { goTo: (f: number) => void } }).__pace.goTo(500));
+  await page.waitForTimeout(400);
   await page.evaluate(() => (window as unknown as { __pace: { goTo: (f: number) => void } }).__pace.goTo(640));
-  await page.waitForTimeout(1200);
-  await expect(page.locator("[data-journey-question]")).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.classList.contains("scroll-held"))).toBe(false);
+  await expect(page.locator("[data-journey-question='brand']")).toBeVisible();
+  await expect(page.locator("#brand-name")).toHaveValue("Olive & Clay");
 });

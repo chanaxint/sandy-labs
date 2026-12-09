@@ -139,13 +139,13 @@ Rules:
   `__pace.scrollFor/goTo`), but only in development or a build made with NEXT_PUBLIC_TEST_HOOKS=1;
   `next.config.ts` always inlines that variable, so a normal production build drops it entirely.
 - Start questions inside the journey (owner's brief, December 2026; `lib/journey/questions.ts`): the
-  opening offers the journey with questions ("Let's take a journey") or without ("Just watch, no
-  questions", `.intro-watch`). With questions, the film holds at four stops where no line is on
+  opening's start button starts the journey with its questions (no "just watch" option, by the
+  owner's choice). The film holds at four stops where no line is on
   screen (`questionStops`: brand + industry at 610, need at 3290, website kind + style at 4400 only
   with SandySites, and at 4975 after the closing line the start flow opens on its writing field and
   summary, `openCreate("brief")`). `lib/journey/questionStops.ts` (a part of the film scene, after the
   jump's beat) holds the scroll on reaching a stop going forward from just before it (a jump across it
-  asks nothing; a stop already answered in the saved draft is passed); `components/site/JourneyQuestions.tsx`
+  asks nothing; every journey asks again, earlier answers filled in); `components/site/JourneyQuestions.tsx`
   shows the step (CreateFlow's own exported steps) in a card over the film, answered or skipped
   ("Skip for now", Escape). Answers are the start flow's draft. Opened mid-film: nothing is asked.
 - Business bots on the platform (approved plan: `docs/business-bots-platform.md`): each bot is set up

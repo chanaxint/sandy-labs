@@ -6,12 +6,13 @@
  * closing line, opens the writing field ("Tell us about your brand") and the summary of
  * the full flow (components/site/CreateFlow.tsx).
  *
- * The visitor chooses at the opening (components/site/IntroGate.tsx): the journey with the
- * questions, or just watching. Opened mid-film (a reload, a link) nothing is asked.
- * Answers are the start flow's own draft on this device (lib/site/start.ts).
+ * The opening's start button (components/site/IntroGate.tsx) starts the journey with its
+ * questions; opened mid-film (a reload, a link) nothing is asked. Every journey asks them
+ * again, answers from an earlier visit filled in. Answers are the start flow's own draft
+ * on this device (lib/site/start.ts).
  */
 
-/** "ask": the journey with its questions; "watch": the film only; null: not chosen (no questions). */
+/** "ask": the journey with its questions (from the start button); "watch": the film only; null: not started from the opening (no questions). */
 export type JourneyMode = "ask" | "watch" | null;
 
 /** The question stops, in film order. Frames sit where no line is on screen. */

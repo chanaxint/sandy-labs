@@ -2,8 +2,8 @@
  * The journey's question stops (lib/journey/questions.ts), driven by the film scene's
  * updates like the jump's beat: reaching a stop going forward holds the scroll on its
  * frame and opens its question (components/site/JourneyQuestions.tsx); answering or
- * skipping hands the scroll back. A stop already answered in the saved draft, or one that
- * doesn't apply (the website questions without SandySites), is passed silently. The last
+ * skipping hands the scroll back. A stop that doesn't apply (the website questions
+ * without SandySites) is passed silently; earlier answers come back filled in. The last
  * stop opens the start flow's writing field and summary (CreateFlow), which holds and
  * releases the scroll itself.
  */
@@ -16,19 +16,15 @@ import { frameAt } from "./pace";
 import { questionStops, questionStore, stopReach, type StopId } from "./questions";
 import { storyStore } from "./storyStore";
 
-/** Whether a stop still has something to ask, from the answers saved on this device. */
+/**
+ * Whether a stop applies: every question is asked on each journey (answers saved on an
+ * earlier visit come back filled in, to confirm or change), except the website's, which
+ * only applies when SandySites is in the choice.
+ */
 function asks(id: StopId): boolean {
+  if (id !== "site") return true;
   const d = loadDraft();
-  switch (id) {
-    case "brand":
-      return !(d.brand.needsName || d.brand.name.trim()) || !d.sector;
-    case "need":
-      return !d.choice;
-    case "site":
-      return chosenServices(d.choice).includes("sites") && (!d.site || !d.style);
-    case "brief":
-      return true;
-  }
+  return chosenServices(d.choice).includes("sites");
 }
 
 export function createQuestionStops(): SceneMedia {
