@@ -62,10 +62,8 @@ test("the start flow: brand, a bundle without a website, brief, summary saved on
   await page.locator("#brand-name").fill("Tidewater");
   await page.locator('input[name="sector"]').first().check({ force: true });
   await page.getByRole("button", { name: "Continue" }).click();
-  // A single service without a website: the website steps are skipped.
-  await page.getByRole("button", { name: "Just one service" }).click();
-  await page.locator('input[name="plan-single"][value="presence"]').check({ force: true });
-  await page.getByRole("button", { name: "Continue" }).click();
+  // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
+  await page.locator("[data-goal='costs']").click();
   await page.locator("#dream-field").fill("A calm coastal brand for travellers.");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#start dl")).toContainText("Tidewater");
@@ -84,9 +82,8 @@ test("'I need a name': names from the answers at the end, one at a time, and the
   await page.locator("#start label.create-option", { hasText: "I need a name" }).click();
   await page.locator('input[name="sector"]').first().check({ force: true });
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Just one service" }).click();
-  await page.locator('input[name="plan-single"][value="presence"]').check({ force: true });
-  await page.getByRole("button", { name: "Continue" }).click();
+  // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
+  await page.locator("[data-goal='costs']").click();
   await page.locator("#dream-field").fill("A sneaker shop for the street crowd.");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("[data-name-idea]")).toHaveText("Kickfield");
@@ -105,9 +102,8 @@ test("'I need a name' without a connected assistant says so and offers their own
   await page.locator("#start label.create-option", { hasText: "I need a name" }).click();
   await page.locator('input[name="sector"]').first().check({ force: true });
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Just one service" }).click();
-  await page.locator('input[name="plan-single"][value="presence"]').check({ force: true });
-  await page.getByRole("button", { name: "Continue" }).click();
+  // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
+  await page.locator("[data-goal='costs']").click();
   await page.locator("#dream-field").fill("A sneaker shop.");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("[data-name-step='not_configured']")).toBeVisible();
@@ -136,4 +132,27 @@ test("the yes/no questions come first, then the form; the brand forming shows th
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-hooks") ?? "{}"));
   expect(saved).toEqual({ costs: true, sales: false, night: true });
   expect(errors).toEqual([]);
+});
+
+test("every visit starts from the first question again, with earlier answers filled in", async ({ page }) => {
+  await openHome(page, "en", "", { hooks: true });
+  await page.getByRole("button", { name: "Yes, I would" }).click();
+  await page.getByRole("button", { name: "Yes, that's the goal" }).click();
+  await page.getByRole("button", { name: "I'd love that" }).click();
+  await page.locator("#brand-name").fill("Tidewater");
+  await page.reload();
+  await expect(page.locator("[data-hook='costs']")).toBeVisible();
+  await page.getByRole("button", { name: "Yes, I would" }).click();
+  await page.getByRole("button", { name: "Yes, that's the goal" }).click();
+  await page.getByRole("button", { name: "I'd love that" }).click();
+  await expect(page.locator("#brand-name")).toHaveValue("Tidewater");
+});
+
+test("'A website' in plain words brings the website steps; the summary says what they need", async ({ page }) => {
+  await openHome(page, "en");
+  await page.locator("#brand-name").fill("Tidewater");
+  await page.locator('input[name="sector"]').first().check({ force: true });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("[data-goal='website']").click();
+  await expect(page.locator("#start h1")).toHaveText("What kind of website should Tidewater open with?");
 });

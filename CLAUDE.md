@@ -106,6 +106,11 @@ Rules:
   The brand being built shows all along (`components/site/BrandForming.tsx`: mark, name, each answer
   as a line, % ready; a card at ≥1400px, a pill over the question below), and once named the questions
   call the brand by its name. e2e `openHome` answers the hooks unless `{ hooks: true }`.
+  The need step is `GoalStep` (components/site/GoalStep.tsx, `lib/site/goals.ts`): four plain-words
+  answers instead of the plan list (A brand people choose first → growth bundle, Lower my costs → Flow,
+  A website → Sites with its website steps, Something else → own words, no plan); the summary shows
+  the answer's words. Every visit starts again from the first yes/no question; earlier answers come
+  back filled in (no resuming mid-way).
   The bullets below describe that kept code, not the live page.
 - The homepage is the journey film (`components/journey/`, `lib/journey/`): a WebCodecs
   frame player driven by a pinned `ScrollScene`. Tune it in `lib/journey/config.ts`; rebuild the

@@ -5,6 +5,7 @@ import { AnimatePresence, m } from "motion/react";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
 import { designStyles, sectors, siteTypes } from "@/lib/site/create";
+import { goalLabel } from "@/lib/site/goals";
 import { goalsOf, type HookAnswers } from "@/lib/site/hooks";
 import { chosenServices, planFor, type StartDraft } from "@/lib/site/start";
 
@@ -27,7 +28,7 @@ const copy = {
   findingName: { en: "Name: we'll find it together", tr: "İsmi birlikte bulacağız" },
   goals: { en: "Wants", tr: "İstekler" },
   industry: { en: "Industry", tr: "Sektör" },
-  need: { en: "Team", tr: "Ekip" },
+  need: { en: "Needs", tr: "İhtiyaç" },
   site: { en: "Website", tr: "Web sitesi" },
   style: { en: "Look", tr: "Görünüm" },
   story: { en: "Story", tr: "Hikâye" },
@@ -43,7 +44,8 @@ export function brandFacets(draft: StartDraft, hookAnswers: HookAnswers, lang: "
   const facets: { id: string; label: string; value: string; swatch?: [string, string] }[] = [];
   if (goals.length) facets.push({ id: "goals", label: copy.goals[lang], value: goals.join(" · ") });
   if (industry) facets.push({ id: "industry", label: copy.industry[lang], value: industry });
-  if (plan) facets.push({ id: "need", label: copy.need[lang], value: plan.name[lang] });
+  const need = goalLabel(draft.needGoal, draft.needOther ?? "", lang) ?? plan?.name[lang];
+  if (need) facets.push({ id: "need", label: copy.need[lang], value: need });
   if (withSite && draft.site) facets.push({ id: "site", label: copy.site[lang], value: siteTypes[draft.site].label[lang] });
   if (withSite && style) facets.push({ id: "style", label: copy.style[lang], value: style.label[lang], swatch: styleColour[style.id] });
   const story = draft.brief.trim();
@@ -51,7 +53,7 @@ export function brandFacets(draft: StartDraft, hookAnswers: HookAnswers, lang: "
 
   // How complete the brand is: its name (or the wish for one), industry, team, the website's
   // two answers when there is one, and its story.
-  const parts = [draft.brand.name.trim() || draft.brand.needsName, !!industry, !!plan, ...(withSite ? [!!draft.site, !!draft.style] : []), !!story];
+  const parts = [draft.brand.name.trim() || draft.brand.needsName, !!industry, !!need, ...(withSite ? [!!draft.site, !!draft.style] : []), !!story];
   const percent = Math.round((parts.filter(Boolean).length / parts.length) * 100);
   return { facets, percent, name: draft.brand.name.trim(), needsName: draft.brand.needsName, colours: style ? styleColour[style.id] : ([sun, "#c0703a"] as [string, string]) };
 }

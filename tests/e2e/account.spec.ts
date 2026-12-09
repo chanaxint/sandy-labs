@@ -111,9 +111,8 @@ test("the start-flow summary is honest about saving to an account", async ({ pag
   await page.locator("#brand-name").fill("Tidewater");
   await page.locator('input[name="sector"]').first().check({ force: true });
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Just one service" }).click();
-  await page.locator('input[name="plan-single"][value="presence"]').check({ force: true });
-  await page.getByRole("button", { name: "Continue" }).click();
+  // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
+  await page.locator("[data-goal='costs']").click();
   await page.locator("#dream-field").fill("A calm coastal brand for travellers.");
   await page.getByRole("button", { name: "Continue" }).click();
 

@@ -760,6 +760,7 @@ export function SummaryStep({
   brief,
   saved,
   goals,
+  needLabel,
   onEdit,
   onClear,
 }: {
@@ -774,6 +775,8 @@ export function SummaryStep({
   saved: boolean;
   /** What they said they want, from the questions before the form (StartHero): label and items. */
   goals?: { label: string; items: string[] };
+  /** What they need in plain words (the start screen's GoalStep), shown instead of the plan's name. */
+  needLabel?: string;
   onEdit: () => void;
   onClear: () => void;
 }) {
@@ -789,7 +792,7 @@ export function SummaryStep({
     ...(goals?.items.length ? ([[goals.label, goals.items.join(" · ")]] as [string, string][]) : []),
     [t.rowBrand[lang], needsName ? t.nameWanted[lang] : brandName.trim()],
     [t.rowIndustry[lang], industry],
-    [t.rowNeed[lang], plan ? (included ? `${plan.name[lang]} (${included})` : plan.name[lang]) : undefined],
+    [t.rowNeed[lang], needLabel ?? (plan ? (included ? `${plan.name[lang]} (${included})` : plan.name[lang]) : undefined)],
     ...(withSite
       ? ([
           [t.rowSite[lang], site ? siteTypes[site].label[lang] : undefined],

@@ -3,7 +3,8 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { BrandStep, NeedStep, SiteStep, StyleStep, SummaryStep, TitleOutside } from "@/components/site/CreateFlow";
+import { BrandStep, SiteStep, StyleStep, SummaryStep, TitleOutside } from "@/components/site/CreateFlow";
+import { GoalStep } from "@/components/site/GoalStep";
 import { NameStep } from "@/components/site/NameStep";
 import { HookScreen } from "@/components/site/StartHooks";
 import { BrandForming, BrandPill } from "@/components/site/BrandForming";
@@ -11,6 +12,7 @@ import { useLang } from "@/lib/i18n/lang";
 import { prefersReducedMotion } from "@/lib/scroll/engine";
 import { createCopy, dreamVideo, sectors } from "@/lib/site/create";
 import { clearHooks, goalsOf, hookCopy, hooks, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
+import { goalLabel, needGoals } from "@/lib/site/goals";
 import { nameCopy } from "@/lib/site/names";
 import {
   clearDraft,
@@ -55,13 +57,12 @@ export function StartHero() {
   useEffect(() => {
     const d = loadDraft();
     const h = loadHooks();
-    const firstOpen = hooks.findIndex((x) => h[x.id] === undefined);
     /* eslint-disable react-hooks/set-state-in-effect */
     setDraft(d);
     setHookAnswers(h);
-    // A returning visitor goes on where they were: the summary, the form, or the next question.
-    setHookAt(d.finished || firstOpen < 0 ? null : firstOpen);
-    setStep(d.finished ? "summary" : "brand");
+    // Every visit starts from the first question again; earlier answers come back filled in.
+    setHookAt(0);
+    setStep("brand");
     setSaved(storageAvailable());
     setReduce(prefersReducedMotion());
     setReady(true);
@@ -73,6 +74,17 @@ export function StartHero() {
   }, [draft, ready]);
 
   const set = (patch: Partial<StartDraft>) => setDraft((d) => ({ ...d, ...patch }));
+  /** The latest answers, for a move made a moment after a tap (GoalStep). */
+  const latest = useRef(draft);
+  useEffect(() => {
+    latest.current = draft;
+  });
+  /** On from "need" by the answers as they are now (a website adds its two steps). */
+  const afterNeed = () => {
+    const d = latest.current;
+    const o = stepsFor(d.choice, d.brand.needsName || wantedName);
+    setStep(o[o.indexOf("need") + 1]);
+  };
   // "I need a name": a name is found from all the answers, after the brief.
   const [wantedName, setWantedName] = useState(false);
   const order = stepsFor(draft.choice, draft.brand.needsName || wantedName);
@@ -200,7 +212,14 @@ export function StartHero() {
                           onNext={go(1)}
                         />
                       ) : step === "need" ? (
-                        <NeedStep choice={draft.choice} setChoice={(choice) => set({ choice })} onBack={go(-1)} onNext={go(1)} />
+                        <GoalStep
+                          goal={draft.needGoal ?? null}
+                          other={draft.needOther ?? ""}
+                          onPick={(g) => set({ needGoal: g, choice: needGoals.find((x) => x.id === g)?.choice ?? null })}
+                          setOther={(needOther) => set({ needOther })}
+                          onBack={go(-1)}
+                          onNext={afterNeed}
+                        />
                       ) : step === "site" ? (
                         <SiteStep sector={draft.sector ?? "other"} site={draft.site} setSite={(site) => set({ site })} onBack={go(-1)} onNext={go(1)} />
                       ) : step === "style" ? (
@@ -232,6 +251,7 @@ export function StartHero() {
                           brief={draft.brief}
                           saved={saved}
                           goals={{ label: hookCopy.goalsRow[lang], items: goalsOf(hookAnswers, lang) }}
+                          needLabel={goalLabel(draft.needGoal, draft.needOther ?? "", lang)}
                           onEdit={() => {
                             set({ finished: false });
                             setStep("brand");

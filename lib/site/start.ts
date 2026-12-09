@@ -81,6 +81,10 @@ export type StartDraft = {
   brief: string;
   /** They reached the summary at least once (it opens there next time). */
   finished: boolean;
+  /** The start screen's plain-words answer to "what do you need" (lib/site/goals.ts); its plan is `choice`. */
+  needGoal?: "preferred" | "costs" | "website" | "other" | null;
+  /** "Something else", in their words. */
+  needOther?: string;
 };
 
 export const draftKey = "sandy-start-draft";
