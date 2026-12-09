@@ -1,0 +1,141 @@
+# SandyFlow business bots on the platform
+
+Approved direction (December 2026): the eight business bots stop being per-customer installs
+and become modules inside a customer's Sandy Labs workspace. A customer picks a bundle or one
+service on the site, pays, and sets each bot up themselves through a guided, one-question-per-
+screen setup (the way fitness apps ask for height and weight), then connects it to their
+own tools. Nothing here is built yet; each external service still needs the owner's approval.
+
+## What exists today and what it becomes
+
+| Today | Becomes |
+| --- | --- |
+| Eight Python bots, each with its own Streamlit UI and a YAML settings file filled in by us | One multi-tenant **bot engine** (Python, FastAPI) with no UI; settings come from the database |
+| Per-customer Docker install (`botlar` menu on our server, one subdomain per customer) | Kept only for customers who want their own server. Everyone else shares the engine |
+| Streamlit demos (`bot-demolari` repo) | Sales demos, unchanged |
+| YAML settings (`isletme.yaml`, `teklif.yaml`, …) | Answers of the setup flow, stored per workspace as JSON in the same shape the engine already reads |
+| `/flow` page lists the bots (`lib/ecosystem/bots.ts`) | Same list drives the workspace: which bots a subscription includes, their setup and their pages |
+
+## Shape
+
+```
+Browser ── Next.js (Vercel) ── Supabase (auth, Postgres + RLS, storage)
+                │
+                └── signed server-to-server calls ──> Bot engine (FastAPI, our VPS, Docker)
+                                                         └── Claude API
+Visitor's browser on a customer's website ──> Bot engine /chat (public, per-install key)
+```
+
+- **Next.js owns** accounts, billing, the setup flow, the bot pages and every permission check.
+  It calls the engine with a short-lived token signed with a shared secret
+  (`BOT_ENGINE_SECRET`), carrying `workspace_id`, `bot`, `install_id` and the action. The engine
+  accepts nothing else, except the public website chat.
+- **The engine owns** the bot logic that exists today (invoice reading and checks, report
+  analysis and Word output, quote pricing, collections ageing, product copy, grant checklists,
+  document search, the customer assistant). Each bot's entry point takes `settings` (the old
+  YAML as JSON) plus the input files and returns structured results and output files.
+- **State moves to Postgres.** The customer assistant's SQLite tables (customers, messages,
+  requests) and the knowledge assistant's index become tables scoped by `workspace_id`; files go
+  to Supabase Storage under the workspace's folder (the existing `0002_storage.sql` policies).
+- **Spending** goes through the existing reservations (`reserve_usage` / `settle_usage`): every
+  engine call reserves its worst-case cost against the workspace's limits first.
+- **Long jobs** (a batch of 50 invoices, a grant guide) run as engine background jobs; the page
+  polls the job. Requests never wait longer than the host allows.
+
+### New tables (migration `0004_business_bots.sql`, draft)
+
+| Table | Holds |
+| --- | --- |
+| `bot_installs` | `workspace_id`, `bot`, `status` (`setup` · `testing` · `live` · `paused`), `settings` jsonb, `setup_step`, `public_key` (website chat), timestamps |
+| `bot_connections` | `workspace_id`, `provider` (`parasut`, `google_drive`, `google_sheets`, `ikas`, `shopify`, `trendyol`, `whatsapp`, `email_inbox`), status, scopes; tokens kept in Supabase Vault, never in a plain column |
+| `bot_jobs` | one run of a bot: input file refs, status, result jsonb, output file refs, cost |
+| `assistant_contacts`, `assistant_messages_ext`, `assistant_requests` | the customer assistant's conversations, per workspace and channel (`web`, `whatsapp`) |
+| `knowledge_chunks` | the knowledge assistant's search index per workspace (BM25 today; pgvector later if needed) |
+
+All with row-level security by membership, as in `0001_foundation.sql`.
+
+## The customer's path
+
+1. **Choose and pay.** On the site: a bundle or SandyFlow alone (existing start flow and
+   `plans.ts`). iyzico subscription checkout; the service agreement and the data processing
+   addendum are accepted with a checkbox at this step (lawyer-reviewed text first).
+2. **Workspace opens** with the bots the subscription includes, each marked "Set up".
+3. **Setup flow per bot** (below). Answers save after every screen; leaving and coming back
+   resumes at the same question.
+4. **Connect** (one screen inside the flow): the ways that need no install are always offered;
+   the one-click connections appear as they are built.
+5. **Try it**: the bot runs once on the customer's own sample (or ours), they see the result.
+6. **Go live.** The bot's page becomes the place they use it.
+7. **"Set it up with us"**: a paid option at checkout and on every bot card; books a call and
+   gives the Sandy Labs team access to that workspace's setup.
+
+## The setup flow ("one question per screen")
+
+The fitness-app pattern: one question fills the screen, large answers to tap, a thin progress
+line at the top, Back always available, Skip on optional questions, and the next question
+slides in. It is the same visual language as the brand start flow (`CreateFlow.tsx`).
+
+- **Questions are data**, not components: `lib/bots/setup/<bot>.ts` lists them, each with an id,
+  EN/TR copy, a kind and where its answer goes in `settings`. Kinds: `choice` (tap one),
+  `multi` (tap several), `text`, `longText`, `number` (with unit), `hours` (opening hours per
+  day), `priceList` (rows of name + price), `faq` (question + answer rows), `file` (logo, price
+  list, documents), `connect` (connection cards).
+- **Branching**: a question can depend on an earlier answer (`showIf`), so a business that does
+  not take appointments is never asked about appointment lengths.
+- **Fill from my website**: the first screen of every flow offers to read the customer's site.
+  The engine fetches it and drafts answers (name, address, phone, hours, services, prices);
+  each drafted answer is shown on its screen marked "from your website" for the customer to
+  confirm or change. Nothing is used before they confirm it.
+- **Review** at the end: every answer on one page, each with Edit, then "Try it".
+- **Motion**: Motion (`LazyMotion` + `m.*`) for the question enter/exit and the progress line;
+  reduced motion swaps the slide for a fade. One owner per element, as in CLAUDE.md.
+- **Copy**: short questions in the customer's words, one job each; examples under the field
+  ("e.g. Mon–Sat 09:00–19:00") instead of long help text.
+
+### Questions per bot (first draft)
+
+Shared opening for every bot (asked once per workspace, reused): business name, sector, city,
+website, phone. Bot-specific questions follow.
+
+| Bot | Questions (in order) | Becomes |
+| --- | --- | --- |
+| Customer assistant | How should it sound? (warm / formal / short and direct) · Opening hours · What do you offer, with prices? · Do you take appointments? → how long, how far ahead · Current campaigns · Common questions (5 suggested by sector, edit) · When should a person take over? (complaints, health questions, price negotiation, anything else) · Your privacy notice link · Where will customers write? (website, a link or QR, WhatsApp later) | `isletme.yaml` |
+| Invoice reader | Your company title and tax number · Which accounting software do you use? (Paraşüt, Logo, Mikro, Luca, other) → the export columns follow · Which VAT rates do you use? · How should invoices reach us? (upload, forward to your own address) | `ayarlar.yaml` |
+| Collections | Company title, phone, IBAN, bank · Default payment term (days) · Who signs the reminders? · Tone of the first, second and final reminder (pick for each) · Where does your receivables list come from? (Excel upload, Paraşüt later) | `tahsilat.yaml` |
+| Quotes | Company details for the letterhead (title, address, tax office and number, IBAN, signer) · Logo · Quote number prefix · Validity (days) · Currency · Standard terms (delivery, payment, warranty: suggestions to tick) · Your price list (upload or type) | `teklif.yaml` |
+| Weekly report | Company title · Who is the report for? · Weekly or monthly · Which day should it arrive, to whom? · Alert me when a product drops by more than … TL · Your sales and expenses file (upload; column matching screen) | `rapor.yaml` |
+| Knowledge assistant | Company name · Upload your procedures, price lists, regulations · Five questions your team asks most (used as examples) | `bilgi.yaml` + index |
+| Product copy | Brand name · Tone (pick + example) · Where do you sell? (own store, Trendyol, Hepsiburada, …) → length rules follow per marketplace · Words you never use · Closing line (e.g. shipping promise) · Write in English too? | `icerik.yaml` |
+| Grant applications | Who prepares the applications? (your firm's name) · Your default company details (sector, NACE, city, founding year, staff, turnover) | `tesvik.yaml` |
+
+## Connections
+
+| Bot | No install needed (from launch) | One-click connection (later) |
+| --- | --- | --- |
+| Customer assistant | One line of code for the website, a direct chat link / QR | WordPress, ikas, Shopify apps; WhatsApp through Meta Embedded Signup (needs Sandy Labs approved as a Meta Tech Provider; customers then pay Meta for messages themselves) |
+| Invoice reader | Upload; a personal forwarding address (`<id>@in.sandylabs…`) | Paraşüt (OAuth 2.0): read invoices saved straight into Paraşüt |
+| Collections, Weekly report | Excel upload | Paraşüt, Google Sheets |
+| Knowledge assistant | Upload | Google Drive / OneDrive folder |
+| Product copy | Excel upload | ikas, Shopify, Trendyol (push titles and descriptions) |
+| Quotes, Grant applications | Upload | Paraşüt (quotes) |
+
+## Order of work
+
+1. **This document** (done) and the owner's go-ahead on it.
+2. **Supabase connected** (`docs/supabase-setup.md`); accounts and workspaces working for real.
+3. **Setup flow UI** with the question data for all eight bots, saving to `bot_installs`.
+   Can be built and tested before the engine exists (answers are just saved).
+4. **Bot engine**: the existing bot code behind FastAPI, reading settings from the database,
+   signed calls only, deployed on the VPS. Customer assistant (website chat) and invoice reader
+   first, then the rest.
+5. **Bot pages in the workspace** (upload, results, downloads, the assistant's inbox).
+6. **iyzico** subscriptions once prices are set; subscription status gates the bots.
+7. Connections: Paraşüt, Google, e-commerce; the Meta Tech Provider application started early
+   because Meta's review takes weeks.
+
+## Rules
+
+- A bot shows as working only when it works; unconnected connections say so.
+- Settings and files never leave the workspace they belong to (RLS, per-workspace storage paths,
+  every engine query filtered by `workspace_id`).
+- The bot code stays out of this repo; this repo holds the questions, the pages and the calls.

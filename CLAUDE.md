@@ -138,6 +138,13 @@ Rules:
   `JourneyDebug` is a tuning panel shown with `?debug` (also the test hooks `__journey`, `__jump`,
   `__pace.scrollFor/goTo`), but only in development or a build made with NEXT_PUBLIC_TEST_HOOKS=1;
   `next.config.ts` always inlines that variable, so a normal production build drops it entirely.
+- Business bots on the platform (approved plan: `docs/business-bots-platform.md`): each bot is set up
+  by the customer in a one-question-per-screen flow (`components/bots/SetupFlow.tsx`, inputs in
+  `SetupFields.tsx`); questions are data in `lib/bots/setup/<bot>.ts` (shared opening in `shared.ts`),
+  and each bot's `toSettings` turns the answers into the bot engine's settings (its former YAML
+  shape). Only the customer assistant is written so far. Until accounts are connected the answers
+  stay on the device (`lib/bots/setup/store.ts`); preview at `/studio/bots/assistant` (Studio lock).
+  Unit tests: `tests/unit/bot-setup.spec.ts`.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone
   cost ~12 MB instead of ~29 MB; the rest follows the scroll.
