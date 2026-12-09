@@ -11,17 +11,15 @@ import { HookScreen } from "@/components/site/StartHooks";
 import { useLang } from "@/lib/i18n/lang";
 import { prefersReducedMotion } from "@/lib/scroll/engine";
 import { createCopy, dreamVideo, sectors } from "@/lib/site/create";
-import { clearHooks, hooks, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
+import { hooks, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
 import { needGoals } from "@/lib/site/goals";
 import { nameCopy } from "@/lib/site/names";
 import {
-  clearDraft,
   emptyDraft,
   loadDraft,
   saveDraft,
   startCopy,
   stepsFor,
-  storageAvailable,
   type StartDraft,
   type StartStep,
 } from "@/lib/site/start";
@@ -47,7 +45,6 @@ export function StartHero() {
   const [draft, setDraft] = useState<StartDraft>(emptyDraft);
   const [step, setStep] = useState<StartStep>("brand");
   const [ready, setReady] = useState(false);
-  const [saved, setSaved] = useState(true);
   const [reduce, setReduce] = useState(false);
   /** The questions before the form (lib/site/hooks.ts): which one is asked, or null once in the form. */
   const [hookAt, setHookAt] = useState<number | null>(0);
@@ -63,7 +60,6 @@ export function StartHero() {
     // Every visit starts from the first question again; earlier answers come back filled in.
     setHookAt(0);
     setStep("brand");
-    setSaved(storageAvailable());
     setReduce(prefersReducedMotion());
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -101,15 +97,6 @@ export function StartHero() {
     setHookAnswers(next);
     saveHooks(next);
     setHookAt(hookAt + 1 < hooks.length ? hookAt + 1 : null);
-  };
-  const reset = () => {
-    setWantedName(false);
-    clearHooks();
-    setHookAnswers({});
-    setHookAt(0);
-    clearDraft();
-    setDraft(emptyDraft());
-    setStep("brand");
   };
 
   // Once it has a name, the questions speak of the brand by its name.
@@ -159,16 +146,14 @@ export function StartHero() {
       <LazyMotion features={domMax} strict>
         <MotionConfig reducedMotion="user">
           {ready && !hook && step === "summary" ? (
-            <div className="absolute inset-0 flex justify-center px-4 pt-24 pb-[max(3vh,1rem)]">
+            <div className="absolute inset-0 flex justify-center px-4 pt-24 pb-[max(2.5vh,0.75rem)]">
               <BrandReveal
                 draft={draft}
                 hookAnswers={hookAnswers}
-                saved={saved}
                 onEdit={() => {
                   set({ finished: false });
                   setStep("brand");
                 }}
-                onClear={reset}
               />
             </div>
           ) : (

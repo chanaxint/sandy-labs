@@ -71,8 +71,9 @@ test("the start flow: brand, a bundle without a website, brief, summary saved on
   await expect(page.locator("[data-reveal-line]")).toBeVisible();
   await page.getByRole("button", { name: "Show it now" }).click();
   await expect(page.locator("[data-reveal='ready']")).toBeVisible();
-  await expect(page.locator("#start h1")).toHaveText("Tidewater");
-  await expect(page.locator("[data-reveal-note]")).toContainText("Nothing has been sent");
+  await expect(page.locator("#start h1")).toHaveText("Tidewater: Preview");
+  // Only "Edit answers" stays under it.
+  await expect(page.getByRole("button", { name: "Edit answers" })).toBeVisible();
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
   expect(draft?.brand?.name).toBe("Tidewater");
   expect(draft?.finished).toBe(true);
@@ -97,7 +98,7 @@ test("'I need a name': names from the answers at the end, one at a time, and the
   await expect(page.locator("[data-name-idea]")).toHaveText("Solemate");
   await page.getByRole("button", { name: "I like this name" }).click();
   await page.getByRole("button", { name: "Show it now" }).click();
-  await expect(page.locator("#start h1")).toHaveText("Solemate");
+  await expect(page.locator("#start h1")).toHaveText("Solemate: Preview");
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
   expect(draft.brand).toEqual({ name: "Solemate", needsName: false });
   expect(errors).toEqual([]);
@@ -117,7 +118,7 @@ test("'I need a name' without a connected assistant says so and offers their own
   await page.locator("#own-name").fill("Stride");
   await page.getByRole("button", { name: "Use this name" }).click();
   await page.getByRole("button", { name: "Show it now" }).click();
-  await expect(page.locator("#start h1")).toHaveText("Stride");
+  await expect(page.locator("#start h1")).toHaveText("Stride: Preview");
 });
 
 test("the yes/no questions come first, then the form; the questions use the brand's name", async ({ page }) => {

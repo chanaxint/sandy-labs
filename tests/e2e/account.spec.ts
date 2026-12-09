@@ -117,8 +117,8 @@ test("the start flow's end is honest about saving to an account", async ({ page 
   await page.getByRole("button", { name: "Continue" }).click();
 
   await page.getByRole("button", { name: "Show it now" }).click();
-  // While accounts aren't connected, nothing offers to save to one; the note says where the answers are.
-  await expect(page.locator("[data-reveal-note]")).toContainText("saved on this device");
+  await expect(page.locator("[data-reveal='ready']")).toBeVisible();
+  // While accounts aren't connected, nothing offers to save to one.
   await expect(page.locator("[data-save-account]")).toHaveCount(0);
   await expect(page.locator('#start a[href^="/auth/"]')).toHaveCount(0);
   expect(errors).toEqual([]);

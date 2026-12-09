@@ -22,14 +22,6 @@ export const revealCopy = {
   readyTitle: { en: "Your brand is ready.", tr: "Markanız hazır." },
   showNow: { en: "Show it now", tr: "Hemen göster" },
   preview: { en: "Preview", tr: "Önizleme" },
-  note: {
-    en: "A preview made from your answers. Nothing has been sent: your answers are saved on this device. Accounts and subscriptions open at launch.",
-    tr: "Cevaplarınızdan hazırlanan bir önizleme. Hiçbir şey gönderilmedi: cevaplarınız bu cihazda saklandı. Hesaplar ve abonelikler lansmanda açılıyor.",
-  },
-  noteUnsaved: {
-    en: "A preview made from your answers. Nothing has been sent, and this browser doesn't keep them: they'll be gone when you leave.",
-    tr: "Cevaplarınızdan hazırlanan bir önizleme. Hiçbir şey gönderilmedi ve bu tarayıcı cevapları saklamıyor: sayfadan çıkınca silinecek.",
-  },
   brandBoard: { en: "Your brand", tr: "Markanız" },
   palette: { en: "Colours", tr: "Renkler" },
   type: { en: "Type", tr: "Yazı" },
