@@ -13,7 +13,12 @@ export function collectErrors(page: Page) {
 }
 
 /** Opens the home page in a language, with the journey's test hooks (`?debug`). */
-export async function openHome(page: Page, lang: Lang = "en", hash = "") {
+export async function openHome(page: Page, lang: Lang = "en", hash = "", opts: { hooks?: boolean } = {}) {
   await page.addInitScript((l) => localStorage.setItem("sandy-lang", l), lang);
+  // The yes/no questions before the form are answered unless a test is about them.
+  if (!opts.hooks)
+    await page.addInitScript(() => {
+      if (!localStorage.getItem("sandy-start-hooks")) localStorage.setItem("sandy-start-hooks", JSON.stringify({ costs: true, sales: true, night: false }));
+    });
   await page.goto(`/?debug${hash}`);
 }

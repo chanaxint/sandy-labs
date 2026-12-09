@@ -46,8 +46,8 @@ test("SandyFlow lists the business bots; the other service pages do not", async 
 
 test("the home starts on the looping video with the first question in front", async ({ page }) => {
   const errors = collectErrors(page);
-  await openHome(page, "tr");
-  await expect(page.locator("#start h1")).toHaveText("Markanızı birlikte kuralım.");
+  await openHome(page, "tr", "", { hooks: true });
+  await expect(page.locator("#start h1")).toHaveText("Maliyetlerinizi düşürüp görünürlüğünüzü artırmak ister misiniz?");
   const video = await page.locator("#start video").evaluate((v: HTMLVideoElement) => ({ loop: v.loop, muted: v.muted, autoplay: v.autoplay }));
   expect(video).toEqual({ loop: true, muted: true, autoplay: true });
   // The journey film is off the page.
@@ -68,9 +68,72 @@ test("the start flow: brand, a bundle without a website, brief, summary saved on
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#dream-field").fill("A calm coastal brand for travellers.");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Tidewater")).toBeVisible();
+  await expect(page.locator("#start dl")).toContainText("Tidewater");
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
   expect(draft?.brand?.name).toBe("Tidewater");
   expect(draft?.finished).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("'I need a name': names from the answers at the end, one at a time, and the chosen one is kept", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.route("**/api/name-ideas", (route) =>
+    route.fulfill({ json: { ideas: [{ name: "Kickfield", why: "For a sneaker shop." }, { name: "Solemate", why: "A sole for every step." }] } }),
+  );
+  await openHome(page, "en");
+  await page.locator("#start label.create-option", { hasText: "I need a name" }).click();
+  await page.locator('input[name="sector"]').first().check({ force: true });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Just one service" }).click();
+  await page.locator('input[name="plan-single"][value="presence"]').check({ force: true });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("#dream-field").fill("A sneaker shop for the street crowd.");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("[data-name-idea]")).toHaveText("Kickfield");
+  await page.getByRole("button", { name: "Show another" }).click();
+  await expect(page.locator("[data-name-idea]")).toHaveText("Solemate");
+  await page.getByRole("button", { name: "I like this name" }).click();
+  await expect(page.locator("#start h1")).toHaveText("Solemate, in a few lines.");
+  const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
+  expect(draft.brand).toEqual({ name: "Solemate", needsName: false });
+  expect(errors).toEqual([]);
+});
+
+test("'I need a name' without a connected assistant says so and offers their own name", async ({ page }) => {
+  await page.route("**/api/name-ideas", (route) => route.fulfill({ status: 503, json: { error: "not_configured" } }));
+  await openHome(page, "en");
+  await page.locator("#start label.create-option", { hasText: "I need a name" }).click();
+  await page.locator('input[name="sector"]').first().check({ force: true });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Just one service" }).click();
+  await page.locator('input[name="plan-single"][value="presence"]').check({ force: true });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("#dream-field").fill("A sneaker shop.");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("[data-name-step='not_configured']")).toBeVisible();
+  await page.locator("#own-name").fill("Stride");
+  await page.getByRole("button", { name: "Use this name" }).click();
+  await expect(page.locator("#start dl")).toContainText("Stride");
+});
+
+test("the yes/no questions come first, then the form; the brand forming shows their answers", async ({ page }) => {
+  const errors = collectErrors(page);
+  await openHome(page, "en", "", { hooks: true });
+  await expect(page.locator("[data-hook='costs']")).toBeVisible();
+  await page.getByRole("button", { name: "Yes, I would" }).click();
+  await expect(page.locator("[data-hook='sales']")).toBeVisible();
+  await page.getByRole("button", { name: "Not now" }).click();
+  await expect(page.locator("[data-hook='night']")).toBeVisible();
+  await page.getByRole("button", { name: "I'd love that" }).click();
+  await expect(page.locator("#start h1")).toHaveText("Let's build your brand.");
+  await page.locator("#brand-name").fill("Tidewater");
+  // The brand being built shows its name (a pill on narrower screens, a card on wide ones).
+  await expect(page.locator("[data-brand-pill], [data-brand-forming]").filter({ visible: true }).first()).toContainText("Tidewater");
+  await page.locator('input[name="sector"]').first().check({ force: true });
+  await page.getByRole("button", { name: "Continue" }).click();
+  // The questions speak of the brand by its name.
+  await expect(page.locator("#start h1")).toHaveText("What does Tidewater need?");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-hooks") ?? "{}"));
+  expect(saved).toEqual({ costs: true, sales: false, night: true });
   expect(errors).toEqual([]);
 });

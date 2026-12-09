@@ -94,6 +94,18 @@ Rules:
   Studio bridge are **off the page**; their code and all media stay in the repo for later use (the
   state before the change is the commit before "Home: start on the looping video"). `introStore`
   starts at "done"; the menu's Home and Build Your Brand go to `#start` (`lib/site/sections.ts`).
+  "I need a name": after the brief, `NameStep` (components/site/NameStep.tsx) shows brand names found
+  from the answers (industry + brief) one at a time ("I like this name" / "Show another" / "I'll write
+  my own"), from `POST /api/name-ideas` (app/api/name-ideas, structured output, Haiku 5.5 on Anthropic,
+  limits per IP and per day; copy and schema in `lib/site/names.ts`). Without an AI key the route answers
+  `not_configured` and the step says so (own name or continue without one); no name is ever made up.
+  Before the form, yes/no questions about what they want (owner's brief: speak to the visitor's
+  hopes; `lib/site/hooks.ts`, `components/site/StartHooks.tsx`: lower costs + visibility, rising sales,
+  answers while they sleep), each with a small Motion-drawn picture; "Not now" is a plain answer, no
+  guilt lines, no promised numbers; answers in localStorage "sandy-start-hooks", shown in the summary.
+  The brand being built shows all along (`components/site/BrandForming.tsx`: mark, name, each answer
+  as a line, % ready; a card at ≥1400px, a pill over the question below), and once named the questions
+  call the brand by its name. e2e `openHome` answers the hooks unless `{ hooks: true }`.
   The bullets below describe that kept code, not the live page.
 - The homepage is the journey film (`components/journey/`, `lib/journey/`): a WebCodecs
   frame player driven by a pinned `ScrollScene`. Tune it in `lib/journey/config.ts`; rebuild the

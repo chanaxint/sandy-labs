@@ -16,9 +16,10 @@ import type { DesignStyle, SiteType } from "@/lib/site/create";
 
 /**
  * The steps, in order. The website steps ("site", "style") are only there when the choice
- * includes SandySites; "brief" is the wide writing field over the video; "summary" ends.
+ * includes SandySites; "brief" is the wide writing field over the video; "name" (only for
+ * "I need a name") suggests names from all the answers; "summary" ends.
  */
-export type StartStep = "brand" | "need" | "site" | "style" | "brief" | "summary";
+export type StartStep = "brand" | "need" | "site" | "style" | "brief" | "name" | "summary";
 
 /** What the visitor chose: a bundle, or one service on its own. */
 export type StartChoice = { kind: "bundle"; id: PlanId } | { kind: "single"; id: ServiceId };
@@ -29,9 +30,16 @@ export function chosenServices(choice: StartChoice | null): ServiceId[] {
   return bundles.find((b) => b.id === choice.id)?.services ?? [];
 }
 
-export function stepsFor(choice: StartChoice | null): StartStep[] {
+export function stepsFor(choice: StartChoice | null, needsName = false): StartStep[] {
   const site = chosenServices(choice).includes("sites");
-  return site ? ["brand", "need", "site", "style", "brief", "summary"] : ["brand", "need", "brief", "summary"];
+  return [
+    "brand",
+    "need",
+    ...(site ? (["site", "style"] as const) : []),
+    "brief",
+    ...(needsName ? (["name"] as const) : []),
+    "summary",
+  ];
 }
 
 /**

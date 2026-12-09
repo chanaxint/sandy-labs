@@ -1375,3 +1375,28 @@ textarea.field {
     transition: none;
   }
 }
+
+/* The start screen's questions before the form (StartHooks): small loops in their pictures. */
+@keyframes hook-ping {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  80%, 100% { transform: scale(2.2); opacity: 0; }
+}
+@keyframes hook-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.15); }
+}
+@keyframes hook-twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes hook-dot {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-3px); }
+}
+.hook-ping { transform-box: fill-box; transform-origin: center; animation: hook-ping 1.8s ease-out infinite 2s; }
+.hook-blink { transform-box: fill-box; transform-origin: center; animation: hook-blink 4s ease-in-out infinite 1.5s; }
+.hook-twinkle { animation: hook-twinkle 2.4s ease-in-out infinite; }
+.hook-dot { animation: hook-dot 0.9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hook-ping, .hook-blink, .hook-twinkle, .hook-dot { animation: none; }
+}

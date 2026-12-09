@@ -4,9 +4,14 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { BrandStep, NeedStep, SiteStep, StyleStep, SummaryStep, TitleOutside } from "@/components/site/CreateFlow";
+import { NameStep } from "@/components/site/NameStep";
+import { HookScreen } from "@/components/site/StartHooks";
+import { BrandForming, BrandPill } from "@/components/site/BrandForming";
 import { useLang } from "@/lib/i18n/lang";
 import { prefersReducedMotion } from "@/lib/scroll/engine";
-import { createCopy, dreamVideo } from "@/lib/site/create";
+import { createCopy, dreamVideo, sectors } from "@/lib/site/create";
+import { clearHooks, goalsOf, hookCopy, hooks, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
+import { nameCopy } from "@/lib/site/names";
 import {
   clearDraft,
   emptyDraft,
@@ -24,11 +29,15 @@ const ease = [0.22, 1, 0.36, 1] as const;
 /**
  * The home page's first screen (owner's brief, December 2026: the journey film is off the
  * page, its media kept for later): the yacht video plays on a loop behind, silent, at
- * 60 fps, and "Let's build your brand" happens in front of it. Each step's question
+ * 60 fps, and "Let's build your brand" happens in front of it. First a few yes/no questions
+ * about what they want for their business, each with a small moving picture (StartHooks,
+ * lib/site/hooks.ts), then the form. All along, the brand being built from their answers
+ * shows beside it (BrandForming: its mark, name and every answer as a line of it), and the
+ * questions call the brand by its name once it has one. Each step's question
  * stands large over the video and its answers sit in the glass box below, where the
  * writing field used to be: 1. the brand and its industry, 2. what it needs, 3–4. the
- * website's kind and style (only with SandySites), 5. the brand in their own words, then
- * the summary. The steps are CreateFlow's own; the answers are its draft on this device
+ * website's kind and style (only with SandySites), 5. the brand in their own words, 6. for
+ * "I need a name", names found from those answers (NameStep), then the summary. The steps are CreateFlow's own; the answers are its draft on this device
  * (lib/site/start.ts). Motion owns the title's and the box's change between steps.
  */
 export function StartHero() {
@@ -38,12 +47,20 @@ export function StartHero() {
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState(true);
   const [reduce, setReduce] = useState(false);
+  /** The questions before the form (lib/site/hooks.ts): which one is asked, or null once in the form. */
+  const [hookAt, setHookAt] = useState<number | null>(0);
+  const [hookAnswers, setHookAnswers] = useState<HookAnswers>({});
 
   // The answers saved on this device, read once on the client.
   useEffect(() => {
     const d = loadDraft();
+    const h = loadHooks();
+    const firstOpen = hooks.findIndex((x) => h[x.id] === undefined);
     /* eslint-disable react-hooks/set-state-in-effect */
     setDraft(d);
+    setHookAnswers(h);
+    // A returning visitor goes on where they were: the summary, the form, or the next question.
+    setHookAt(d.finished || firstOpen < 0 ? null : firstOpen);
     setStep(d.finished ? "summary" : "brand");
     setSaved(storageAvailable());
     setReduce(prefersReducedMotion());
@@ -56,7 +73,9 @@ export function StartHero() {
   }, [draft, ready]);
 
   const set = (patch: Partial<StartDraft>) => setDraft((d) => ({ ...d, ...patch }));
-  const order = stepsFor(draft.choice);
+  // "I need a name": a name is found from all the answers, after the brief.
+  const [wantedName, setWantedName] = useState(false);
+  const order = stepsFor(draft.choice, draft.brand.needsName || wantedName);
   const at = order.indexOf(step);
   const go = (delta: 1 | -1) => () => {
     const next = order[at + delta];
@@ -64,21 +83,47 @@ export function StartHero() {
     if (next === "summary") set({ finished: true });
     setStep(next);
   };
+  const answerHook = (yes: boolean) => {
+    if (hookAt === null) return;
+    const next = { ...hookAnswers, [hooks[hookAt].id]: yes };
+    setHookAnswers(next);
+    saveHooks(next);
+    setHookAt(hookAt + 1 < hooks.length ? hookAt + 1 : null);
+  };
   const reset = () => {
+    setWantedName(false);
+    clearHooks();
+    setHookAnswers({});
+    setHookAt(0);
     clearDraft();
     setDraft(emptyDraft());
     setStep("brand");
   };
 
-  const titles: Record<StartStep, string> = {
-    brand: createCopy.title[lang],
-    need: startCopy.needTitle[lang],
-    site: createCopy.siteTitle[lang],
-    style: createCopy.styleTitle[lang],
-    brief: createCopy.dreamTitle[lang],
-    summary: startCopy.summaryTitle[lang],
-  };
+  // Once it has a name, the questions speak of the brand by its name.
+  const named = draft.brand.name.trim();
+  const titles: Record<StartStep, string> = named
+    ? {
+        brand: createCopy.title[lang],
+        need: lang === "tr" ? `${named} için neye ihtiyacınız var?` : `What does ${named} need?`,
+        site: lang === "tr" ? `${named} nasıl bir web sitesiyle açılsın?` : `What kind of website should ${named} open with?`,
+        style: lang === "tr" ? `${named} nasıl görünsün?` : `How should ${named} look?`,
+        brief: lang === "tr" ? `Bize ${named} hakkında anlatın.` : `Tell us about ${named}.`,
+        name: nameCopy.title[lang],
+        summary: lang === "tr" ? `${named}, birkaç satırda.` : `${named}, in a few lines.`,
+      }
+    : {
+        brand: createCopy.title[lang],
+        need: startCopy.needTitle[lang],
+        site: createCopy.siteTitle[lang],
+        style: createCopy.styleTitle[lang],
+        brief: createCopy.dreamTitle[lang],
+        name: nameCopy.title[lang],
+        summary: startCopy.summaryTitle[lang],
+      };
   const counted = order.length - 1;
+  const hook = hookAt !== null ? hooks[hookAt] : null;
+  const screen = hook ? `hook-${hook.id}` : step;
 
   return (
     <section id="start" aria-labelledby="create-title" className="relative h-[100svh] min-h-[40rem] overflow-hidden text-snow">
@@ -103,12 +148,13 @@ export function StartHero() {
         <MotionConfig reducedMotion="user">
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-[clamp(1.25rem,3.5vh,2.5rem)] px-4 pt-24 pb-[max(4vh,1rem)]">
             <div className="w-[min(60rem,100%)] text-center">
+              {ready ? <BrandPill draft={draft} hookAnswers={hookAnswers} /> : null}
               <p className="mb-3 h-5 text-[0.74rem] font-medium tracking-[0.16em] text-snow/75 uppercase">
-                {ready && step !== "summary" ? startCopy.progress[lang].replace("{n}", String(at + 1)).replace("{total}", String(counted)) : ""}
+                {ready && !hook && step !== "summary" ? startCopy.progress[lang].replace("{n}", String(at + 1)).replace("{total}", String(counted)) : ""}
               </p>
               <AnimatePresence mode="wait" initial={false}>
                 {/* The mask reaches past the words, so it never cuts their soft shadow. */}
-                <div key={step} className="-mx-[1.2em] -my-[0.6em] overflow-hidden px-[1.2em] pt-[0.6em] pb-[0.7em]">
+                <div key={screen} className="-mx-[1.2em] -my-[0.6em] overflow-hidden px-[1.2em] pt-[0.6em] pb-[0.7em]">
                   <m.h1
                     id="create-title"
                     className="dream-lines font-serif text-[clamp(2.1rem,1.2rem+3.4vw,4.4rem)] leading-[1.05] text-balance"
@@ -117,7 +163,7 @@ export function StartHero() {
                     exit={{ y: "-35%", opacity: 0 }}
                     transition={{ duration: 0.75, ease }}
                   >
-                    {titles[step]}
+                    {hook ? hook.question[lang] : titles[step]}
                   </m.h1>
                 </div>
               </AnimatePresence>
@@ -133,13 +179,15 @@ export function StartHero() {
                 <TitleOutside.Provider value={true}>
                   <AnimatePresence mode="wait" initial={false}>
                     <m.div
-                      key={step}
+                      key={screen}
                       initial={{ opacity: 0, x: 24 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: -24 }}
                       transition={{ duration: 0.35, ease }}
                     >
-                      {!ready ? null : step === "brand" ? (
+                      {!ready ? null : hook ? (
+                        <HookScreen id={hook.id} onAnswer={answerHook} />
+                      ) : step === "brand" ? (
                         <BrandStep
                           brandName={draft.brand.name}
                           setBrandName={(name) => set({ brand: { ...draft.brand, name } })}
@@ -159,6 +207,19 @@ export function StartHero() {
                         <StyleStep style={draft.style} setStyle={(style) => set({ style })} onBack={go(-1)} onNext={go(1)} />
                       ) : step === "brief" ? (
                         <BriefField value={draft.brief} setValue={(brief) => set({ brief })} onBack={go(-1)} onNext={go(1)} />
+                      ) : step === "name" ? (
+                        <NameStep
+                          industry={draft.sector === "other" ? draft.sectorOther : (sectors.find((x) => x.id === draft.sector)?.label[lang] ?? "")}
+                          brief={draft.brief}
+                          onChoose={(name) => {
+                            // Kept: the name is theirs now; the step stays in the order for going back.
+                            setWantedName(true);
+                            set({ brand: { name, needsName: false }, finished: true });
+                            setStep("summary");
+                          }}
+                          onSkip={go(1)}
+                          onBack={go(-1)}
+                        />
                       ) : (
                         <SummaryStep
                           brandName={draft.brand.name}
@@ -170,6 +231,7 @@ export function StartHero() {
                           style={draft.style}
                           brief={draft.brief}
                           saved={saved}
+                          goals={{ label: hookCopy.goalsRow[lang], items: goalsOf(hookAnswers, lang) }}
                           onEdit={() => {
                             set({ finished: false });
                             setStep("brand");
@@ -183,6 +245,8 @@ export function StartHero() {
               </div>
             </m.div>
           </div>
+          {/* The brand being built from the answers, beside the form on wide screens. */}
+          {ready ? <BrandForming draft={draft} hookAnswers={hookAnswers} /> : null}
         </MotionConfig>
       </LazyMotion>
     </section>

@@ -759,6 +759,7 @@ export function SummaryStep({
   style,
   brief,
   saved,
+  goals,
   onEdit,
   onClear,
 }: {
@@ -771,6 +772,8 @@ export function SummaryStep({
   style: DesignStyle | null;
   brief: string;
   saved: boolean;
+  /** What they said they want, from the questions before the form (StartHero): label and items. */
+  goals?: { label: string; items: string[] };
   onEdit: () => void;
   onClear: () => void;
 }) {
@@ -783,6 +786,7 @@ export function SummaryStep({
   const industry = sector === "other" ? other.trim() : sectors.find((s) => s.id === sector)?.label[lang];
   const included = plan?.kind === "bundle" ? plan.services.map((id) => getService(id)?.name).filter(Boolean).join(" · ") : "";
   const rows: [string, string | undefined][] = [
+    ...(goals?.items.length ? ([[goals.label, goals.items.join(" · ")]] as [string, string][]) : []),
     [t.rowBrand[lang], needsName ? t.nameWanted[lang] : brandName.trim()],
     [t.rowIndustry[lang], industry],
     [t.rowNeed[lang], plan ? (included ? `${plan.name[lang]} (${included})` : plan.name[lang]) : undefined],
