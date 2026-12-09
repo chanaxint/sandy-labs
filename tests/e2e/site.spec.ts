@@ -44,10 +44,21 @@ test("SandyFlow lists the business bots; the other service pages do not", async 
   await expect(page.locator("#bots-title")).toHaveCount(0);
 });
 
+test("the home starts on the looping video with the first question in front", async ({ page }) => {
+  const errors = collectErrors(page);
+  await openHome(page, "tr");
+  await expect(page.locator("#start h1")).toHaveText("Markanızı birlikte kuralım.");
+  const video = await page.locator("#start video").evaluate((v: HTMLVideoElement) => ({ loop: v.loop, muted: v.muted, autoplay: v.autoplay }));
+  expect(video).toEqual({ loop: true, muted: true, autoplay: true });
+  // The journey film is off the page.
+  await expect(page.locator(".intro-start, [data-story]")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("the start flow: brand, a bundle without a website, brief, summary saved on this device", async ({ page }) => {
   const errors = collectErrors(page);
-  await openHome(page, "en", "#create");
-  await expect(page.locator("html")).toHaveClass(/create-mode/, { timeout: 20_000 });
+  await openHome(page, "en");
+  await expect(page.locator("#start #brand-name")).toBeVisible({ timeout: 20_000 });
   await page.locator("#brand-name").fill("Tidewater");
   await page.locator('input[name="sector"]').first().check({ force: true });
   await page.getByRole("button", { name: "Continue" }).click();

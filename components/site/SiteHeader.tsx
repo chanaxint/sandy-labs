@@ -9,11 +9,10 @@ import { accountCopy } from "@/lib/account/copy";
 import { accountLinks, useAccountSession } from "@/lib/account/session";
 import { services } from "@/lib/ecosystem/services";
 import { useLang } from "@/lib/i18n/lang";
-import { goToFrame } from "@/lib/journey/navigate";
 import type { Lang } from "@/lib/journey/story";
 import { storyStore } from "@/lib/journey/storyStore";
 import { copy } from "@/lib/site/copy";
-import { createStore, openCreate } from "@/lib/site/create";
+import { createStore } from "@/lib/site/create";
 import { holdScroll, introStore, releaseScroll } from "@/lib/site/intro";
 import { home } from "@/lib/site/home";
 import { homeSections } from "@/lib/site/nav";
@@ -47,13 +46,10 @@ export function SiteHeader() {
     };
   }, [open]);
 
-  /** Close the menu and jump to a place in the film (this starts the journey if needed). */
-  const goTo = (frame: number) => {
+  /** Close the menu and go to the top of the home page (the start; the film's places are gone with it). */
+  const goTo = () => {
     setOpen(false);
-    createStore.set("closed");
-    introStore.set("done");
-    releaseScroll();
-    goToFrame(frame);
+    goToSection("start", { smooth: true });
   };
 
   return (
@@ -69,7 +65,7 @@ export function SiteHeader() {
         <button
           type="button"
           data-header-mark
-          onClick={() => goTo(0)}
+          onClick={goTo}
           aria-label={copy.home[lang]}
           className={`header-mark brand-shadow pointer-events-auto absolute top-[16px] left-1/2 -translate-x-1/2 transition-opacity duration-300 md:top-[20px] ${
             intro === "done" ? "opacity-100" : "invisible opacity-0"
@@ -100,8 +96,7 @@ export function SiteHeader() {
         }}
         onCreate={() => {
           setOpen(false);
-          introStore.set("done");
-          openCreate();
+          goToSection("create", { smooth: true });
         }}
         onClose={() => setOpen(false)}
       />
@@ -119,7 +114,7 @@ function SiteMenu({
 }: {
   open: boolean;
   lang: Lang;
-  onGo: (frame: number) => void;
+  onGo: () => void;
   onSection: (id: string) => void;
   onCreate: () => void;
   onClose: () => void;
@@ -161,7 +156,7 @@ function SiteMenu({
             >
               <ul className="space-y-1">
                 {[
-                  { id: "home", label: copy.homeLink[lang], go: () => onGo(0) },
+                  { id: "home", label: copy.homeLink[lang], go: onGo },
                   ...homeSections
                     .filter((x) => x.id !== "contact")
                     .map((x) => ({ id: x.id, label: x.label[lang], go: () => onSection(x.id) })),

@@ -95,7 +95,7 @@ test("no sign-in links while accounts aren't connected", async ({ page }) => {
   }
   // The home page's menu.
   await openHome(page, "en");
-  await expect(page.locator(".intro-start")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("#start #brand-name")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await expect(page.locator("#site-menu")).toBeVisible();
   await page.waitForTimeout(800);
@@ -106,8 +106,8 @@ test("no sign-in links while accounts aren't connected", async ({ page }) => {
 
 test("the start-flow summary is honest about saving to an account", async ({ page }) => {
   const errors = collectErrors(page);
-  await openHome(page, "en", "#create");
-  await expect(page.locator("html")).toHaveClass(/create-mode/, { timeout: 20_000 });
+  await openHome(page, "en");
+  await expect(page.locator("#start #brand-name")).toBeVisible({ timeout: 20_000 });
   await page.locator("#brand-name").fill("Tidewater");
   await page.locator('input[name="sector"]').first().check({ force: true });
   await page.getByRole("button", { name: "Continue" }).click();

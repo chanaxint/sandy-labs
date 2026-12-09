@@ -7,7 +7,8 @@ import { getLenis } from "@/lib/scroll/engine";
 
 export type IntroState = "intro" | "leaving" | "done";
 
-let state: IntroState = "intro";
+// The home page has no opening any more (the journey film is off the page): done from the start.
+let state: IntroState = "done";
 const listeners = new Set<() => void>();
 
 export const introStore = {

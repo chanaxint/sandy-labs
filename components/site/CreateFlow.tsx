@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig } from "motion/react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLang } from "@/lib/i18n/lang";
 import { filmStatus } from "@/lib/journey/film";
 import { goToFrame } from "@/lib/journey/navigate";
@@ -249,7 +249,14 @@ function CreateSteps() {
 }
 
 /** A step's title: it slides up from behind its own edge (after the card, on the first). */
+/**
+ * Set by a host that shows the step's title itself, large over the video (the home's first
+ * screen, components/site/StartHero.tsx): the step then leaves its own title out.
+ */
+export const TitleOutside = createContext(false);
+
 function StepTitle({ children, delay }: { children: string; delay: number }) {
+  if (useContext(TitleOutside)) return null;
   return (
     <h2 id="create-title" className="overflow-hidden pb-[0.08em] font-serif text-[1.9rem] leading-[1.08] md:text-[2.4rem]">
       <m.span className="block" initial={{ y: "105%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.85, ease, delay }}>
@@ -742,7 +749,7 @@ function DreamStep({
  * it says plainly that the answers are saved on this device and that accounts and
  * subscriptions open at launch.
  */
-function SummaryStep({
+export function SummaryStep({
   brandName,
   needsName,
   sector,

@@ -5,19 +5,15 @@
  * home page follows on load (components/home/HomeEntry.tsx).
  */
 import { getLenis } from "@/lib/scroll/engine";
-import { createStore, openCreate } from "@/lib/site/create";
+import { createStore } from "@/lib/site/create";
 import { introStore, releaseScroll } from "@/lib/site/intro";
 
 /** Farther than this many screens away, the jump is immediate (no run through the film). */
 const glideLimit = 2.5;
 
 export function goToSection(id: string, opts: { smooth?: boolean } = {}): boolean {
-  if (id === "create") {
-    introStore.set("done");
-    openCreate();
-    return true;
-  }
-  const el = document.getElementById(id);
+  // "Build your brand" is the home's first screen now (StartHero).
+  const el = document.getElementById(id === "create" || id === "home" ? "start" : id);
   const lenis = getLenis();
   if (!el || !lenis) return false;
   createStore.set("closed");

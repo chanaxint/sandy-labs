@@ -84,6 +84,17 @@ Rules:
 - `scripts/intro/` is the pipeline that built the old intro videos. Playwright's Chromium
   cannot play H.264, so browser tests exercise AV1 files.
 - No backend exists yet (no API routes, database, auth or env vars). Never fake them.
+- **The home page now starts on `StartHero`** (owner's brief, December 2026, `components/site/StartHero.tsx`):
+  the yacht video (`dreamVideo` in `lib/site/create.ts`, 1080p/720p 60 fps, AV1 + H.264) loops silently
+  behind, the current step's question stands large over it and its answers sit in the glass box below
+  (CreateFlow's exported steps, their own titles left out through `TitleOutside`; brand, need, website
+  kind + style with SandySites, the brief, the summary; answers are the start flow's draft). Then the
+  sections (valley introduction on). The journey film, its opening (IntroGate, clouds), the question
+  stops, the loading screen, the progress line, CreateFlow's night-to-morning overlay and the Story
+  Studio bridge are **off the page**; their code and all media stay in the repo for later use (the
+  state before the change is the commit before "Home: start on the looping video"). `introStore`
+  starts at "done"; the menu's Home and Build Your Brand go to `#start` (`lib/site/sections.ts`).
+  The bullets below describe that kept code, not the live page.
 - The homepage is the journey film (`components/journey/`, `lib/journey/`): a WebCodecs
   frame player driven by a pinned `ScrollScene`. Tune it in `lib/journey/config.ts`; rebuild the
   media with `scripts/journey/build-journey.sh` (source video: GitHub release `journey-60fps`,
@@ -162,9 +173,9 @@ Rules:
   static pages; dev adds eval/websocket). Check the CSP when adding any external service.
   `proxy.ts`: `/studio` is open in development, 404 in production unless `STUDIO_PASSWORD` is set
   on the server (then HTTP Basic auth).
-- Tests: Playwright (`playwright.config.ts`, `tests/e2e`): the journey's lines at their moments
-  (EN/TR), cloud A, the jump beat, headers, the Studio lock, home sections, service pages, the
-  start flow; desktop and phone projects. Run them before every push.
+- Tests: Playwright (`playwright.config.ts`, `tests/e2e`): headers, the Studio lock, the start screen
+  (looping video, first question), home sections, service pages, the start flow, accounts, SEO; desktop
+  and phone projects (the journey's own tests went with it off the page). Run them before every push.
 - Phase 02 (SaaS MVP, built, not yet connected): Supabase auth (`app/(account)/auth/*`, callback with
   same-site `next` only, `lib/account/next.ts`), `/dashboard`, `/workspace/[id]` (overview, assistant,
   memory, tasks, files, plan), API routes under `app/api/`. Data access in `lib/data/` (server only):
