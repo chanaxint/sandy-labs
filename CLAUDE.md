@@ -103,9 +103,13 @@ Rules:
   hopes; `lib/site/hooks.ts`, `components/site/StartHooks.tsx`: lower costs + visibility, rising sales,
   answers while they sleep), each with a small Motion-drawn picture; "Not now" is a plain answer, no
   guilt lines, no promised numbers; answers in localStorage "sandy-start-hooks", shown in the summary.
-  The brand being built shows all along (`components/site/BrandForming.tsx`: mark, name, each answer
-  as a line, % ready; a card at ≥1400px, a pill over the question below), and once named the questions
-  call the brand by its name. e2e `openHome` answers the hooks unless `{ hooks: true }`.
+  Once named, the questions call the brand by its name. The end is no summary but `BrandReveal`
+  (components/site/BrandReveal.tsx, copy and templates in `lib/site/preview.ts`): "Building your brand",
+  a percentage filling while their own answers pass as lines ("Almost ready" near the end, "Show it now"
+  skips), and behind a veil the brand's website building up section by section (`SitePreview.tsx`: one
+  template per kind of site, dressed in the chosen style, the industry's words, their name and first
+  sentence; no photos, no prices); with no website asked for, a brand board (mark, name, colours, type).
+  Then it stands sharp and scrollable, labelled a preview made on this device (nothing sent). e2e `openHome` answers the hooks unless `{ hooks: true }`.
   The need step is `GoalStep` (components/site/GoalStep.tsx, `lib/site/goals.ts`): four plain-words
   answers instead of the plan list (A brand people choose first → growth bundle, Lower my costs → Flow,
   A website → Sites with its website steps, Something else → own words, no plan); the summary shows

@@ -66,7 +66,13 @@ test("the start flow: brand, a bundle without a website, brief, summary saved on
   await page.locator("[data-goal='costs']").click();
   await page.locator("#dream-field").fill("A calm coastal brand for travellers.");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.locator("#start dl")).toContainText("Tidewater");
+  // The end: the brand is put together (a percentage, their answers), then shown.
+  await expect(page.locator("#start h1")).toHaveText("Building your brand");
+  await expect(page.locator("[data-reveal-line]")).toBeVisible();
+  await page.getByRole("button", { name: "Show it now" }).click();
+  await expect(page.locator("[data-reveal='ready']")).toBeVisible();
+  await expect(page.locator("#start h1")).toHaveText("Tidewater");
+  await expect(page.locator("[data-reveal-note]")).toContainText("Nothing has been sent");
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
   expect(draft?.brand?.name).toBe("Tidewater");
   expect(draft?.finished).toBe(true);
@@ -90,7 +96,8 @@ test("'I need a name': names from the answers at the end, one at a time, and the
   await page.getByRole("button", { name: "Show another" }).click();
   await expect(page.locator("[data-name-idea]")).toHaveText("Solemate");
   await page.getByRole("button", { name: "I like this name" }).click();
-  await expect(page.locator("#start h1")).toHaveText("Solemate, in a few lines.");
+  await page.getByRole("button", { name: "Show it now" }).click();
+  await expect(page.locator("#start h1")).toHaveText("Solemate");
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
   expect(draft.brand).toEqual({ name: "Solemate", needsName: false });
   expect(errors).toEqual([]);
@@ -109,10 +116,11 @@ test("'I need a name' without a connected assistant says so and offers their own
   await expect(page.locator("[data-name-step='not_configured']")).toBeVisible();
   await page.locator("#own-name").fill("Stride");
   await page.getByRole("button", { name: "Use this name" }).click();
-  await expect(page.locator("#start dl")).toContainText("Stride");
+  await page.getByRole("button", { name: "Show it now" }).click();
+  await expect(page.locator("#start h1")).toHaveText("Stride");
 });
 
-test("the yes/no questions come first, then the form; the brand forming shows their answers", async ({ page }) => {
+test("the yes/no questions come first, then the form; the questions use the brand's name", async ({ page }) => {
   const errors = collectErrors(page);
   await openHome(page, "en", "", { hooks: true });
   await expect(page.locator("[data-hook='costs']")).toBeVisible();
@@ -123,8 +131,6 @@ test("the yes/no questions come first, then the form; the brand forming shows th
   await page.getByRole("button", { name: "I'd love that" }).click();
   await expect(page.locator("#start h1")).toHaveText("Let's build your brand.");
   await page.locator("#brand-name").fill("Tidewater");
-  // The brand being built shows its name (a pill on narrower screens, a card on wide ones).
-  await expect(page.locator("[data-brand-pill], [data-brand-forming]").filter({ visible: true }).first()).toContainText("Tidewater");
   await page.locator('input[name="sector"]').first().check({ force: true });
   await page.getByRole("button", { name: "Continue" }).click();
   // The questions speak of the brand by its name.
@@ -148,11 +154,22 @@ test("every visit starts from the first question again, with earlier answers fil
   await expect(page.locator("#brand-name")).toHaveValue("Tidewater");
 });
 
-test("'A website' in plain words brings the website steps; the summary says what they need", async ({ page }) => {
+test("'A website' in plain words brings the website steps; the end shows their site's preview", async ({ page }) => {
   await openHome(page, "en");
   await page.locator("#brand-name").fill("Tidewater");
   await page.locator('input[name="sector"]').first().check({ force: true });
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("[data-goal='website']").click();
   await expect(page.locator("#start h1")).toHaveText("What kind of website should Tidewater open with?");
+  await page.locator('input[name="site"]').first().check({ force: true });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator('input[name="style"]').first().check({ force: true });
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("#dream-field").fill("Linen for slow summers.");
+  await page.getByRole("button", { name: "Continue" }).click();
+  // The website preview is laid on the template for their kind of site, with their words.
+  await page.getByRole("button", { name: "Show it now" }).click();
+  const frame = page.locator("[data-reveal='ready']");
+  await expect(frame).toContainText("Tidewater");
+  await expect(frame).toContainText("Linen for slow summers.");
 });

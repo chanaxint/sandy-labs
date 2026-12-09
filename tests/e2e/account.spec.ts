@@ -4,7 +4,7 @@ import { collectErrors, openHome } from "./helpers";
 /**
  * The account pages against a build WITHOUT Supabase settings: every page says plainly
  * that accounts aren't connected yet (no sign-in form, no sample data), the e-mail link
- * callback never sends anyone to another site, and the start flow's summary is honest
+ * callback never sends anyone to another site, and the start flow's end is honest
  * about saving to an account.
  */
 
@@ -104,7 +104,7 @@ test("no sign-in links while accounts aren't connected", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("the start-flow summary is honest about saving to an account", async ({ page }) => {
+test("the start flow's end is honest about saving to an account", async ({ page }) => {
   const errors = collectErrors(page);
   await openHome(page, "en");
   await expect(page.locator("#start #brand-name")).toBeVisible({ timeout: 20_000 });
@@ -116,11 +116,10 @@ test("the start-flow summary is honest about saving to an account", async ({ pag
   await page.locator("#dream-field").fill("A calm coastal brand for travellers.");
   await page.getByRole("button", { name: "Continue" }).click();
 
-  const save = page.locator('[data-save-account="not-connected"]');
-  await expect(save).toBeVisible();
-  await expect(save).toContainText("Save to my account");
-  await expect(save).toContainText("accounts aren't connected");
-  // No button or link that would pretend to save anywhere.
-  await expect(save.locator("button, a")).toHaveCount(0);
+  await page.getByRole("button", { name: "Show it now" }).click();
+  // While accounts aren't connected, nothing offers to save to one; the note says where the answers are.
+  await expect(page.locator("[data-reveal-note]")).toContainText("saved on this device");
+  await expect(page.locator("[data-save-account]")).toHaveCount(0);
+  await expect(page.locator('#start a[href^="/auth/"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

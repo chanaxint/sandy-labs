@@ -279,7 +279,7 @@ function useStepFocus() {
   return box;
 }
 
-const continueClass =
+export const continueClass =
   "select-dark flex w-full items-center justify-center gap-2 rounded-full bg-snow py-3.5 font-medium text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40";
 
 /** 1. The brand: its name (or a wish for one), and its industry. */
@@ -848,7 +848,7 @@ export function SummaryStep({
  * (POST /api/start-draft); signed out, a link to create an account that comes back to
  * the dashboard, which offers the import (the answers stay on this device meanwhile).
  */
-function SaveToAccount({ draft }: { draft: StartDraft }) {
+export function SaveToAccount({ draft }: { draft: StartDraft }) {
   const { lang } = useLang();
   const t = startCopy.account;
   const connected = isSupabaseConfigured();
