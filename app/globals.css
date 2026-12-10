@@ -444,7 +444,8 @@ body {
 .wwd-sky {
   background: linear-gradient(90deg, #9aa5aa, #7d97ab 45%, #6286a5);
 }
-.wwd-frame {
+.wwd-frame,
+.wwd-earth {
   --w: max(100%, min(100dvh * 1.6, 100% / 0.55));
   width: var(--w);
   left: clamp(100% - var(--w), 50% - var(--focus, 0.5) * var(--w), 0px);
@@ -1210,6 +1211,21 @@ html.create-mode [data-shooting-stars] {
   line-height: 1.62;
   color: rgb(15 30 44 / 0.78);
   text-wrap: pretty;
+}
+
+/* On the valley's ground (the bots page below its painting): the quiet colours turn light. */
+.on-ground {
+  color: var(--color-snow);
+}
+.on-ground .eyebrow,
+.on-ground .text-stone {
+  color: rgb(246 247 244 / 0.66);
+}
+.on-ground .lede {
+  color: rgb(246 247 244 / 0.82);
+}
+.on-ground .border-line {
+  border-color: rgb(246 247 244 / 0.16);
 }
 
 /* Buttons: one solid (ink), one quiet (a hairline); both pill-shaped like the journey's. */

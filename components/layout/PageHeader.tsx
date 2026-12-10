@@ -32,10 +32,11 @@ export function PageHeader({ current, logoOnly = false }: { current?: ServiceId;
   const contact = homeSections.find((s) => s.id === "contact")!.label[lang];
   const account = accountLinks(useAccountSession());
 
-  // Only the Sandy Labs mark, in the middle, on a see-through bar (the bots page: owner's brief, December 2026).
+  // Only the Sandy Labs mark, in the middle, on a see-through bar over the page's opening picture
+  // (the bots page: owner's brief, December 2026); it stays there rather than following the scroll.
   if (logoOnly) {
     return (
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 text-ink">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-50 text-ink">
         <div className="flex h-16 items-center justify-center md:h-[4.5rem]">
           <SmartLink href="/" className="pointer-events-auto p-2" ariaLabel={copy.home[lang]}>
             <SandyMark className="h-8 w-auto md:h-9" weight={1.4} />

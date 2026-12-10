@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import { BusinessBots } from "@/components/ecosystem/BusinessBots";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { ValleyOpening } from "@/components/site/WhatWeDo";
+import { ValleyEarth, ValleyOpening } from "@/components/site/WhatWeDo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { getService } from "@/lib/ecosystem/services";
@@ -12,6 +12,7 @@ import { useLang } from "@/lib/i18n/lang";
 import { botsPageCopy as c } from "@/lib/site/botsPage";
 import { homeHref } from "@/lib/site/nav";
 import { loadDraft } from "@/lib/site/start";
+import { whatWeDo } from "@/lib/site/whatWeDo";
 
 /**
  * The bots page (/bots): where "Lower my costs" leads at the end of the start screen, and the
@@ -31,11 +32,11 @@ export function BotsPage() {
   const accent = { "--accent": flow.accent.base, "--accent-soft": flow.accent.soft } as CSSProperties;
 
   return (
-    <div style={accent} className="min-h-dvh bg-ivory text-ink">
+    <div style={{ ...accent, background: whatWeDo.night }} className="min-h-dvh text-ink">
       <PageHeader logoOnly />
       <main>
         {/* The valley painting opens the page, the village rising a little with the scroll. */}
-        <ValleyOpening id="bots-opening" eager>
+        <ValleyOpening id="bots-opening" eager continues>
           <div className="absolute top-[clamp(6.5rem,17vh,11rem)] right-6 left-6 text-ink md:right-auto md:left-[clamp(1.5rem,6vw,6.5rem)] md:max-w-[46rem]">
             <h1 id="bots-page-title" data-bots-page className="display-1">
               {name ? c.titleNamed[lang].replace("{name}", name) : c.title[lang]}
@@ -52,9 +53,12 @@ export function BotsPage() {
             </div>
           </div>
         </ValleyOpening>
-        <BusinessBots />
+        {/* Under the painting, its earth goes on down into the dark; the bots stand on it. */}
+        <ValleyEarth>
+          <BusinessBots ground="transparent" />
+        </ValleyEarth>
       </main>
-      <SiteFooter />
+      <SiteFooter ground={whatWeDo.night} />
     </div>
   );
 }
