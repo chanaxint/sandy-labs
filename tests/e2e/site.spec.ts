@@ -134,9 +134,9 @@ test("the yes/no questions come first, then the form; the questions use the bran
   const errors = collectErrors(page);
   await openHome(page, "en", "", { hooks: true });
   await expect(page.locator("[data-hook='costs']")).toBeVisible();
-  await page.getByRole("button", { name: "Yes, I would" }).click();
+  await page.getByRole("button", { name: "Yes, both" }).click();
   await expect(page.locator("[data-hook='sales']")).toBeVisible();
-  await page.getByRole("button", { name: "Step by step suits me" }).click();
+  await page.getByRole("button", { name: "Regular customers first" }).click();
   await expect(page.locator("[data-hook='night']")).toBeVisible();
   await page.getByRole("button", { name: "I'd love that" }).click();
   await expect(page.locator("#start h1")).toHaveText("Let's build your brand.");
@@ -152,13 +152,13 @@ test("the yes/no questions come first, then the form; the questions use the bran
 
 test("every visit starts from the first question again, with earlier answers filled in", async ({ page }) => {
   await openHome(page, "en", "", { hooks: true });
-  await page.getByRole("button", { name: "Yes, I would" }).click();
+  await page.getByRole("button", { name: "Yes, both" }).click();
   await page.getByRole("button", { name: "Yes, that's the goal" }).click();
   await page.getByRole("button", { name: "I'd love that" }).click();
   await page.locator("#brand-name").fill("Tidewater");
   await page.reload();
   await expect(page.locator("[data-hook='costs']")).toBeVisible();
-  await page.getByRole("button", { name: "Yes, I would" }).click();
+  await page.getByRole("button", { name: "Yes, both" }).click();
   await page.getByRole("button", { name: "Yes, that's the goal" }).click();
   await page.getByRole("button", { name: "I'd love that" }).click();
   await expect(page.locator("#brand-name")).toHaveValue("Tidewater");

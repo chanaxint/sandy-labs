@@ -12,7 +12,7 @@ const sun = "#f2c18d";
 
 /**
  * One question before the form (lib/site/hooks.ts), in the start screen's glass box: a
- * small moving picture of what it asks about, then "Yes" or a softer second answer ("Show me how first"). The question itself
+ * small moving picture of what it asks about, then two answers that are both a yes, in different directions ("Yes, both" or "Being seen comes first"). The question itself
  * stands large above the box (StartHero). Motion draws the pictures; with reduced motion
  * they stand finished.
  */

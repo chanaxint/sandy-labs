@@ -111,7 +111,7 @@ Rules:
   Before the form, yes/no questions about what they want (owner's brief: speak to the visitor's
   hopes; `lib/site/hooks.ts`, `components/site/StartHooks.tsx`: lower costs + visibility, rising sales,
   answers while they sleep), each with a small Motion-drawn picture; no guilt lines,
-  no promised numbers; the second answer is a softer way in, not a refusal ("Show me how first", "Step by step suits me", "I'm curious how"); answers in localStorage "sandy-start-hooks", shown in the summary.
+  no promised numbers; both answers are a yes in different directions, never a refusal or a guilt line (owner's choice after research on confirmshaming: "Yes, both" / "Being seen comes first", "Yes, that's the goal" / "Regular customers first", "I'd love that" / "Working hours are enough"), each kept as a line of their brand; answers in localStorage "sandy-start-hooks", shown in the summary.
   Once named, the questions call the brand by its name. The end is no summary but `BrandReveal`
   (components/site/BrandReveal.tsx, copy and templates in `lib/site/preview.ts`), about a minute long
   (owner's brief): over the video alone, centred, a percentage filling while their own answers pass as
