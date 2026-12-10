@@ -126,6 +126,16 @@ Rules:
   the chosen style, the industry's words, their name and first sentence; no photos, no prices); with no
   website asked for, a brand board (mark, name, colours, type). Then it stands alone, scrollable, with
   only "Edit answers" under it (owner's brief: nothing else on screen); a click on it (or its "Full screen" button) opens it over the whole screen, closed with X or Escape. e2e `openHome` goes past the wishes unless `{ hooks: true }`.
+  Identity (owner's brief, December 2026; `lib/site/identity.ts`, cards in `components/site/IdentitySteps.tsx`):
+  a brand is asked who it is for (`audience`, any) and how it should feel (`feel`, one; it sets the brand
+  book's look when no website style was chosen); "Lower my costs" is asked instead which work takes their
+  time (`tasks`, each a bot) and goes straight to /bots, those bots first with "You picked this"
+  (`stepsFor(choice, needsName, goal)`). The reveal's frame holds the brand book (`BrandBook.tsx`: logo
+  draft, colours, type, story, vision, positioning, who it speaks to, its feel, the website on its
+  template, and the package from their answers, no prices). The story/vision/positioning/tagline come from
+  `POST /api/brand-story` (Haiku 5.5, structured output, the owner's own words as the spine, no invented
+  facts; limits per IP and per day); without an AI key it answers `not_configured` and the book shows their
+  own words and says so.
   The need step is `GoalStep` (components/site/GoalStep.tsx, `lib/site/goals.ts`): four plain-words
   answers instead of the plan list (A brand people choose first → growth bundle, Lower my costs → Flow,
   A website → Sites with its website steps, Something else → own words, no plan); the summary shows

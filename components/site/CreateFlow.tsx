@@ -561,7 +561,7 @@ export function SiteStep({
 }
 
 /** Back and Continue at the foot of a later step. */
-function StepNav({ onBack, onNext, ready }: { onBack?: () => void; onNext?: () => void; ready: boolean }) {
+export function StepNav({ onBack, onNext, ready }: { onBack?: () => void; onNext?: () => void; ready: boolean }) {
   const { lang } = useLang();
   const t = createCopy;
   return (

@@ -19,7 +19,7 @@ import type { DesignStyle, SiteType } from "@/lib/site/create";
  * includes SandySites; "brief" is the wide writing field over the video; "name" (only for
  * "I need a name") suggests names from all the answers; "summary" ends.
  */
-export type StartStep = "brand" | "need" | "site" | "style" | "brief" | "name" | "summary";
+export type StartStep = "brand" | "need" | "audience" | "feel" | "tasks" | "site" | "style" | "brief" | "name" | "summary";
 
 /** What the visitor chose: a bundle, or one service on its own. */
 export type StartChoice = { kind: "bundle"; id: PlanId } | { kind: "single"; id: ServiceId };
@@ -30,11 +30,18 @@ export function chosenServices(choice: StartChoice | null): ServiceId[] {
   return bundles.find((b) => b.id === choice.id)?.services ?? [];
 }
 
-export function stepsFor(choice: StartChoice | null, needsName = false): StartStep[] {
+/**
+ * The steps, in order. "Lower my costs" (`goal` "costs") asks which work eats their time and
+ * ends on the bots page; a brand asks who it is for and how it should feel (owner's brief).
+ * Without a goal (the older start flow) neither is asked.
+ */
+export function stepsFor(choice: StartChoice | null, needsName = false, goal?: StartDraft["needGoal"]): StartStep[] {
   const site = chosenServices(choice).includes("sites");
+  if (goal === "costs") return ["brand", "need", "tasks", ...(needsName ? (["name"] as const) : []), "summary"];
   return [
     "brand",
     "need",
+    ...(goal ? (["audience", "feel"] as const) : []),
     ...(site ? (["site", "style"] as const) : []),
     "brief",
     ...(needsName ? (["name"] as const) : []),
@@ -85,6 +92,12 @@ export type StartDraft = {
   needGoal?: "preferred" | "costs" | "website" | "other" | null;
   /** "Something else", in their words. */
   needOther?: string;
+  /** Who the brand speaks to (lib/site/identity.ts `audiences`). */
+  audience?: string[];
+  /** How it should feel (`feels`). */
+  feel?: string | null;
+  /** "Lower my costs": the work that eats their time, by bot id (`tasks`). */
+  tasks?: string[];
 };
 
 export const draftKey = "sandy-start-draft";

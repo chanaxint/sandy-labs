@@ -1212,6 +1212,32 @@ html.create-mode [data-shooting-stars] {
   text-wrap: pretty;
 }
 
+/* The start screen's pick cards (IdentitySteps): in one after another; a chosen card's icon bobs. */
+.pick-in {
+  animation: pick-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+@keyframes pick-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.pick-bob {
+  animation: pick-bob 1.6s ease-in-out infinite;
+}
+@keyframes pick-bob {
+  50% {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pick-in,
+  .pick-bob {
+    animation: none;
+  }
+}
+
 /* On the valley's ground (the bots page below its painting): the quiet colours turn light. */
 .on-ground {
   color: var(--color-snow);

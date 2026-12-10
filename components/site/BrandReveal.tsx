@@ -3,11 +3,14 @@
 import { ArrowLeft, Maximize2, X } from "lucide-react";
 import { animate, AnimatePresence, m } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { SitePreview } from "@/components/site/SitePreview";
+import { BrandBook, type StoryState } from "@/components/site/BrandBook";
 import { useLang } from "@/lib/i18n/lang";
 import { getLenis, prefersReducedMotion } from "@/lib/scroll/engine";
 import type { HookAnswers } from "@/lib/site/hooks";
-import { defaultSite, defaultStyle, hasSite, industryOf, industryWords, revealCopy, revealLines, taglineOf, themes } from "@/lib/site/preview";
+import { defaultSite, hasSite, industryOf, revealCopy, revealLines, taglineOf } from "@/lib/site/preview";
+import { audiences, feels, type BrandStory } from "@/lib/site/identity";
+import { hooks } from "@/lib/site/hooks";
+import { needGoals } from "@/lib/site/goals";
 import { sitesFor } from "@/lib/site/create";
 import { startCopy, type StartDraft } from "@/lib/site/start";
 
@@ -37,7 +40,7 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
   const t = revealCopy;
   const lines = revealLines(draft, hookAnswers, lang);
   const [line, setLine] = useState(0);
-  const [shown, setShown] = useState(0);
+  const [story, setStory] = useState<StoryState>({ kind: "loading" });
   const [done, setDone] = useState(false);
   const [ready, setReady] = useState(false);
   /** The preview opened over the whole screen (a click on it once it stands). */
@@ -51,9 +54,36 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
   const name = draft.brand.name.trim() || (lang === "tr" ? "Markanız" : "Your brand");
   const withSite = hasSite(draft);
   const site = draft.site ?? sitesFor[draft.sector ?? "other"]?.[0]?.type ?? defaultSite;
-  const style = draft.style ?? defaultStyle;
-  const sector = draft.sector ?? "other";
   const tagline = taglineOf(draft, lang);
+
+  // The story is written while the brand is put together (app/api/brand-story): from their own
+  // words, their wishes, who it is for and how it should feel. Without the AI, their words stand.
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const wishes = hooks.filter((h) => hookAnswers[h.id]).map((h) => h.wish[lang]);
+    const body = {
+      lang,
+      name: draft.brand.name.trim(),
+      industry: industryOf(draft, lang),
+      need: draft.needGoal === "other" ? (draft.needOther ?? "") : (needGoals.find((g) => g.id === draft.needGoal)?.label[lang] ?? ""),
+      wishes,
+      audience: audiences.filter((a) => draft.audience?.includes(a.id)).map((a) => a.label[lang]),
+      feel: feels.find((f) => f.id === draft.feel)?.label[lang] ?? "",
+      brief: draft.brief,
+    };
+    fetch("/api/brand-story", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal })
+      .then(async (r) => {
+        const j = (await r.json().catch(() => ({}))) as { story?: BrandStory; error?: string };
+        if (r.ok && j.story) setStory({ kind: "ok", story: j.story });
+        else setStory({ kind: "own", reason: j.error === "not_configured" ? "off" : "failed" });
+      })
+      .catch((e: unknown) => {
+        if ((e as { name?: string }).name !== "AbortError") setStory({ kind: "own", reason: "failed" });
+      });
+    return () => ctrl.abort();
+    // Once per visit to the end, with the answers as they were on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const n = lines.length;
@@ -70,7 +100,6 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
           frame.current.style.opacity = String(k);
           frame.current.style.filter = k >= 1 ? "none" : `blur(${(1 - k) * 28}px)`;
         }
-        setShown(k > 0 ? 99 : 0);
       },
       onComplete: () => setDone(true),
     });
@@ -93,11 +122,10 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
   }, [ready]);
 
   const words = [...lines, t.almost[lang], t.ready[lang]];
-  const page = withSite ? (
-    <SitePreview site={site} style={style} sector={sector} name={name} tagline={tagline} lang={lang} shown={shown} />
-  ) : (
-    <BrandBoard draft={draft} name={name} tagline={tagline} lang={lang} shown={shown} />
+  const page = (
+    <BrandBook draft={draft} wishes={hookAnswers} story={story} lang={lang} name={name} fallbackTagline={tagline} site={site} withSite={withSite} />
   );
+
 
   return (
     <div className="relative flex h-full w-[min(72rem,100%)] flex-col items-center gap-3">
@@ -231,72 +259,6 @@ function Scaled({ children, scroll, native = false }: { children: ReactNode; scr
   );
 }
 
-/** With no website asked for: the brand itself, its mark, name, line, colours and type. */
-function BrandBoard({ draft, name, tagline, lang, shown }: { draft: StartDraft; name: string; tagline: string; lang: "en" | "tr"; shown: number }) {
-  const th = themes[draft.style ?? defaultStyle];
-  const head = th.serif ? "font-serif font-normal" : "font-sans font-semibold tracking-[-0.02em]";
-  const industry = industryOf(draft, lang) || (industryWords.other.kicker[lang] as string);
-  const swatches = [th.bg, th.surface, th.accent, th.ink];
-  const fade = (i: number): CSSProperties => ({
-    opacity: shown > i ? 1 : 0,
-    transform: shown > i ? "none" : "translateY(18px)",
-  });
-  return (
-    <div className="@container min-h-[640px] px-8 py-12 @3xl:px-16 @3xl:py-16" style={{ background: th.bg, color: th.ink }}>
-      <div className="grid gap-10 @3xl:grid-cols-[1.2fr_1fr] @3xl:items-center">
-        <div className="transition-[opacity,transform] duration-700" style={fade(1)}>
-          <span
-            className={`${head} grid size-28 place-items-center rounded-full text-[56px] @3xl:size-36 @3xl:text-[72px]`}
-            style={{
-              background: th.pictures[0],
-              color: th.dark ? th.ink : th.ink,
-            }}
-          >
-            {name.charAt(0).toLocaleUpperCase(lang === "tr" ? "tr" : "en")}
-          </span>
-          <h2 className={`${head} mt-8 text-[56px] leading-[1] @3xl:text-[96px]`}>{name}</h2>
-          <p className="mt-3 text-[14px]" style={{ color: th.muted }}>
-            {industry}
-          </p>
-          <p className="mt-6 max-w-[34rem] text-[18px] leading-relaxed @3xl:text-[21px]" style={{ color: th.muted }}>
-            {tagline}
-          </p>
-        </div>
-        <div className="grid gap-8">
-          <div className="transition-[opacity,transform] duration-700" style={fade(2)}>
-            <p className="text-[13px]" style={{ color: th.muted }}>
-              {revealCopy.palette[lang]}
-            </p>
-            <div className="mt-3 flex gap-3">
-              {swatches.map((c) => (
-                <span
-                  key={c}
-                  className="size-16 rounded-full border @3xl:size-20"
-                  style={{
-                    background: c,
-                    borderColor: `color-mix(in srgb, ${th.ink} 15%, transparent)`,
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-          <div className="transition-[opacity,transform] duration-700" style={fade(3)}>
-            <p className="text-[13px]" style={{ color: th.muted }}>
-              {revealCopy.type[lang]}
-            </p>
-            <p className={`${head} mt-2 text-[72px] leading-none`}>Aa</p>
-          </div>
-          <div className="grid grid-cols-3 gap-3 transition-[opacity,transform] duration-700" style={fade(4)}>
-            {th.pictures.slice(1).map((p) => (
-              <span key={p} className="aspect-square" style={{ background: p, borderRadius: th.radius }} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** The preview over the whole screen: scrollable, closed with its button or Escape. */
 function FullScreen({ children, onClose, label }: { children: ReactNode; onClose: () => void; label: string }) {
   const close = useRef<HTMLButtonElement>(null);
@@ -338,3 +300,4 @@ function FullScreen({ children, onClose, label }: { children: ReactNode; onClose
     </m.div>
   );
 }
+

@@ -62,6 +62,14 @@ test("the home starts on the looping video with the wishes screen in front", asy
 
 test("the start flow: brand, their own need, brief, then the brand put together; saved on this device", async ({ page }) => {
   const errors = collectErrors(page);
+  // The story the assistant writes from their answers (app/api/brand-story), stood in for here.
+  let asked: Record<string, unknown> = {};
+  await page.route("**/api/brand-story", async (route) => {
+    asked = route.request().postDataJSON();
+    await route.fulfill({
+      json: { story: { tagline: "Calm by the sea.", story: "Born on the coast.", vision: "A quiet stay for every traveller.", positioning: "For calm travellers, Tidewater is the slow choice." } },
+    });
+  });
   await openHome(page, "en");
   await expect(page.locator("#start #brand-name")).toBeVisible({ timeout: 20_000 });
   await page.locator("#brand-name").fill("Tidewater");
@@ -70,6 +78,14 @@ test("the start flow: brand, their own need, brief, then the brand put together;
   // "Something else", in their own words: no website, so the website steps are skipped.
   await page.locator("[data-goal='other']").click();
   await page.locator("#need-other").fill("More customers from Instagram");
+  await page.getByRole("button", { name: "Continue" }).click();
+  // Who it is for, how it should feel.
+  await expect(page.locator("#start h1")).toHaveText("Who is Tidewater for?");
+  await page.locator("[data-pick='audience:young']").click();
+  await page.locator("[data-pick='audience:quality']").click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#start h1")).toHaveText("How should Tidewater feel?");
+  await page.locator("[data-pick='feel:calm']").click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#dream-field").fill("A calm coastal brand for travellers.");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -80,6 +96,12 @@ test("the start flow: brand, their own need, brief, then the brand put together;
   await page.evaluate(() => (window as unknown as { __reveal: { finish: () => void } }).__reveal.finish());
   await expect(page.locator("[data-reveal='ready']")).toBeVisible();
   await expect(page.locator("#start h1")).toHaveText("Tidewater: Preview");
+  // The brand book: the story (their own words while the assistant isn't connected) and their package.
+  await expect(page.locator("[data-brand-book] [data-story-state='ok']")).toContainText("Born on the coast.");
+  await expect(page.locator("[data-brand-book]")).toContainText("A quiet stay for every traveller.");
+  expect(asked).toMatchObject({ name: "Tidewater", feel: "Calm", brief: "A calm coastal brand for travellers.", audience: ["Young people", "People who value quality"] });
+  await expect(page.locator("[data-brand-book]")).toContainText("People who value quality");
+  await expect(page.locator("[data-brand-package]")).toBeVisible();
   // Only "Edit answers" stays under it.
   await expect(page.getByRole("button", { name: "Edit answers" })).toBeVisible();
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
@@ -99,7 +121,9 @@ test("'I need a name': names from the answers at the end, one at a time, and the
   await page.getByRole("button", { name: "Continue" }).click();
   // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
   await page.locator("[data-goal='costs']").click();
-  await page.locator("#dream-field").fill("A sneaker shop for the street crowd.");
+  // "Lower my costs": which work takes their time (each a bot).
+  await expect(page.locator("#start h1")).toHaveText("Which work takes most of your time?");
+  await page.locator("[data-pick='tasks:invoices']").click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("[data-name-idea]")).toHaveText("Kickfield");
   await page.getByRole("button", { name: "Show another" }).click();
@@ -108,6 +132,9 @@ test("'I need a name': names from the answers at the end, one at a time, and the
   // "Lower my costs" leads to the bots page, which knows the brand's name.
   await expect(page).toHaveURL(/\/bots$/);
   await expect(page.locator("[data-bots-page]")).toHaveText("Solemate's routine work, handed to bots.");
+  // The work they picked comes first on the bots page.
+  await expect(page.locator("[data-bot-scene]").first()).toHaveAttribute("data-bot-scene", "invoices");
+  await expect(page.locator("[data-my-pick]")).toHaveCount(1);
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
   expect(draft.brand).toEqual({ name: "Solemate", needsName: false });
   expect(errors).toEqual([]);
@@ -121,7 +148,7 @@ test("'I need a name' without a connected assistant says so and offers their own
   await page.getByRole("button", { name: "Continue" }).click();
   // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
   await page.locator("[data-goal='costs']").click();
-  await page.locator("#dream-field").fill("A sneaker shop.");
+  await expect(page.locator("#start h1")).toHaveText("Which work takes most of your time?");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("[data-name-step='not_configured']")).toBeVisible();
   await page.locator("#own-name").fill("Stride");
@@ -173,6 +200,9 @@ test("'A website' in plain words brings the website steps; the end shows their s
   await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("[data-goal='website']").click();
+  await expect(page.locator("#start h1")).toHaveText("Who is Tidewater for?");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#start h1")).toHaveText("What kind of website should Tidewater open with?");
   await page.locator('#start label:has(input[name="site"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();

@@ -8,6 +8,7 @@
 import type { Localized } from "@/lib/i18n/types";
 import { designStyles, sectors, siteTypes, type DesignStyle, type SiteType } from "@/lib/site/create";
 import { needGoals } from "@/lib/site/goals";
+import { audiences, feels } from "@/lib/site/identity";
 import { goalsOf, type HookAnswers } from "@/lib/site/hooks";
 import { chosenServices, type StartDraft } from "@/lib/site/start";
 
@@ -16,7 +17,7 @@ type Lang = "en" | "tr";
 export const revealCopy = {
   building: { en: "Building your brand", tr: "Markanız oluşturuluyor" },
   measuring: { en: "Measuring it up…", tr: "Ölçülüp biçiliyor…" },
-  reading: { en: "Reading your story…", tr: "Hikâyeniz okunuyor…" },
+  reading: { en: "Writing your story…", tr: "Hikâyeniz yazılıyor…" },
   almost: { en: "Almost ready…", tr: "Neredeyse hazır…" },
   ready: { en: "Ready.", tr: "Hazır." },
   readyTitle: { en: "Your brand is ready.", tr: "Markanız hazır." },
@@ -39,16 +40,26 @@ export function revealLines(draft: StartDraft, hookAnswers: HookAnswers, lang: L
   else if (goal?.id === "other" && draft.needOther?.trim()) lines.push(`“${draft.needOther.trim()}”`);
   const industry = industryOf(draft, lang);
   if (industry) lines.push(industry);
+  const aud = audiences.filter((a) => draft.audience?.includes(a.id)).map((a) => a.label[lang].toLocaleLowerCase(lang));
+  if (aud.length) lines.push(lang === "tr" ? `${listOf(aud, lang)} için düşünülüyor…` : `Thinking of ${listOf(aud, lang)}…`);
+  const feel = feels.find((f) => f.id === draft.feel);
+  if (feel) lines.push(lang === "tr" ? `${feel.label.tr} bir duruş veriliyor…` : `Giving it a ${feel.label.en.toLowerCase()} presence…`);
+  lines.push(lang === "tr" ? "Logonuz çiziliyor…" : "Drawing your logo…");
   if (hasSite(draft) && draft.site) {
     const kind = siteTypes[draft.site].label[lang];
     lines.push(lang === "tr" ? `${kind} siteniz kuruluyor…` : `Setting up your ${kind.toLowerCase()} site…`);
   }
   const style = designStyles.find((d) => d.id === draft.style);
   if (hasSite(draft) && style) lines.push(lang === "tr" ? `${style.label[lang]} bir görünüm veriliyor…` : `Giving it a ${style.label[lang].toLowerCase()} look…`);
-  if (draft.brief.trim()) lines.push(revealCopy.reading[lang]);
+  lines.push(revealCopy.reading[lang]);
   const name = draft.brand.name.trim();
   if (name) lines.push(lang === "tr" ? `${name} adı yerleştiriliyor…` : `Putting the name ${name} in place…`);
   return lines;
+}
+
+function listOf(items: string[], lang: Lang): string {
+  if (items.length < 2) return items.join("");
+  return `${items.slice(0, -1).join(", ")} ${lang === "tr" ? "ve" : "and"} ${items[items.length - 1]}`;
 }
 
 export function industryOf(draft: StartDraft, lang: Lang): string {

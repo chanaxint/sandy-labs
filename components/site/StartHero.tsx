@@ -9,11 +9,13 @@ import { BrandReveal } from "@/components/site/BrandReveal";
 import { GoalStep } from "@/components/site/GoalStep";
 import { NameStep } from "@/components/site/NameStep";
 import { WishesScreen } from "@/components/site/StartHooks";
+import { AudienceStep, FeelStep, TasksStep } from "@/components/site/IdentitySteps";
 import { useLang } from "@/lib/i18n/lang";
 import { prefersReducedMotion } from "@/lib/scroll/engine";
 import { createCopy, dreamVideo, sectors } from "@/lib/site/create";
 import { hookCopy, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
 import { needGoals } from "@/lib/site/goals";
+import { identityCopy } from "@/lib/site/identity";
 import { botsHref } from "@/lib/site/nav";
 import { nameCopy } from "@/lib/site/names";
 import {
@@ -88,12 +90,12 @@ export function StartHero() {
   /** On from "need" by the answers as they are now (a website adds its two steps). */
   const afterNeed = () => {
     const d = latest.current;
-    const o = stepsFor(d.choice, d.brand.needsName || wantedName);
+    const o = stepsFor(d.choice, d.brand.needsName || wantedName, d.needGoal);
     setStep(o[o.indexOf("need") + 1]);
   };
   // "I need a name": a name is found from all the answers, after the brief.
   const [wantedName, setWantedName] = useState(false);
-  const order = stepsFor(draft.choice, draft.brand.needsName || wantedName);
+  const order = stepsFor(draft.choice, draft.brand.needsName || wantedName, draft.needGoal);
   const at = order.indexOf(step);
   const go = (delta: 1 | -1) => () => {
     const next = order[at + delta];
@@ -113,6 +115,9 @@ export function StartHero() {
     ? {
         brand: createCopy.title[lang],
         need: lang === "tr" ? `${named} için neye ihtiyacınız var?` : `What does ${named} need?`,
+        audience: identityCopy.audienceTitleNamed[lang].replace("{name}", named),
+        feel: identityCopy.feelTitleNamed[lang].replace("{name}", named),
+        tasks: identityCopy.tasksTitle[lang],
         site: lang === "tr" ? `${named} nasıl bir web sitesiyle açılsın?` : `What kind of website should ${named} open with?`,
         style: lang === "tr" ? `${named} nasıl görünsün?` : `How should ${named} look?`,
         brief: lang === "tr" ? `Bize ${named} hakkında anlatın.` : `Tell us about ${named}.`,
@@ -122,6 +127,9 @@ export function StartHero() {
     : {
         brand: createCopy.title[lang],
         need: startCopy.needTitle[lang],
+        audience: identityCopy.audienceTitle[lang],
+        feel: identityCopy.feelTitle[lang],
+        tasks: identityCopy.tasksTitle[lang],
         site: createCopy.siteTitle[lang],
         style: createCopy.styleTitle[lang],
         brief: createCopy.dreamTitle[lang],
@@ -227,6 +235,12 @@ export function StartHero() {
                             onBack={go(-1)}
                             onNext={afterNeed}
                           />
+                        ) : step === "audience" ? (
+                          <AudienceStep value={draft.audience ?? []} onChange={(audience) => set({ audience })} onBack={go(-1)} onNext={go(1)} />
+                        ) : step === "feel" ? (
+                          <FeelStep value={draft.feel ?? null} onChange={(feel) => set({ feel })} onBack={go(-1)} onNext={go(1)} />
+                        ) : step === "tasks" ? (
+                          <TasksStep value={draft.tasks ?? []} onChange={(tasks) => set({ tasks })} onBack={go(-1)} onNext={go(1)} />
                         ) : step === "site" ? (
                           <SiteStep sector={draft.sector ?? "other"} site={draft.site} setSite={(site) => set({ site })} onBack={go(-1)} onNext={go(1)} />
                         ) : step === "style" ? (

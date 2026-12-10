@@ -1,15 +1,17 @@
 "use client";
 
 import { useGSAP } from "@gsap/react";
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ScrollScene } from "@/components/scroll/ScrollScene";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { businessBots, type BusinessBot } from "@/lib/ecosystem/bots";
 import { useLang } from "@/lib/i18n/lang";
-import { prefersReducedMotion } from "@/lib/scroll/engine";
+import { prefersReducedMotion, ScrollTrigger } from "@/lib/scroll/engine";
 import { createScene } from "@/lib/scroll/scene";
 import { botStories, sceneWords as w, storyCopy as c } from "@/lib/site/botStories";
+import { identityCopy } from "@/lib/site/identity";
 import { homeHref } from "@/lib/site/nav";
+import { loadDraft } from "@/lib/site/start";
 
 type Lang = "en" | "tr";
 
@@ -26,12 +28,23 @@ type Lang = "en" | "tr";
  */
 export function BotStory() {
   const { lang } = useLang();
+  // The work they said eats their time ("Lower my costs", on this device): those bots come first.
+  const [picked, setPicked] = useState<string[]>([]);
+  useEffect(() => {
+    const t = loadDraft().tasks ?? [];
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (t.length) setPicked(t);
+  }, []);
+  useEffect(() => {
+    if (picked.length) ScrollTrigger.refresh();
+  }, [picked]);
+  const ordered = [...businessBots.filter((b) => picked.includes(b.id)), ...businessBots.filter((b) => !picked.includes(b.id))];
   return (
     <div className="on-ground bg-[#070707]">
       <Opening lang={lang} />
       <div className="mx-auto w-full max-w-[80rem] px-6 md:px-10">
-        {businessBots.map((bot, i) => (
-          <BotScene key={bot.id} bot={bot} lang={lang} flip={i % 2 === 1} />
+        {ordered.map((bot, i) => (
+          <BotScene key={bot.id} bot={bot} lang={lang} flip={i % 2 === 1} mine={picked.includes(bot.id)} />
         ))}
       </div>
       <Closing lang={lang} />
@@ -97,7 +110,7 @@ function Opening({ lang }: { lang: Lang }) {
   );
 }
 
-function BotScene({ bot, lang, flip }: { bot: BusinessBot; lang: Lang; flip: boolean }) {
+function BotScene({ bot, lang, flip, mine }: { bot: BusinessBot; lang: Lang; flip: boolean; mine: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useProgress(ref);
   const story = botStories[bot.id];
@@ -109,7 +122,14 @@ function BotScene({ bot, lang, flip }: { bot: BusinessBot; lang: Lang; flip: boo
       style={{ "--p": 1 } as CSSProperties}
     >
       <div className={`order-2 ${flip ? "md:order-2" : "md:order-1"}`} style={fadeUp(0, 0.35, 26)}>
-        <p className="text-[0.85rem] text-[#f2c18d]">{bot.name[lang]}</p>
+        <p className="flex flex-wrap items-center gap-2.5 text-[0.85rem] text-[#f2c18d]">
+          {bot.name[lang]}
+          {mine ? (
+            <span data-my-pick className="rounded-full bg-[#f2c18d] px-2.5 py-0.5 text-[0.75rem] text-[#1a140c]">
+              {identityCopy.yourPick[lang]}
+            </span>
+          ) : null}
+        </p>
         <h3 className="mt-4 font-serif text-[clamp(2rem,1.3rem+2.4vw,3.6rem)] leading-[1.05] text-balance">{story?.headline[lang]}</h3>
         <p className="lede mt-5 max-w-[34rem]">{story?.body[lang]}</p>
         <dl className="mt-7 grid gap-2 text-[0.95rem] sm:grid-cols-2 sm:gap-4">

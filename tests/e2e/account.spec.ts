@@ -106,6 +106,7 @@ test("no sign-in links while accounts aren't connected", async ({ page }) => {
 
 test("the start flow's end is honest about saving to an account", async ({ page }) => {
   const errors = collectErrors(page);
+  await page.route("**/api/brand-story", (route) => route.fulfill({ json: { story: { tagline: "t", story: "s", vision: "v", positioning: "p" } } }));
   await openHome(page, "en");
   await expect(page.locator("#start #brand-name")).toBeVisible({ timeout: 20_000 });
   await page.locator("#brand-name").fill("Tidewater");
@@ -113,6 +114,8 @@ test("the start flow's end is honest about saving to an account", async ({ page 
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("[data-goal='other']").click();
   await page.locator("#need-other").fill("More customers from Instagram");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#dream-field").fill("A calm coastal brand for travellers.");
   await page.getByRole("button", { name: "Continue" }).click();
