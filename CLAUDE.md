@@ -91,7 +91,9 @@ Rules:
   kind + style with SandySites, the brief, the summary; answers are the start flow's draft). Nothing
   follows it: the home page is the start screen alone (owner's brief, December 2026); the old sections'
   components stay in `components/home/`. Contact is its own page (`/contact`), the ready-made bots too
-  (`/bots`, `components/bots-page/BotsPage.tsx`, copy `lib/site/botsPage.ts`; a first version, to be
+  (`/bots`, `components/bots-page/BotsPage.tsx`, copy `lib/site/botsPage.ts`; it opens on the valley
+  painting, `ValleyOpening` in `WhatWeDo.tsx`, the village rising a little with the scroll; its header is the
+  mark alone, centred, on a see-through bar, `PageHeader logoOnly`; a first version, to be
   designed next), and "Lower my costs" ends the start screen there instead of the brand reveal. The
   menu: Home, Build your brand, Business bots, Contact; `homeHref` sends removed sections to `/`. The journey film, its opening (IntroGate, clouds), the question
   stops, the loading screen, the progress line, CreateFlow's night-to-morning overlay and the Story

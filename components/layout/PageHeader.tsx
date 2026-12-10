@@ -16,9 +16,9 @@ import { homeHref, homeSections } from "@/lib/site/nav";
  * The header of the pages beyond the journey (the service pages, and later ones): the
  * Sandy Labs mark (home), the four services, the language, contact and, once accounts are
  * connected, sign-in (or the dashboard when signed in). On phones the services and the
- * account links fold into a panel under the bar.
+ * account links fold into a panel under the bar. `logoOnly`: just the mark, in the middle, on a see-through bar.
  */
-export function PageHeader({ current }: { current?: ServiceId }) {
+export function PageHeader({ current, logoOnly = false }: { current?: ServiceId; logoOnly?: boolean }) {
   const { lang } = useLang();
   const [open, setOpen] = useState(false);
 
@@ -31,6 +31,19 @@ export function PageHeader({ current }: { current?: ServiceId }) {
 
   const contact = homeSections.find((s) => s.id === "contact")!.label[lang];
   const account = accountLinks(useAccountSession());
+
+  // Only the Sandy Labs mark, in the middle, on a see-through bar (the bots page: owner's brief, December 2026).
+  if (logoOnly) {
+    return (
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 text-ink">
+        <div className="flex h-16 items-center justify-center md:h-[4.5rem]">
+          <SmartLink href="/" className="pointer-events-auto p-2" ariaLabel={copy.home[lang]}>
+            <SandyMark className="h-8 w-auto md:h-9" weight={1.4} />
+          </SmartLink>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ivory/95 text-ink">
