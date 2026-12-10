@@ -87,15 +87,19 @@ function CostsArt() {
     <svg viewBox="0 0 320 170" className="size-full" role="img" aria-label={`${label.cost[lang]} ↓ · ${label.seen[lang]} ↑`}>
       <line x1="40" y1="140" x2="280" y2="140" stroke="currentColor" strokeOpacity="0.3" />
       {/* Cost: tall, then low. */}
-      <m.rect x="85" y="20" width="52" height="120" rx="10" fill={sun} fillOpacity="0.85" style={{ originY: 1, transformBox: "fill-box" }} {...bar(0.85, 0.32)} />
+      <m.rect x="85" y="40" width="52" height="100" rx="10" fill={sun} fillOpacity="0.85" style={{ originY: 1, transformBox: "fill-box" }} {...bar(0.85, 0.32)} />
       {/* Visibility: low, then tall. */}
-      <m.rect x="183" y="20" width="52" height="120" rx="10" fill="currentColor" fillOpacity="0.92" style={{ originY: 1, transformBox: "fill-box" }} {...bar(0.3, 1)} />
+      <m.rect x="183" y="40" width="52" height="100" rx="10" fill="currentColor" fillOpacity="0.92" style={{ originY: 1, transformBox: "fill-box" }} {...bar(0.3, 1)} />
       <m.g initial={still ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.4, duration: 0.5 }}>
         <path d="M111 66 l0 26 m-8 -8 l8 8 8 -8" stroke={sun} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        {/* An eye over the tall bar. */}
-        <g transform="translate(209 4)">
-          <path d="M-16 0 C-8 -9 8 -9 16 0 C8 9 -8 9 -16 0 Z" fill="none" stroke="currentColor" strokeWidth="2.2" />
-          <circle r="4.2" fill="currentColor" className={still ? "" : "hook-blink"} />
+        {/* A small crowd over the tall bar: more people seeing the brand. Kept inside the picture (y 8 to 32). */}
+        <g fill="currentColor">
+          <circle cx="193" cy="17" r="3.8" fillOpacity="0.7" />
+          <path d="M186 31 a7 6 0 0 1 14 0 Z" fillOpacity="0.7" />
+          <circle cx="225" cy="17" r="3.8" fillOpacity="0.7" />
+          <path d="M218 31 a7 6 0 0 1 14 0 Z" fillOpacity="0.7" />
+          <circle cx="209" cy="13" r="4.6" />
+          <path d="M200.5 31 a8.5 7.5 0 0 1 17 0 Z" />
         </g>
       </m.g>
       <text x="111" y="160" textAnchor="middle" fill="currentColor" fillOpacity="0.75" fontSize="12">
