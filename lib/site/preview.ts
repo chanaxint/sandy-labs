@@ -21,6 +21,8 @@ export const revealCopy = {
   ready: { en: "Ready.", tr: "Hazır." },
   readyTitle: { en: "Your brand is ready.", tr: "Markanız hazır." },
   preview: { en: "Preview", tr: "Önizleme" },
+  openFull: { en: "Full screen", tr: "Tam ekran" },
+  closeFull: { en: "Close", tr: "Kapat" },
   brandBoard: { en: "Your brand", tr: "Markanız" },
   palette: { en: "Colours", tr: "Renkler" },
   type: { en: "Type", tr: "Yazı" },

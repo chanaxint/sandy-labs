@@ -101,8 +101,8 @@ Rules:
   `not_configured` and the step says so (own name or continue without one); no name is ever made up.
   Before the form, yes/no questions about what they want (owner's brief: speak to the visitor's
   hopes; `lib/site/hooks.ts`, `components/site/StartHooks.tsx`: lower costs + visibility, rising sales,
-  answers while they sleep), each with a small Motion-drawn picture; "Not now" is a plain answer, no
-  guilt lines, no promised numbers; answers in localStorage "sandy-start-hooks", shown in the summary.
+  answers while they sleep), each with a small Motion-drawn picture; no guilt lines,
+  no promised numbers; the second answer is a softer way in, not a refusal ("Show me how first", "Step by step suits me", "I'm curious how"); answers in localStorage "sandy-start-hooks", shown in the summary.
   Once named, the questions call the brand by its name. The end is no summary but `BrandReveal`
   (components/site/BrandReveal.tsx, copy and templates in `lib/site/preview.ts`), about a minute long
   (owner's brief): over the video alone, centred, a percentage filling while their own answers pass as
@@ -111,7 +111,7 @@ Rules:
   brand's website comes in out of a blur (`SitePreview.tsx`: one template per kind of site, dressed in
   the chosen style, the industry's words, their name and first sentence; no photos, no prices); with no
   website asked for, a brand board (mark, name, colours, type). Then it stands alone, scrollable, with
-  only "Edit answers" under it (owner's brief: nothing else on screen). e2e `openHome` answers the hooks unless `{ hooks: true }`.
+  only "Edit answers" under it (owner's brief: nothing else on screen); a click on it (or its "Full screen" button) opens it over the whole screen, closed with X or Escape. e2e `openHome` answers the hooks unless `{ hooks: true }`.
   The need step is `GoalStep` (components/site/GoalStep.tsx, `lib/site/goals.ts`): four plain-words
   answers instead of the plan list (A brand people choose first → growth bundle, Lower my costs → Flow,
   A website → Sites with its website steps, Something else → own words, no plan); the summary shows

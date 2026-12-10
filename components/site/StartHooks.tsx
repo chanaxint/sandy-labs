@@ -1,10 +1,10 @@
 "use client";
 
-import { m, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
-import { hookCopy, type HookId, hooks } from "@/lib/site/hooks";
+import { type HookId, hooks } from "@/lib/site/hooks";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 /** The one warm colour of these pictures: late sun on the water. */
@@ -12,7 +12,7 @@ const sun = "#f2c18d";
 
 /**
  * One question before the form (lib/site/hooks.ts), in the start screen's glass box: a
- * small moving picture of what it asks about, then "Yes" or "Not now". The question itself
+ * small moving picture of what it asks about, then "Yes" or a softer second answer ("Show me how first"). The question itself
  * stands large above the box (StartHero). Motion draws the pictures; with reduced motion
  * they stand finished.
  */
@@ -24,13 +24,14 @@ export function HookScreen({ id, onAnswer }: { id: HookId; onAnswer: (yes: boole
     if (picked !== null) return;
     setPicked(yes);
     // Let the choice show for a moment, then on.
-    window.setTimeout(() => onAnswer(yes), yes ? 420 : 160);
+    window.setTimeout(() => onAnswer(yes), 420);
   };
 
   return (
     <div data-hook={id}>
       <div className="mx-auto h-[clamp(9rem,22svh,11.5rem)] w-full max-w-[26rem]">
-        {id === "costs" ? <CostsArt /> : id === "sales" ? <SalesArt /> : <NightArt />}
+        {/* Its own presence, so the picture plays even on the screen's first question. */}
+        <AnimatePresence>{id === "costs" ? <CostsArt key="costs" /> : id === "sales" ? <SalesArt key="sales" /> : <NightArt key="night" />}</AnimatePresence>
       </div>
       <div className="mt-5 grid gap-2 sm:grid-cols-[1.4fr_1fr]">
         <m.button
@@ -58,7 +59,7 @@ export function HookScreen({ id, onAnswer }: { id: HookId; onAnswer: (yes: boole
           onClick={() => answer(false)}
           className="create-back rounded-full border border-snow/30 py-3.5 text-snow/85 transition-colors hover:border-snow/70 hover:text-snow"
         >
-          {hookCopy.notNow[lang]}
+          {hook.other[lang]}
         </button>
       </div>
     </div>
@@ -77,16 +78,19 @@ const label: Record<string, Localized> = {
 function CostsArt() {
   const { lang } = useLang();
   const still = useReducedMotion();
-  const bar = (from: number, to: number, delay: number) =>
-    still ? { initial: false as const, animate: { scaleY: to } } : { initial: { scaleY: from }, animate: { scaleY: to }, transition: { duration: 1.3, ease, delay } };
+  // Both rise from nothing, then the cost comes down while visibility keeps climbing.
+  const bar = (mid: number, to: number) =>
+    still
+      ? { initial: false as const, animate: { scaleY: to } }
+      : { initial: { scaleY: 0 }, animate: { scaleY: [0, mid, to] }, transition: { duration: 2.4, times: [0, 0.4, 1], ease: "easeInOut" as const, delay: 0.7 } };
   return (
     <svg viewBox="0 0 320 170" className="size-full" role="img" aria-label={`${label.cost[lang]} ↓ · ${label.seen[lang]} ↑`}>
       <line x1="40" y1="140" x2="280" y2="140" stroke="currentColor" strokeOpacity="0.3" />
       {/* Cost: tall, then low. */}
-      <m.rect x="85" y="20" width="52" height="120" rx="10" fill={sun} fillOpacity="0.85" style={{ originY: 1, transformBox: "fill-box" }} {...bar(1, 0.32, 0.25)} />
+      <m.rect x="85" y="20" width="52" height="120" rx="10" fill={sun} fillOpacity="0.85" style={{ originY: 1, transformBox: "fill-box" }} {...bar(0.85, 0.32)} />
       {/* Visibility: low, then tall. */}
-      <m.rect x="183" y="20" width="52" height="120" rx="10" fill="currentColor" fillOpacity="0.92" style={{ originY: 1, transformBox: "fill-box" }} {...bar(0.25, 1, 0.25)} />
-      <m.g initial={still ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3, duration: 0.5 }}>
+      <m.rect x="183" y="20" width="52" height="120" rx="10" fill="currentColor" fillOpacity="0.92" style={{ originY: 1, transformBox: "fill-box" }} {...bar(0.3, 1)} />
+      <m.g initial={still ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.4, duration: 0.5 }}>
         <path d="M111 66 l0 26 m-8 -8 l8 8 8 -8" stroke={sun} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         {/* An eye over the tall bar. */}
         <g transform="translate(209 4)">

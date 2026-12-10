@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Maximize2, X } from "lucide-react";
 import { animate, AnimatePresence, m } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { SitePreview } from "@/components/site/SitePreview";
 import { useLang } from "@/lib/i18n/lang";
-import { prefersReducedMotion } from "@/lib/scroll/engine";
+import { getLenis, prefersReducedMotion } from "@/lib/scroll/engine";
 import type { HookAnswers } from "@/lib/site/hooks";
 import { defaultSite, defaultStyle, hasSite, industryOf, industryWords, revealCopy, revealLines, taglineOf, themes } from "@/lib/site/preview";
 import { sitesFor } from "@/lib/site/create";
@@ -40,6 +40,8 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
   const [shown, setShown] = useState(0);
   const [done, setDone] = useState(false);
   const [ready, setReady] = useState(false);
+  /** The preview opened over the whole screen (a click on it once it stands). */
+  const [full, setFull] = useState(false);
   const percent = useRef<HTMLSpanElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -91,6 +93,11 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
   }, [ready]);
 
   const words = [...lines, t.almost[lang], t.ready[lang]];
+  const page = withSite ? (
+    <SitePreview site={site} style={style} sector={sector} name={name} tagline={tagline} lang={lang} shown={shown} />
+  ) : (
+    <BrandBoard draft={draft} name={name} tagline={tagline} lang={lang} shown={shown} />
+  );
 
   return (
     <div className="relative flex h-full w-[min(72rem,100%)] flex-col items-center gap-3">
@@ -103,16 +110,24 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
         ref={frame}
         data-reveal={ready ? "ready" : "building"}
         aria-label={t.preview[lang]}
-        className="relative min-h-0 w-full flex-1 overflow-hidden rounded-[1.25rem] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]"
+        onClick={ready ? () => setFull(true) : undefined}
+        className={`relative min-h-0 w-full flex-1 overflow-hidden rounded-[1.25rem] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)] ${ready ? "cursor-zoom-in" : ""}`}
         style={{ opacity: 0, filter: "blur(28px)" }}
       >
-        <Scaled scroll={ready}>
-          {withSite ? (
-            <SitePreview site={site} style={style} sector={sector} name={name} tagline={tagline} lang={lang} shown={shown} />
-          ) : (
-            <BrandBoard draft={draft} name={name} tagline={tagline} lang={lang} shown={shown} />
-          )}
-        </Scaled>
+        <Scaled scroll={ready}>{page}</Scaled>
+        {/* Once it stands, a click opens it over the whole screen. */}
+        {ready ? (
+          <button
+            type="button"
+            onClick={() => setFull(true)}
+            aria-label={t.openFull[lang]}
+            title={t.openFull[lang]}
+            className="absolute right-3 bottom-3 z-[1] flex items-center gap-1.5 rounded-full bg-[rgba(12,16,24,0.62)] px-3.5 py-2 text-[0.82rem] text-snow backdrop-blur-sm transition-colors hover:bg-[rgba(12,16,24,0.8)]"
+          >
+            <Maximize2 aria-hidden className="size-[15px]" strokeWidth={1.8} />
+            {t.openFull[lang]}
+          </button>
+        ) : null}
       </div>
 
       {/* The loading words, in the middle of the screen. */}
@@ -152,6 +167,8 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
         ) : null}
       </AnimatePresence>
 
+      <AnimatePresence>{full ? <FullScreen key="full" onClose={() => setFull(false)} label={t.closeFull[lang]}>{page}</FullScreen> : null}</AnimatePresence>
+
       <m.div initial={false} animate={{ opacity: ready ? 1 : 0, y: ready ? 0 : 10 }} transition={{ duration: 0.7, ease, delay: ready ? 0.2 : 0 }} style={{ visibility: ready ? "visible" : "hidden" }}>
         <button
           ref={editButton}
@@ -171,7 +188,7 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
  * Draws a page at a fixed width (a desktop page on wide screens, a phone page on narrow ones)
  * and scales it to the frame, so the template looks as it will, only smaller.
  */
-function Scaled({ children, scroll }: { children: ReactNode; scroll: boolean }) {
+function Scaled({ children, scroll, native = false }: { children: ReactNode; scroll: boolean; native?: boolean }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 1200, s: 1, h: 0 });
@@ -182,7 +199,8 @@ function Scaled({ children, scroll }: { children: ReactNode; scroll: boolean }) 
     if (!o || !i) return;
     const measure = () => {
       const width = o.clientWidth;
-      const w = width < 640 ? 400 : 1200;
+      // Over the whole screen on a wide one, the page is drawn at the screen's own width.
+      const w = width < 640 ? 400 : native && width >= 1024 ? Math.min(width, 1680) : 1200;
       setBox({ w, s: width / w, h: i.offsetHeight });
     };
     measure();
@@ -190,7 +208,7 @@ function Scaled({ children, scroll }: { children: ReactNode; scroll: boolean }) 
     ro.observe(o);
     ro.observe(i);
     return () => ro.disconnect();
-  }, []);
+  }, [native]);
 
   return (
     <div ref={outer} data-lenis-prevent className={`absolute inset-0 ${scroll ? "overflow-y-auto" : "overflow-hidden"}`}>
@@ -276,5 +294,47 @@ function BrandBoard({ draft, name, tagline, lang, shown }: { draft: StartDraft; 
         </div>
       </div>
     </div>
+  );
+}
+
+/** The preview over the whole screen: scrollable, closed with its button or Escape. */
+function FullScreen({ children, onClose, label }: { children: ReactNode; onClose: () => void; label: string }) {
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const lenis = getLenis();
+    lenis?.stop();
+    close.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      lenis?.start();
+    };
+  }, [onClose]);
+  return (
+    <m.div
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      data-reveal-full
+      className="fixed inset-0 z-[70] bg-[#0c1018]"
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.45, ease }}
+    >
+      <Scaled scroll native>
+        {children}
+      </Scaled>
+      <button
+        ref={close}
+        type="button"
+        onClick={onClose}
+        className="absolute right-5 bottom-5 flex items-center gap-1.5 rounded-full bg-[rgba(12,16,24,0.78)] px-4 py-2.5 text-[0.88rem] text-snow shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] backdrop-blur-sm transition-colors hover:bg-[rgba(12,16,24,0.92)]"
+      >
+        <X aria-hidden className="size-[17px]" strokeWidth={1.8} />
+        {label}
+      </button>
+    </m.div>
   );
 }

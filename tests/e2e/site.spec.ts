@@ -130,7 +130,7 @@ test("the yes/no questions come first, then the form; the questions use the bran
   await expect(page.locator("[data-hook='costs']")).toBeVisible();
   await page.getByRole("button", { name: "Yes, I would" }).click();
   await expect(page.locator("[data-hook='sales']")).toBeVisible();
-  await page.getByRole("button", { name: "Not now" }).click();
+  await page.getByRole("button", { name: "Step by step suits me" }).click();
   await expect(page.locator("[data-hook='night']")).toBeVisible();
   await page.getByRole("button", { name: "I'd love that" }).click();
   await expect(page.locator("#start h1")).toHaveText("Let's build your brand.");
@@ -177,4 +177,9 @@ test("'A website' in plain words brings the website steps; the end shows their s
   const frame = page.locator("[data-reveal='ready']");
   await expect(frame).toContainText("Tidewater");
   await expect(frame).toContainText("Linen for slow summers.");
+  // A click opens it over the whole screen; Escape closes it.
+  await frame.click();
+  await expect(page.locator("[data-reveal-full]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-reveal-full]")).toHaveCount(0);
 });
