@@ -28,7 +28,7 @@ test("the home is the start screen alone; contact and the bots have their own pa
   await expect(page.locator("#contact-title")).toBeVisible();
   await page.goto("/bots");
   await expect(page.locator("[data-bots-page]")).toHaveText("The routine work, handed to bots.");
-  await expect(page.locator("section[aria-labelledby='bots-title'] li")).toHaveCount(8);
+  await expect(page.locator("[data-bot-scene]")).toHaveCount(8);
   expect(errors).toEqual([]);
 });
 
@@ -49,10 +49,10 @@ test("SandyFlow lists the business bots; the other service pages do not", async 
   await expect(page.locator("#bots-title")).toHaveCount(0);
 });
 
-test("the home starts on the looping video with the first question in front", async ({ page }) => {
+test("the home starts on the looping video with the wishes screen in front", async ({ page }) => {
   const errors = collectErrors(page);
   await openHome(page, "tr", "", { hooks: true });
-  await expect(page.locator("#start h1")).toHaveText("Maliyetlerinizi düşürüp görünürlüğünüzü artırmak ister misiniz?");
+  await expect(page.locator("#start h1")).toHaveText("Markanız için neler önemli?");
   const video = await page.locator("#start video").evaluate((v: HTMLVideoElement) => ({ loop: v.loop, muted: v.muted, autoplay: v.autoplay }));
   expect(video).toEqual({ loop: true, muted: true, autoplay: true });
   // The journey film is off the page.
@@ -130,15 +130,19 @@ test("'I need a name' without a connected assistant says so and offers their own
   await expect(page.locator("[data-bots-page]")).toContainText("Stride");
 });
 
-test("the yes/no questions come first, then the form; the questions use the brand's name", async ({ page }) => {
+test("'What matters for your brand?' comes first, then the form; the questions use the brand's name", async ({ page }) => {
   const errors = collectErrors(page);
   await openHome(page, "en", "", { hooks: true });
-  await expect(page.locator("[data-hook='costs']")).toBeVisible();
-  await page.getByRole("button", { name: "Yes, both" }).click();
-  await expect(page.locator("[data-hook='sales']")).toBeVisible();
-  await page.getByRole("button", { name: "Regular customers first" }).click();
-  await expect(page.locator("[data-hook='night']")).toBeVisible();
-  await page.getByRole("button", { name: "I'd love that" }).click();
+  await expect(page.locator("#start h1")).toHaveText("What matters for your brand?");
+  await expect(page.locator("[data-wish]")).toHaveCount(3);
+  // Pick two wishes, change their mind on one: no "no" to press, nothing forced.
+  await page.locator("[data-wish='costs']").click();
+  await page.locator("[data-wish='sales']").click();
+  await page.locator("[data-wish='sales']").click();
+  await page.locator("[data-wish='night']").press(" ");
+  await expect(page.locator("[data-wish='costs']")).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("[data-wish='sales']")).toHaveAttribute("aria-checked", "false");
+  await page.locator("[data-wishes-continue]").click();
   await expect(page.locator("#start h1")).toHaveText("Let's build your brand.");
   await page.locator("#brand-name").fill("Tidewater");
   await page.locator('#start label:has(input[name="sector"])').first().click();
@@ -152,15 +156,14 @@ test("the yes/no questions come first, then the form; the questions use the bran
 
 test("every visit starts from the first question again, with earlier answers filled in", async ({ page }) => {
   await openHome(page, "en", "", { hooks: true });
-  await page.getByRole("button", { name: "Yes, both" }).click();
-  await page.getByRole("button", { name: "Yes, that's the goal" }).click();
-  await page.getByRole("button", { name: "I'd love that" }).click();
+  await page.locator("[data-wish='night']").click();
+  await page.locator("[data-wishes-continue]").click();
   await page.locator("#brand-name").fill("Tidewater");
   await page.reload();
-  await expect(page.locator("[data-hook='costs']")).toBeVisible();
-  await page.getByRole("button", { name: "Yes, both" }).click();
-  await page.getByRole("button", { name: "Yes, that's the goal" }).click();
-  await page.getByRole("button", { name: "I'd love that" }).click();
+  await expect(page.locator("[data-wishes]")).toBeVisible();
+  // The wish picked before is still picked.
+  await expect(page.locator("[data-wish='night']")).toHaveAttribute("aria-checked", "true");
+  await page.locator("[data-wishes-continue]").click();
   await expect(page.locator("#brand-name")).toHaveValue("Tidewater");
 });
 

@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
-import { BusinessBots } from "@/components/ecosystem/BusinessBots";
+import { BotStory } from "@/components/bots-page/BotStory";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ValleyOpening } from "@/components/site/WhatWeDo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -53,8 +53,8 @@ export function BotsPage() {
             </div>
           </div>
         </ValleyOpening>
-        {/* Below the painting, black: the bots in light words on it. */}
-        <BusinessBots ground={whatWeDo.night} />
+        {/* Below the painting, black: the bots' story, led by the scroll. */}
+        <BotStory />
       </main>
       <SiteFooter ground={whatWeDo.night} />
     </div>

@@ -4,64 +4,77 @@ import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
-import { type HookId, hooks } from "@/lib/site/hooks";
+import { hookCopy, hooks, type HookAnswers, type HookId } from "@/lib/site/hooks";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 /** The one warm colour of these pictures: late sun on the water. */
 const sun = "#f2c18d";
 
 /**
- * One question before the form (lib/site/hooks.ts), in the start screen's glass box: a
- * small moving picture of what it asks about, then two answers that are both a yes, in different directions ("Yes, both" or "Being seen comes first"). The question itself
- * stands large above the box (StartHero). Motion draws the pictures; with reduced motion
- * they stand finished.
+ * "What matters for your brand?" before the form (lib/site/hooks.ts), in the start screen's
+ * glass box: three wish cards, each with its small moving picture, picked or left as they
+ * like, then "Continue". The title stands large above the box (StartHero). Motion draws the
+ * pictures; with reduced motion they stand finished.
  */
-export function HookScreen({ id, onAnswer }: { id: HookId; onAnswer: (yes: boolean) => void }) {
+export function WishesScreen({ initial, onDone }: { initial: HookAnswers; onDone: (answers: HookAnswers) => void }) {
   const { lang } = useLang();
-  const hook = hooks.find((h) => h.id === id)!;
-  const [picked, setPicked] = useState<boolean | null>(null);
-  const answer = (yes: boolean) => {
-    if (picked !== null) return;
-    setPicked(yes);
-    // Let the choice show for a moment, then on.
-    window.setTimeout(() => onAnswer(yes), 420);
-  };
+  const [picked, setPicked] = useState<HookAnswers>(initial);
+  const toggle = (id: HookId) => setPicked((p) => ({ ...p, [id]: !p[id] }));
 
   return (
-    <div data-hook={id}>
-      <div className="mx-auto h-[clamp(9rem,22svh,11.5rem)] w-full max-w-[26rem]">
-        {/* Its own presence, so the picture plays even on the screen's first question. */}
-        <AnimatePresence>{id === "costs" ? <CostsArt key="costs" /> : id === "sales" ? <SalesArt key="sales" /> : <NightArt key="night" />}</AnimatePresence>
+    <div data-wishes>
+      <p className="mb-3 text-center text-[0.92rem] text-snow/75">{hookCopy.hint[lang]}</p>
+      <div className="grid gap-2.5 md:grid-cols-3">
+        {hooks.map((h) => {
+          const on = !!picked[h.id];
+          return (
+            // A checkbox of its own (its picture holds blocks a <button> can't).
+            <div
+              key={h.id}
+              role="checkbox"
+              tabIndex={0}
+              data-wish={h.id}
+              aria-checked={on}
+              aria-label={h.wish[lang]}
+              onClick={() => toggle(h.id)}
+              onKeyDown={(e) => {
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  toggle(h.id);
+                }
+              }}
+              className={`cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-snow select-dark relative flex items-center gap-3 rounded-[1.25rem] border p-2.5 text-left transition-colors md:flex-col md:items-stretch md:p-3 ${
+                on ? "border-[#f2c18d] bg-[#f2c18d]/12" : "border-snow/18 bg-snow/[0.04] hover:border-snow/40"
+              }`}
+            >
+              <span className="block h-[5.5rem] w-[8.5rem] shrink-0 md:h-[8.5rem] md:w-full">
+                {/* Its own presence, so the picture plays on the screen's first view too. */}
+                <AnimatePresence>{h.id === "costs" ? <CostsArt key="costs" /> : h.id === "sales" ? <SalesArt key="sales" /> : <NightArt key="night" compact />}</AnimatePresence>
+              </span>
+              <span className="flex flex-1 items-start gap-2.5 md:px-1 md:pb-1">
+                <span className="text-[0.98rem] leading-snug text-snow md:text-[1rem]">{h.wish[lang]}</span>
+                <span
+                  aria-hidden
+                  className={`mt-0.5 ml-auto grid size-5 shrink-0 place-items-center rounded-full border text-[0.7rem] transition-colors ${
+                    on ? "border-[#f2c18d] bg-[#f2c18d] text-[#1a140c]" : "border-snow/40 text-transparent"
+                  }`}
+                >
+                  ✓
+                </span>
+              </span>
+            </div>
+          );
+        })}
       </div>
-      <div className="mt-5 grid gap-2 sm:grid-cols-[1.4fr_1fr]">
-        <m.button
-          type="button"
-          data-autofocus
-          onClick={() => answer(true)}
-          className="select-dark relative flex items-center justify-center overflow-hidden rounded-full bg-snow py-3.5 text-[1.02rem] font-medium text-ink"
-          animate={picked === true ? { scale: [1, 1.04, 1] } : {}}
-          transition={{ duration: 0.4, ease }}
-        >
-          {/* A soft light runs across it once, when chosen. */}
-          {picked === true ? (
-            <m.span
-              aria-hidden
-              className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/80 to-transparent"
-              initial={{ x: "-120%" }}
-              animate={{ x: "320%" }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-            />
-          ) : null}
-          <span className="relative">{hook.yes[lang]}</span>
-        </m.button>
-        <button
-          type="button"
-          onClick={() => answer(false)}
-          className="create-back rounded-full border border-snow/30 py-3.5 text-snow/85 transition-colors hover:border-snow/70 hover:text-snow"
-        >
-          {hook.other[lang]}
-        </button>
-      </div>
+      <button
+        type="button"
+        data-autofocus
+        data-wishes-continue
+        onClick={() => onDone({ costs: !!picked.costs, sales: !!picked.sales, night: !!picked.night })}
+        className="mt-4 w-full rounded-full bg-snow py-3.5 text-[1.02rem] font-medium text-ink transition-colors hover:bg-white"
+      >
+        {hookCopy.goOn[lang]}
+      </button>
     </div>
   );
 }
@@ -177,12 +190,12 @@ function SalesArt() {
 }
 
 /** Night, a question from a customer, and the answer typed back at once. */
-function NightArt() {
+function NightArt({ compact = false }: { compact?: boolean }) {
   const { lang } = useLang();
   const still = useReducedMotion();
   const appear = (delay: number) => (still ? { initial: false as const } : { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease, delay } });
   return (
-    <div className="relative flex size-full flex-col justify-end gap-2 px-1 pb-1 text-[0.9rem]">
+    <div className={`relative flex size-full flex-col justify-end px-1 pb-1 ${compact ? "gap-1 text-[0.62rem] leading-tight md:text-[0.7rem]" : "gap-2 text-[0.9rem]"}`}>
       {/* The moon and a few stars; the hour. */}
       <div aria-hidden className="absolute top-0 left-1 flex items-center gap-2 text-snow/75">
         <svg viewBox="0 0 24 24" className="size-6">
@@ -192,7 +205,7 @@ function NightArt() {
       </div>
       <span aria-hidden className={`absolute top-2 right-8 size-1 rounded-full bg-snow ${still ? "" : "hook-twinkle"}`} />
       <span aria-hidden className={`absolute top-8 right-20 size-0.5 rounded-full bg-snow ${still ? "" : "hook-twinkle [animation-delay:0.8s]"}`} />
-      <m.p {...appear(0.2)} className="max-w-[80%] self-start rounded-2xl rounded-bl-md bg-snow/15 px-3.5 py-2 text-snow">
+      <m.p {...appear(0.2)} className={`max-w-[85%] self-start rounded-2xl rounded-bl-md bg-snow/15 text-snow ${compact ? "px-2 py-1" : "px-3.5 py-2"}`}>
         {label.ask[lang]}
       </m.p>
       {/* "Typing…", then the answer, in the same place. */}
@@ -210,7 +223,7 @@ function NightArt() {
             ))}
           </m.span>
         )}
-        <m.p {...appear(2.1)} className="col-start-1 row-start-1 max-w-[80%] rounded-2xl rounded-br-md bg-snow px-3.5 py-2 text-ink">
+        <m.p {...appear(2.1)} className={`col-start-1 row-start-1 max-w-[85%] rounded-2xl rounded-br-md bg-snow text-ink ${compact ? "px-2 py-1" : "px-3.5 py-2"}`}>
           {label.reply[lang]}
         </m.p>
       </div>

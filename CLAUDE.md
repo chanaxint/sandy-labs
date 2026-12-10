@@ -95,8 +95,11 @@ Rules:
   painting, `ValleyOpening` in `WhatWeDo.tsx`, the village rising a little with the scroll; its header is the
   mark alone, centred, on a see-through bar over the picture, `PageHeader logoOnly`; the painting's foot
   falls softly into black (`ValleyOpening fadeTo`, a long gradient, no cut; the painted-earth version was
-  tried and dropped by the owner), the bots in light words on black (`BusinessBots ground`, `.on-ground`),
-  the footer black; a first version, to be
+  tried and dropped by the owner), below it the bots' story on black (`components/bots-page/BotStory.tsx`, words in
+  `lib/site/botStories.ts`): an opening sentence lit word by word on a pinned stage, then a scene per bot (an
+  emotional headline over the plain facts, beside a small picture of its input turning into its output),
+  and a closing question; every scene is driven by one `--p` (0→1) written by a scrubbed scroll scene and
+  read in CSS (`ramp`), finished at once with reduced motion; the footer black; a first version, to be
   designed next), and "Lower my costs" ends the start screen there instead of the brand reveal. The
   menu: Home, Build your brand, Business bots, Contact; `homeHref` sends removed sections to `/`. The journey film, its opening (IntroGate, clouds), the question
   stops, the loading screen, the progress line, CreateFlow's night-to-morning overlay and the Story
@@ -108,10 +111,12 @@ Rules:
   my own"), from `POST /api/name-ideas` (app/api/name-ideas, structured output, Haiku 5.5 on Anthropic,
   limits per IP and per day; copy and schema in `lib/site/names.ts`). Without an AI key the route answers
   `not_configured` and the step says so (own name or continue without one); no name is ever made up.
-  Before the form, yes/no questions about what they want (owner's brief: speak to the visitor's
-  hopes; `lib/site/hooks.ts`, `components/site/StartHooks.tsx`: lower costs + visibility, rising sales,
-  answers while they sleep), each with a small Motion-drawn picture; no guilt lines,
-  no promised numbers; both answers are a yes in different directions, never a refusal or a guilt line (owner's choice after research on confirmshaming: "Yes, both" / "Being seen comes first", "Yes, that's the goal" / "Regular customers first", "I'd love that" / "Working hours are enough"), each kept as a line of their brand; answers in localStorage "sandy-start-hooks", shown in the summary.
+  Before the form, one screen: "What matters for your brand?" (owner's brief: speak to the visitor's
+  hopes; `lib/site/hooks.ts`, `WishesScreen` in `components/site/StartHooks.tsx`): three wish cards (lower
+  costs + visibility, rising sales, answers while they sleep), each with its small Motion-drawn picture,
+  picked one, several, all or none (role="checkbox"), then "Continue". No "no" to press and no forced
+  "yes" (chosen by the owner after research on confirmshaming); no promised numbers; the picked wishes
+  come back as lines of their brand; answers in localStorage "sandy-start-hooks".
   Once named, the questions call the brand by its name. The end is no summary but `BrandReveal`
   (components/site/BrandReveal.tsx, copy and templates in `lib/site/preview.ts`), about a minute long
   (owner's brief): over the video alone, centred, a percentage filling while their own answers pass as
@@ -120,11 +125,11 @@ Rules:
   brand's website comes in out of a blur (`SitePreview.tsx`: one template per kind of site, dressed in
   the chosen style, the industry's words, their name and first sentence; no photos, no prices); with no
   website asked for, a brand board (mark, name, colours, type). Then it stands alone, scrollable, with
-  only "Edit answers" under it (owner's brief: nothing else on screen); a click on it (or its "Full screen" button) opens it over the whole screen, closed with X or Escape. e2e `openHome` answers the hooks unless `{ hooks: true }`.
+  only "Edit answers" under it (owner's brief: nothing else on screen); a click on it (or its "Full screen" button) opens it over the whole screen, closed with X or Escape. e2e `openHome` goes past the wishes unless `{ hooks: true }`.
   The need step is `GoalStep` (components/site/GoalStep.tsx, `lib/site/goals.ts`): four plain-words
   answers instead of the plan list (A brand people choose first → growth bundle, Lower my costs → Flow,
   A website → Sites with its website steps, Something else → own words, no plan); the summary shows
-  the answer's words. Every visit starts again from the first yes/no question; earlier answers come
+  the answer's words. Every visit starts again from the wishes screen; earlier answers come
   back filled in (no resuming mid-way).
   The bullets below describe that kept code, not the live page.
 - The homepage is the journey film (`components/journey/`, `lib/journey/`): a WebCodecs

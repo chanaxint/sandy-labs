@@ -8,11 +8,11 @@ import { BrandStep, SiteStep, StyleStep, TitleOutside } from "@/components/site/
 import { BrandReveal } from "@/components/site/BrandReveal";
 import { GoalStep } from "@/components/site/GoalStep";
 import { NameStep } from "@/components/site/NameStep";
-import { HookScreen } from "@/components/site/StartHooks";
+import { WishesScreen } from "@/components/site/StartHooks";
 import { useLang } from "@/lib/i18n/lang";
 import { prefersReducedMotion } from "@/lib/scroll/engine";
 import { createCopy, dreamVideo, sectors } from "@/lib/site/create";
-import { hooks, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
+import { hookCopy, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
 import { needGoals } from "@/lib/site/goals";
 import { botsHref } from "@/lib/site/nav";
 import { nameCopy } from "@/lib/site/names";
@@ -31,7 +31,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 /**
  * The home page's first screen (owner's brief, December 2026: the journey film is off the
  * page, its media kept for later): the yacht video plays on a loop behind, silent, at
- * 60 fps, and "Let's build your brand" happens in front of it. First a few yes/no questions
+ * 60 fps, and "Let's build your brand" happens in front of it. First "What matters for your brand?" (wish cards)
  * about what they want for their business, each with a small moving picture (StartHooks,
  * lib/site/hooks.ts), then the form; the questions call the brand by its name once it has
  * one. Each step's question
@@ -49,8 +49,8 @@ export function StartHero() {
   const [step, setStep] = useState<StartStep>("brand");
   const [ready, setReady] = useState(false);
   const [reduce, setReduce] = useState(false);
-  /** The questions before the form (lib/site/hooks.ts): which one is asked, or null once in the form. */
-  const [hookAt, setHookAt] = useState<number | null>(0);
+  /** "What matters for your brand?" before the form (lib/site/hooks.ts), until they go on. */
+  const [wishing, setWishing] = useState(true);
   const [hookAnswers, setHookAnswers] = useState<HookAnswers>({});
 
   // The answers saved on this device, read once on the client.
@@ -60,8 +60,8 @@ export function StartHero() {
     /* eslint-disable react-hooks/set-state-in-effect */
     setDraft(d);
     setHookAnswers(h);
-    // Every visit starts from the first question again; earlier answers come back filled in.
-    setHookAt(0);
+    // Every visit starts from the first screen again; earlier answers come back filled in.
+    setWishing(true);
     setStep("brand");
     setReduce(prefersReducedMotion());
     setReady(true);
@@ -101,12 +101,10 @@ export function StartHero() {
     if (next === "summary") set({ finished: true });
     setStep(next);
   };
-  const answerHook = (yes: boolean) => {
-    if (hookAt === null) return;
-    const next = { ...hookAnswers, [hooks[hookAt].id]: yes };
-    setHookAnswers(next);
-    saveHooks(next);
-    setHookAt(hookAt + 1 < hooks.length ? hookAt + 1 : null);
+  const doneWishing = (answers: HookAnswers) => {
+    setHookAnswers(answers);
+    saveHooks(answers);
+    setWishing(false);
   };
 
   // Once it has a name, the questions speak of the brand by its name.
@@ -131,8 +129,8 @@ export function StartHero() {
         summary: startCopy.summaryTitle[lang],
       };
   const counted = order.length - 1;
-  const hook = hookAt !== null ? hooks[hookAt] : null;
-  const screen = hook ? `hook-${hook.id}` : step;
+  const hook = wishing;
+  const screen = hook ? "wishes" : step;
 
   return (
     <section id="start" aria-labelledby="create-title" className="relative min-h-[100svh] overflow-hidden text-snow">
@@ -183,7 +181,7 @@ export function StartHero() {
                       exit={{ y: "-35%", opacity: 0 }}
                       transition={{ duration: 0.75, ease }}
                     >
-                      {hook ? hook.question[lang] : titles[step]}
+                      {hook ? hookCopy.title[lang] : titles[step]}
                     </m.h1>
                   </div>
                 </AnimatePresence>
@@ -207,7 +205,7 @@ export function StartHero() {
                         transition={{ duration: 0.35, ease }}
                       >
                         {!ready ? null : hook ? (
-                          <HookScreen id={hook.id} onAnswer={answerHook} />
+                          <WishesScreen initial={hookAnswers} onDone={doneWishing} />
                         ) : step === "brand" ? (
                           <BrandStep
                             brandName={draft.brand.name}

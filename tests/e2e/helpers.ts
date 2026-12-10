@@ -16,17 +16,17 @@ export function collectErrors(page: Page) {
 export async function openHome(page: Page, lang: Lang = "en", hash = "", opts: { hooks?: boolean } = {}) {
   await page.addInitScript((l) => localStorage.setItem("sandy-lang", l), lang);
   await page.goto(`/?debug${hash}`);
-  // Every visit opens on the yes/no questions before the form: answered here unless a test is about them
+  // Every visit opens on "What matters for your brand?" before the form: answered here unless a test is about them
   // (or opens a section by its hash).
   if (!opts.hooks && !hash) await answerHooks(page);
 }
 
-/** Answers the start screen's yes/no questions (lib/site/hooks.ts) with "yes", "yes", "not now". */
+/** Goes past "What matters for your brand?" (lib/site/hooks.ts), picking the first two wishes. */
 export async function answerHooks(page: Page) {
-  for (const [hook, yes] of [["costs", true], ["sales", true], ["night", false]] as const) {
-    const box = page.locator(`[data-hook='${hook}']`);
-    await box.waitFor({ timeout: 30_000 });
-    await box.locator("button").nth(yes ? 0 : 1).click();
-  }
+  const wishes = page.locator("[data-wishes]");
+  await wishes.waitFor({ timeout: 30_000 });
+  await page.locator("[data-wish='costs']").click();
+  await page.locator("[data-wish='sales']").click();
+  await page.locator("[data-wishes-continue]").click();
   await page.locator("#start #brand-name").waitFor({ timeout: 30_000 });
 }
