@@ -24,7 +24,7 @@ function villageRise(tl: gsap.core.Timeline, stage: HTMLElement) {
  * on below so nothing opens under it. Its words come as children. Used as the bots page's opening
  * (owner's brief, December 2026) and by the home introduction (kept, off the page).
  */
-export function ValleyOpening({ id, eager = false, continues = false, children }: { id: string; eager?: boolean; continues?: boolean; children: ReactNode }) {
+export function ValleyOpening({ id, eager = false, fadeTo, children }: { id: string; eager?: boolean; fadeTo?: string; children: ReactNode }) {
   const load = eager ? "eager" : "lazy";
   return (
     <ScrollScene id={id} length={length} timeline={villageRise} className="wwd-sky">
@@ -54,33 +54,21 @@ export function ValleyOpening({ id, eager = false, continues = false, children }
           decoding="async"
           className="absolute top-0 left-0 block h-auto w-full will-change-transform"
         />
+        {/* Into a colour of its own (the bots page: black), measured on the painting itself so
+            every screen keeps the same share of it. */}
+        {fadeTo ? (
+          <div
+            aria-hidden
+            className="absolute inset-x-0 -bottom-px h-[30%]"
+            style={{ background: `linear-gradient(transparent, color-mix(in srgb, ${fadeTo} 35%, transparent) 40%, color-mix(in srgb, ${fadeTo} 80%, transparent) 72%, ${fadeTo})` }}
+          />
+        ) : null}
       </div>
-      {/* The valley's floor melts into the ivory page that follows, unless the earth goes on under it (ValleyEarth). */}
-      {continues ? null : <div aria-hidden className="absolute inset-x-0 bottom-0 h-[16%] bg-gradient-to-b from-transparent to-ivory" />}
+      {/* The valley's floor melts into the page that follows: ivory, or a colour of its own (the bots
+          page: down into black, a long soft fall so there is no cut). */}
+      {fadeTo ? null : <div aria-hidden className="absolute inset-x-0 bottom-0 h-[16%] bg-gradient-to-b from-transparent to-ivory" />}
       {children}
     </ScrollScene>
-  );
-}
-
-/**
- * The earth under the valley (scripts/what-we-do/build-earth.py): the painting's hill carried on,
- * then soil and rock going down into black. Laid exactly like the painting's frame (same width
- * and offset), so it goes on from the painting's foot with no cut; its children stand on it.
- */
-export function ValleyEarth({ children }: { children: ReactNode }) {
-  const { earth } = media;
-  return (
-    <div className="relative -mt-px overflow-hidden" style={{ background: whatWeDo.night }}>
-      <div
-        aria-hidden
-        className="wwd-earth absolute top-0"
-        style={{ "--focus": focusX, aspectRatio: `${earth.width} / ${earth.height}` } as CSSProperties}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- a layer of a hand-built composition */}
-        <img alt="" src={earth.src} width={earth.width} height={earth.height} loading="lazy" decoding="async" className="block size-full" />
-      </div>
-      <div className="relative">{children}</div>
-    </div>
   );
 }
 

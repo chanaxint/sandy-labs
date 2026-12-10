@@ -93,10 +93,10 @@ Rules:
   components stay in `components/home/`. Contact is its own page (`/contact`), the ready-made bots too
   (`/bots`, `components/bots-page/BotsPage.tsx`, copy `lib/site/botsPage.ts`; it opens on the valley
   painting, `ValleyOpening` in `WhatWeDo.tsx`, the village rising a little with the scroll; its header is the
-  mark alone, centred, on a see-through bar over the picture, `PageHeader logoOnly`; below the painting the
-  earth goes on with no cut: `ValleyEarth` lays `earth.webp` (scripts/what-we-do/build-earth.py: the
-  village layer's hill carried on, then painterly soil, stones and rock strata down into black) exactly like
-  the painting's frame, the bots on it in light words (`BusinessBots ground`, `.on-ground`), the footer black; a first version, to be
+  mark alone, centred, on a see-through bar over the picture, `PageHeader logoOnly`; the painting's foot
+  falls softly into black (`ValleyOpening fadeTo`, a long gradient, no cut; the painted-earth version was
+  tried and dropped by the owner), the bots in light words on black (`BusinessBots ground`, `.on-ground`),
+  the footer black; a first version, to be
   designed next), and "Lower my costs" ends the start screen there instead of the brand reveal. The
   menu: Home, Build your brand, Business bots, Contact; `homeHref` sends removed sections to `/`. The journey film, its opening (IntroGate, clouds), the question
   stops, the loading screen, the progress line, CreateFlow's night-to-morning overlay and the Story

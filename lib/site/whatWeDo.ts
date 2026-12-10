@@ -9,14 +9,12 @@ export const whatWeDo = {
     valley: { src: "/media/what-we-do/valley.webp", width: 2000, height: 1250 },
     /** The village and its hill, in the same frame, the hill carried on below it. */
     village: { src: "/media/what-we-do/village.webp", width: 2000, height: 1750 },
-    /** The earth under it, from where the risen village ends down into black (scripts/what-we-do/build-earth.py). */
-    earth: { src: "/media/what-we-do/earth.webp", width: 2000, height: 1500 },
   },
   /** Scroll distance of the opening, in viewport heights (the stage stays pinned). */
   length: 1.2,
   /** How far the village rises over it, as a share of its own picture's height. */
   rise: 0.05,
-  /** The darkness the earth goes down into (and the footer under it). */
+  /** The black the bots page goes down into below the painting (and its footer). */
   night: "#070707",
   /** Where the village stands across the painting (share of its width): kept in view on narrow screens. */
   focusX: 0.55,

@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import { BusinessBots } from "@/components/ecosystem/BusinessBots";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { ValleyEarth, ValleyOpening } from "@/components/site/WhatWeDo";
+import { ValleyOpening } from "@/components/site/WhatWeDo";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { getService } from "@/lib/ecosystem/services";
@@ -36,7 +36,7 @@ export function BotsPage() {
       <PageHeader logoOnly />
       <main>
         {/* The valley painting opens the page, the village rising a little with the scroll. */}
-        <ValleyOpening id="bots-opening" eager continues>
+        <ValleyOpening id="bots-opening" eager fadeTo={whatWeDo.night}>
           <div className="absolute top-[clamp(6.5rem,17vh,11rem)] right-6 left-6 text-ink md:right-auto md:left-[clamp(1.5rem,6vw,6.5rem)] md:max-w-[46rem]">
             <h1 id="bots-page-title" data-bots-page className="display-1">
               {name ? c.titleNamed[lang].replace("{name}", name) : c.title[lang]}
@@ -53,10 +53,8 @@ export function BotsPage() {
             </div>
           </div>
         </ValleyOpening>
-        {/* Under the painting, its earth goes on down into the dark; the bots stand on it. */}
-        <ValleyEarth>
-          <BusinessBots ground="transparent" />
-        </ValleyEarth>
+        {/* Below the painting, black: the bots in light words on it. */}
+        <BusinessBots ground={whatWeDo.night} />
       </main>
       <SiteFooter ground={whatWeDo.night} />
     </div>

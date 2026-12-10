@@ -444,8 +444,7 @@ body {
 .wwd-sky {
   background: linear-gradient(90deg, #9aa5aa, #7d97ab 45%, #6286a5);
 }
-.wwd-frame,
-.wwd-earth {
+.wwd-frame {
   --w: max(100%, min(100dvh * 1.6, 100% / 0.55));
   width: var(--w);
   left: clamp(100% - var(--w), 50% - var(--focus, 0.5) * var(--w), 0px);

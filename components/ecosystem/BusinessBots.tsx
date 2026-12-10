@@ -15,7 +15,7 @@ export function BusinessBots({ ground }: { ground?: string }) {
   // On a ground of its own (the bots page: the valley's foot), light words on it.
   const on = !!ground;
   return (
-    <section aria-labelledby="bots-title" className={on ? "on-ground" : "bg-[var(--accent-soft)] text-ink"} style={on ? { background: ground } : undefined /* a colour or a gradient */}>
+    <section aria-labelledby="bots-title" className={on ? "on-ground relative -mt-[2px]" : "bg-[var(--accent-soft)] text-ink"} style={on ? { background: ground } : undefined /* a colour or a gradient */}>
       <div className="mx-auto w-full max-w-[80rem] px-6 py-[clamp(5rem,11vw,9.5rem)] md:px-10">
         <SectionHeading id="bots-title" eyebrow={c.eyebrow[lang]} title={c.title[lang]} lede={c.lede[lang]} />
         <ul className="mt-12 grid gap-x-10 md:mt-16 md:grid-cols-2">
