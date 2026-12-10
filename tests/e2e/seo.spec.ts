@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { collectErrors, openHome } from "./helpers";
+import { collectErrors } from "./helpers";
 
 /**
  * Search and sharing metadata, the legal pages and the contact form's honest state
@@ -19,11 +19,11 @@ test("robots.txt opens the public site and closes the private paths", async ({ r
   expect(body).toMatch(/Sitemap: https?:\/\/.+\/sitemap\.xml/);
 });
 
-test("the sitemap lists home and the four services, and no unpublished or private page", async ({ request }) => {
+test("the sitemap lists home, the bots, contact and the four services, and no unpublished or private page", async ({ request }) => {
   const res = await request.get("/sitemap.xml");
   expect(res.status()).toBe(200);
   const locs = [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-  expect(locs.sort()).toEqual(["/", ...services].sort());
+  expect(locs.sort()).toEqual(["/", "/bots", "/contact", ...services].sort());
   for (const path of [...legal, "/studio", "/dashboard"]) expect(locs).not.toContain(path);
 });
 
@@ -113,7 +113,8 @@ test("the footer links to the legal pages", async ({ page }) => {
 
 test("the contact form says plainly that messages can't be received yet", async ({ page }) => {
   const errors = collectErrors(page);
-  await openHome(page, "en", "#contact");
+  await page.addInitScript(() => localStorage.setItem("sandy-lang", "en"));
+  await page.goto("/contact");
   const box = page.locator("[data-contact-state]");
   await expect(box).toHaveAttribute("data-contact-state", "not-connected");
   await expect(box).toContainText("Messages can't be received here yet.");

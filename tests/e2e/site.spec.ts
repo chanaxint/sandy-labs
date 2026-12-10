@@ -19,11 +19,16 @@ test("the Studio is closed in production without its password", async ({ request
   await authed.dispose();
 });
 
-test("the home page's sections after the journey", async ({ page }) => {
+test("the home is the start screen alone; contact and the bots have their own pages", async ({ page }) => {
   const errors = collectErrors(page);
-  await openHome(page, "en", "#plans");
-  for (const id of ["introduction", "ecosystem", "plans", "platform", "about", "contact"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
-  await expect(page.locator("#plans")).toContainText("Pricing announced at launch");
+  await openHome(page, "en");
+  await expect(page.locator("main > section")).toHaveCount(1);
+  for (const id of ["introduction", "ecosystem", "plans", "platform", "about", "contact"]) await expect(page.locator(`#${id}`)).toHaveCount(0);
+  await page.goto("/contact");
+  await expect(page.locator("#contact-title")).toBeVisible();
+  await page.goto("/bots");
+  await expect(page.locator("[data-bots-page]")).toHaveText("The routine work, handed to bots.");
+  await expect(page.locator("section[aria-labelledby='bots-title'] li")).toHaveCount(8);
   expect(errors).toEqual([]);
 });
 
@@ -55,15 +60,17 @@ test("the home starts on the looping video with the first question in front", as
   expect(errors).toEqual([]);
 });
 
-test("the start flow: brand, a bundle without a website, brief, summary saved on this device", async ({ page }) => {
+test("the start flow: brand, their own need, brief, then the brand put together; saved on this device", async ({ page }) => {
   const errors = collectErrors(page);
   await openHome(page, "en");
   await expect(page.locator("#start #brand-name")).toBeVisible({ timeout: 20_000 });
   await page.locator("#brand-name").fill("Tidewater");
   await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
-  // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
-  await page.locator("[data-goal='costs']").click();
+  // "Something else", in their own words: no website, so the website steps are skipped.
+  await page.locator("[data-goal='other']").click();
+  await page.locator("#need-other").fill("More customers from Instagram");
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#dream-field").fill("A calm coastal brand for travellers.");
   await page.getByRole("button", { name: "Continue" }).click();
   // The end: the brand is put together (a percentage, their answers), then shown.
@@ -98,9 +105,9 @@ test("'I need a name': names from the answers at the end, one at a time, and the
   await page.getByRole("button", { name: "Show another" }).click();
   await expect(page.locator("[data-name-idea]")).toHaveText("Solemate");
   await page.getByRole("button", { name: "I like this name" }).click();
-  await page.waitForFunction(() => "__reveal" in window);
-  await page.evaluate(() => (window as unknown as { __reveal: { finish: () => void } }).__reveal.finish());
-  await expect(page.locator("#start h1")).toHaveText("Solemate: Preview");
+  // "Lower my costs" leads to the bots page, which knows the brand's name.
+  await expect(page).toHaveURL(/\/bots$/);
+  await expect(page.locator("[data-bots-page]")).toHaveText("Solemate's routine work, handed to bots.");
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
   expect(draft.brand).toEqual({ name: "Solemate", needsName: false });
   expect(errors).toEqual([]);
@@ -119,9 +126,8 @@ test("'I need a name' without a connected assistant says so and offers their own
   await expect(page.locator("[data-name-step='not_configured']")).toBeVisible();
   await page.locator("#own-name").fill("Stride");
   await page.getByRole("button", { name: "Use this name" }).click();
-  await page.waitForFunction(() => "__reveal" in window);
-  await page.evaluate(() => (window as unknown as { __reveal: { finish: () => void } }).__reveal.finish());
-  await expect(page.locator("#start h1")).toHaveText("Stride: Preview");
+  await expect(page).toHaveURL(/\/bots$/);
+  await expect(page.locator("[data-bots-page]")).toContainText("Stride");
 });
 
 test("the yes/no questions come first, then the form; the questions use the brand's name", async ({ page }) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig } from "motion/react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SandyMark } from "@/components/brand/SandyLogo";
 import { LangSwitch } from "@/components/ui/LangSwitch";
@@ -15,13 +16,13 @@ import { copy } from "@/lib/site/copy";
 import { createStore } from "@/lib/site/create";
 import { holdScroll, introStore, releaseScroll } from "@/lib/site/intro";
 import { home } from "@/lib/site/home";
-import { homeSections } from "@/lib/site/nav";
+import { botsHref, homeHref, homeSections } from "@/lib/site/nav";
 import { goToSection } from "@/lib/site/sections";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /**
- * The home page's chrome: "Contact us" at the top left (to the contact section), the logo's
+ * The home page's chrome: "Contact us" at the top left (to /contact), the logo's
  * mark at the top centre (back to the start) once the journey has started, and the menu
  * button at the top right. White over the film, ink over the corporate content (HomeEntry).
  */
@@ -30,6 +31,7 @@ export function SiteHeader() {
   const intro = useSyncExternalStore(introStore.subscribe, introStore.get, () => "intro" as const);
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
 
   // The menu holds the scroll while open (and gives it back only if the journey has started).
   useEffect(() => {
@@ -55,13 +57,12 @@ export function SiteHeader() {
   return (
     <>
       <header className="site-header pointer-events-none fixed inset-x-0 top-0 z-[60] text-snow transition-colors duration-300">
-        <button
-          type="button"
-          onClick={() => goToSection("contact", { smooth: true })}
+        <SmartLink
+          href={homeHref("contact")}
           className="header-link brand-shadow pointer-events-auto absolute top-[18px] left-4 flex h-[26px] items-center px-2 text-[0.82rem] tracking-[0.04em] md:top-[22px] md:left-7 md:text-[0.9rem]"
         >
           {copy.contact[lang]}
-        </button>
+        </SmartLink>
         <button
           type="button"
           data-header-mark
@@ -92,7 +93,8 @@ export function SiteHeader() {
         onGo={goTo}
         onSection={(id) => {
           setOpen(false);
-          goToSection(id);
+          // Contact and the bots have their own pages now.
+          router.push(id === "bots" ? botsHref : homeHref("contact"));
         }}
         onCreate={() => {
           setOpen(false);
@@ -157,10 +159,8 @@ function SiteMenu({
               <ul className="space-y-1">
                 {[
                   { id: "home", label: copy.homeLink[lang], go: onGo },
-                  ...homeSections
-                    .filter((x) => x.id !== "contact")
-                    .map((x) => ({ id: x.id, label: x.label[lang], go: () => onSection(x.id) })),
                   { id: "create", label: cta[lang], go: onCreate },
+                  { id: "bots", label: copy.bots[lang], go: () => onSection("bots") },
                   { id: "contact", label: homeSections.find((x) => x.id === "contact")!.label[lang], go: () => onSection("contact") },
                 ].map((item, i) => (
                   <m.li

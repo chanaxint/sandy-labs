@@ -88,8 +88,12 @@ Rules:
   the yacht video (`dreamVideo` in `lib/site/create.ts`, 1080p/720p 60 fps, AV1 + H.264) loops silently
   behind, the current step's question stands large over it and its answers sit in the glass box below
   (CreateFlow's exported steps, their own titles left out through `TitleOutside`; brand, need, website
-  kind + style with SandySites, the brief, the summary; answers are the start flow's draft). Then the
-  sections (valley introduction on). The journey film, its opening (IntroGate, clouds), the question
+  kind + style with SandySites, the brief, the summary; answers are the start flow's draft). Nothing
+  follows it: the home page is the start screen alone (owner's brief, December 2026); the old sections'
+  components stay in `components/home/`. Contact is its own page (`/contact`), the ready-made bots too
+  (`/bots`, `components/bots-page/BotsPage.tsx`, copy `lib/site/botsPage.ts`; a first version, to be
+  designed next), and "Lower my costs" ends the start screen there instead of the brand reveal. The
+  menu: Home, Build your brand, Business bots, Contact; `homeHref` sends removed sections to `/`. The journey film, its opening (IntroGate, clouds), the question
   stops, the loading screen, the progress line, CreateFlow's night-to-morning overlay and the Story
   Studio bridge are **off the page**; their code and all media stay in the repo for later use (the
   state before the change is the commit before "Home: start on the looping video"). `introStore`

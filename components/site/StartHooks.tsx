@@ -78,19 +78,24 @@ const label: Record<string, Localized> = {
 function CostsArt() {
   const { lang } = useLang();
   const still = useReducedMotion();
-  // Both rise from nothing, then the cost comes down while visibility keeps climbing.
-  const bar = (mid: number, to: number) =>
+  // First the way it is now: cost high, visibility low (rising from nothing, then a short hold);
+  // then they swap: visibility climbs while the cost comes down.
+  const bar = (now: number, to: number) =>
     still
       ? { initial: false as const, animate: { scaleY: to } }
-      : { initial: { scaleY: 0 }, animate: { scaleY: [0, mid, to] }, transition: { duration: 2.4, times: [0, 0.4, 1], ease: "easeInOut" as const, delay: 0.7 } };
+      : {
+          initial: { scaleY: 0 },
+          animate: { scaleY: [0, now, now, to] },
+          transition: { duration: 3.4, times: [0, 0.26, 0.5, 1], ease: "easeInOut" as const, delay: 0.6 },
+        };
   return (
     <svg viewBox="0 0 320 170" className="size-full" role="img" aria-label={`${label.cost[lang]} ↓ · ${label.seen[lang]} ↑`}>
       <line x1="40" y1="140" x2="280" y2="140" stroke="currentColor" strokeOpacity="0.3" />
       {/* Cost: tall, then low. */}
-      <m.rect x="85" y="40" width="52" height="100" rx="10" fill={sun} fillOpacity="0.85" style={{ originY: 1, transformBox: "fill-box" }} {...bar(0.85, 0.32)} />
+      <m.rect x="85" y="40" width="52" height="100" rx="10" fill={sun} fillOpacity="0.85" style={{ originY: 1, transformBox: "fill-box" }} {...bar(1, 0.32)} />
       {/* Visibility: low, then tall. */}
-      <m.rect x="183" y="40" width="52" height="100" rx="10" fill="currentColor" fillOpacity="0.92" style={{ originY: 1, transformBox: "fill-box" }} {...bar(0.3, 1)} />
-      <m.g initial={still ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.4, duration: 0.5 }}>
+      <m.rect x="183" y="40" width="52" height="100" rx="10" fill="currentColor" fillOpacity="0.92" style={{ originY: 1, transformBox: "fill-box" }} {...bar(0.22, 1)} />
+      <m.g initial={still ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 3.6, duration: 0.5 }}>
         <path d="M111 66 l0 26 m-8 -8 l8 8 8 -8" stroke={sun} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         {/* A small crowd over the tall bar: more people seeing the brand. Kept inside the picture (y 8 to 32). */}
         <g fill="currentColor">

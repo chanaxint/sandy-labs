@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig } from "motion/react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandStep, SiteStep, StyleStep, TitleOutside } from "@/components/site/CreateFlow";
 import { BrandReveal } from "@/components/site/BrandReveal";
@@ -13,6 +14,7 @@ import { prefersReducedMotion } from "@/lib/scroll/engine";
 import { createCopy, dreamVideo, sectors } from "@/lib/site/create";
 import { hooks, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
 import { needGoals } from "@/lib/site/goals";
+import { botsHref } from "@/lib/site/nav";
 import { nameCopy } from "@/lib/site/names";
 import {
   emptyDraft,
@@ -37,7 +39,8 @@ const ease = [0.22, 1, 0.36, 1] as const;
  * writing field used to be: 1. the brand and its industry, 2. what it needs, 3–4. the
  * website's kind and style (only with SandySites), 5. the brand in their own words, 6. for
  * "I need a name", names found from those answers (NameStep), then BrandReveal: the brand
- * put together before their eyes, its website preview behind the percentage. The steps are CreateFlow's own; the answers are its draft on this device
+ * put together before their eyes, its website preview behind the percentage ("Lower my costs"
+ * leads to the bots page instead, /bots). The steps are CreateFlow's own; the answers are its draft on this device
  * (lib/site/start.ts). Motion owns the title's and the box's change between steps.
  */
 export function StartHero() {
@@ -68,6 +71,13 @@ export function StartHero() {
   useEffect(() => {
     if (ready) saveDraft(draft);
   }, [draft, ready]);
+
+  // "Lower my costs" is the bots' work: at the end it leads to the bots page, not the brand's site.
+  const router = useRouter();
+  const toBots = ready && step === "summary" && draft.needGoal === "costs";
+  useEffect(() => {
+    if (toBots) router.push(botsHref);
+  }, [toBots, router]);
 
   const set = (patch: Partial<StartDraft>) => setDraft((d) => ({ ...d, ...patch }));
   /** The latest answers, for a move made a moment after a tap (GoalStep). */
@@ -145,7 +155,7 @@ export function StartHero() {
 
       <LazyMotion features={domMax} strict>
         <MotionConfig reducedMotion="user">
-          {ready && !hook && step === "summary" ? (
+          {ready && !hook && step === "summary" && !toBots ? (
             <div className="absolute inset-0 flex justify-center px-4 pt-24 pb-[max(2.5vh,0.75rem)]">
               <BrandReveal
                 draft={draft}

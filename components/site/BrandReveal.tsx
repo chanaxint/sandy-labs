@@ -135,7 +135,7 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
         {!ready ? (
           <m.div
             key="loading"
-            className="pointer-events-none fixed inset-0 z-10 grid place-items-center px-6"
+            className="pointer-events-none absolute inset-0 z-10 grid place-items-center px-6"
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1, ease }}
