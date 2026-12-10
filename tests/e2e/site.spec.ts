@@ -60,7 +60,7 @@ test("the start flow: brand, a bundle without a website, brief, summary saved on
   await openHome(page, "en");
   await expect(page.locator("#start #brand-name")).toBeVisible({ timeout: 20_000 });
   await page.locator("#brand-name").fill("Tidewater");
-  await page.locator('input[name="sector"]').first().check({ force: true });
+  await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
   await page.locator("[data-goal='costs']").click();
@@ -69,7 +69,8 @@ test("the start flow: brand, a bundle without a website, brief, summary saved on
   // The end: the brand is put together (a percentage, their answers), then shown.
   await expect(page.locator("#start h1")).toHaveText("Building your brand");
   await expect(page.locator("[data-reveal-line]")).toBeVisible();
-  await page.getByRole("button", { name: "Show it now" }).click();
+  await page.waitForFunction(() => "__reveal" in window);
+  await page.evaluate(() => (window as unknown as { __reveal: { finish: () => void } }).__reveal.finish());
   await expect(page.locator("[data-reveal='ready']")).toBeVisible();
   await expect(page.locator("#start h1")).toHaveText("Tidewater: Preview");
   // Only "Edit answers" stays under it.
@@ -87,7 +88,7 @@ test("'I need a name': names from the answers at the end, one at a time, and the
   );
   await openHome(page, "en");
   await page.locator("#start label.create-option", { hasText: "I need a name" }).click();
-  await page.locator('input[name="sector"]').first().check({ force: true });
+  await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
   await page.locator("[data-goal='costs']").click();
@@ -97,7 +98,8 @@ test("'I need a name': names from the answers at the end, one at a time, and the
   await page.getByRole("button", { name: "Show another" }).click();
   await expect(page.locator("[data-name-idea]")).toHaveText("Solemate");
   await page.getByRole("button", { name: "I like this name" }).click();
-  await page.getByRole("button", { name: "Show it now" }).click();
+  await page.waitForFunction(() => "__reveal" in window);
+  await page.evaluate(() => (window as unknown as { __reveal: { finish: () => void } }).__reveal.finish());
   await expect(page.locator("#start h1")).toHaveText("Solemate: Preview");
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
   expect(draft.brand).toEqual({ name: "Solemate", needsName: false });
@@ -108,7 +110,7 @@ test("'I need a name' without a connected assistant says so and offers their own
   await page.route("**/api/name-ideas", (route) => route.fulfill({ status: 503, json: { error: "not_configured" } }));
   await openHome(page, "en");
   await page.locator("#start label.create-option", { hasText: "I need a name" }).click();
-  await page.locator('input[name="sector"]').first().check({ force: true });
+  await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
   await page.locator("[data-goal='costs']").click();
@@ -117,7 +119,8 @@ test("'I need a name' without a connected assistant says so and offers their own
   await expect(page.locator("[data-name-step='not_configured']")).toBeVisible();
   await page.locator("#own-name").fill("Stride");
   await page.getByRole("button", { name: "Use this name" }).click();
-  await page.getByRole("button", { name: "Show it now" }).click();
+  await page.waitForFunction(() => "__reveal" in window);
+  await page.evaluate(() => (window as unknown as { __reveal: { finish: () => void } }).__reveal.finish());
   await expect(page.locator("#start h1")).toHaveText("Stride: Preview");
 });
 
@@ -132,7 +135,7 @@ test("the yes/no questions come first, then the form; the questions use the bran
   await page.getByRole("button", { name: "I'd love that" }).click();
   await expect(page.locator("#start h1")).toHaveText("Let's build your brand.");
   await page.locator("#brand-name").fill("Tidewater");
-  await page.locator('input[name="sector"]').first().check({ force: true });
+  await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   // The questions speak of the brand by its name.
   await expect(page.locator("#start h1")).toHaveText("What does Tidewater need?");
@@ -158,18 +161,19 @@ test("every visit starts from the first question again, with earlier answers fil
 test("'A website' in plain words brings the website steps; the end shows their site's preview", async ({ page }) => {
   await openHome(page, "en");
   await page.locator("#brand-name").fill("Tidewater");
-  await page.locator('input[name="sector"]').first().check({ force: true });
+  await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("[data-goal='website']").click();
   await expect(page.locator("#start h1")).toHaveText("What kind of website should Tidewater open with?");
-  await page.locator('input[name="site"]').first().check({ force: true });
+  await page.locator('#start label:has(input[name="site"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.locator('input[name="style"]').first().check({ force: true });
+  await page.locator('#start label:has(input[name="style"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#dream-field").fill("Linen for slow summers.");
   await page.getByRole("button", { name: "Continue" }).click();
   // The website preview is laid on the template for their kind of site, with their words.
-  await page.getByRole("button", { name: "Show it now" }).click();
+  await page.waitForFunction(() => "__reveal" in window);
+  await page.evaluate(() => (window as unknown as { __reveal: { finish: () => void } }).__reveal.finish());
   const frame = page.locator("[data-reveal='ready']");
   await expect(frame).toContainText("Tidewater");
   await expect(frame).toContainText("Linen for slow summers.");

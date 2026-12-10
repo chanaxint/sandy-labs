@@ -81,15 +81,17 @@ export const createCopy = {
   otherPlaceholder: { en: "Write it here…", tr: "Buraya yazın…" },
 } satisfies Record<string, Copy | Copy[]>;
 
-/** The industries of the first step (the brand) ("other" opens a field to write one in). */
+/**
+ * The industries of the first step (the brand) ("other" opens a field to write one in). Kept
+ * short so the step fits without scrolling (owner's brief); anything else is written under "Other".
+ * `sitesFor` still knows "real-estate" and "tech" for answers saved before.
+ */
 export const sectors: { id: string; label: Copy }[] = [
   { id: "fashion", label: { en: "Fashion & Apparel", tr: "Moda & Giyim" } },
   { id: "beauty", label: { en: "Beauty & Cosmetics", tr: "Güzellik & Kozmetik" } },
   { id: "health", label: { en: "Health & Wellness", tr: "Sağlık & Wellness" } },
   { id: "food", label: { en: "Restaurant & Café", tr: "Restoran & Kafe" } },
   { id: "ecommerce", label: { en: "E-commerce", tr: "E-ticaret" } },
-  { id: "real-estate", label: { en: "Real Estate", tr: "Gayrimenkul" } },
-  { id: "tech", label: { en: "Technology & SaaS", tr: "Teknoloji & SaaS" } },
   { id: "other", label: { en: "Other", tr: "Diğer" } },
 ];
 

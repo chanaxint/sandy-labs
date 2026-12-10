@@ -106,7 +106,8 @@ Rules:
   Once named, the questions call the brand by its name. The end is no summary but `BrandReveal`
   (components/site/BrandReveal.tsx, copy and templates in `lib/site/preview.ts`), about a minute long
   (owner's brief): over the video alone, centred, a percentage filling while their own answers pass as
-  lines ("Almost ready" near the end, a quiet "Show it now" skips); nothing behind until 88%, then the
+  lines ("Almost ready" near the end; no skip, by the owner's choice; tests finish it with the test hook
+  `window.__reveal.finish()`); nothing behind until 88%, then the
   brand's website comes in out of a blur (`SitePreview.tsx`: one template per kind of site, dressed in
   the chosen style, the industry's words, their name and first sentence; no photos, no prices); with no
   website asked for, a brand board (mark, name, colours, type). Then it stands alone, scrollable, with

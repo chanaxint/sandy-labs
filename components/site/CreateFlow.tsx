@@ -356,7 +356,7 @@ export function BrandStep({
 
       <fieldset className="mt-6">
         <legend className="mb-4 text-[1.02rem] text-snow/90">{t.question[lang]}</legend>
-        <div className="grid grid-cols-2 gap-2 md:gap-2.5">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5">
           {sectors.map((s) => {
             const radio = (
               <input
@@ -603,7 +603,7 @@ export function StyleStep({
 
       <fieldset className="mt-5">
         <legend className="sr-only">{t.styleTitle[lang]}</legend>
-        <div className="create-styles grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5">
+        <div className="create-styles grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5 lg:grid-cols-5">
           {designStyles.map((d) => (
             <label key={d.id} className="create-option create-style">
               <input

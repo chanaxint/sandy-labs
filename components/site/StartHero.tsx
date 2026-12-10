@@ -125,7 +125,7 @@ export function StartHero() {
   const screen = hook ? `hook-${hook.id}` : step;
 
   return (
-    <section id="start" aria-labelledby="create-title" className="relative h-[100svh] min-h-[40rem] overflow-hidden text-snow">
+    <section id="start" aria-labelledby="create-title" className="relative min-h-[100svh] overflow-hidden text-snow">
       {/* Silent, looping, 60 fps; a still of its first frame with reduced motion. */}
       <video
         aria-hidden
@@ -157,7 +157,7 @@ export function StartHero() {
               />
             </div>
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-[clamp(1.25rem,3.5vh,2.5rem)] px-4 pt-24 pb-[max(4vh,1rem)]">
+            <div className="relative flex min-h-[100svh] flex-col items-center justify-center gap-[clamp(0.9rem,2.6vh,2.5rem)] px-4 pt-20 pb-[max(3vh,0.75rem)] md:pt-24">
               <div className="w-[min(60rem,100%)] text-center">
                 <p className="mb-3 h-5 text-[0.74rem] font-medium tracking-[0.16em] text-snow/75 uppercase">
                   {ready && !hook && step !== "summary" ? startCopy.progress[lang].replace("{n}", String(at + 1)).replace("{total}", String(counted)) : ""}
@@ -185,7 +185,8 @@ export function StartHero() {
                 animate={{ opacity: ready ? 1 : 0, y: ready ? 0 : 18 }}
                 transition={{ duration: 0.7, ease, delay: 0.3 }}
               >
-                <div data-lenis-prevent className="start-box-scroll max-h-[min(64svh,40rem)] overflow-y-auto p-4 md:p-6">
+                {/* No scrolling inside the box (owner's brief): it grows to fit its step. */}
+              <div className="start-box p-4 md:p-6">
                   <TitleOutside.Provider value={true}>
                     <AnimatePresence mode="wait" initial={false}>
                       <m.div

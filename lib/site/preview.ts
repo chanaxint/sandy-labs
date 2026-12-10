@@ -20,7 +20,6 @@ export const revealCopy = {
   almost: { en: "Almost ready…", tr: "Neredeyse hazır…" },
   ready: { en: "Ready.", tr: "Hazır." },
   readyTitle: { en: "Your brand is ready.", tr: "Markanız hazır." },
-  showNow: { en: "Show it now", tr: "Hemen göster" },
   preview: { en: "Preview", tr: "Önizleme" },
   brandBoard: { en: "Your brand", tr: "Markanız" },
   palette: { en: "Colours", tr: "Renkler" },

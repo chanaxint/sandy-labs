@@ -109,14 +109,15 @@ test("the start flow's end is honest about saving to an account", async ({ page 
   await openHome(page, "en");
   await expect(page.locator("#start #brand-name")).toBeVisible({ timeout: 20_000 });
   await page.locator("#brand-name").fill("Tidewater");
-  await page.locator('input[name="sector"]').first().check({ force: true });
+  await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
   await page.locator("[data-goal='costs']").click();
   await page.locator("#dream-field").fill("A calm coastal brand for travellers.");
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await page.getByRole("button", { name: "Show it now" }).click();
+  await page.waitForFunction(() => "__reveal" in window);
+  await page.evaluate(() => (window as unknown as { __reveal: { finish: () => void } }).__reveal.finish());
   await expect(page.locator("[data-reveal='ready']")).toBeVisible();
   // While accounts aren't connected, nothing offers to save to one.
   await expect(page.locator("[data-save-account]")).toHaveCount(0);

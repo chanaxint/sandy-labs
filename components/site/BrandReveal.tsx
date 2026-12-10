@@ -13,6 +13,9 @@ import { startCopy, type StartDraft } from "@/lib/site/start";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+/** As in JourneyDebug: on in development or a build with NEXT_PUBLIC_TEST_HOOKS=1, dropped otherwise. */
+const testHooksEnabled = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_TEST_HOOKS === "1";
+
 /** How long the brand takes to be put together (seconds), and from where the preview comes in. */
 const DURATION = 60;
 const DURATION_REDUCED = 8;
@@ -70,6 +73,8 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
       onComplete: () => setDone(true),
     });
     run.current = a;
+    // Tests only (development or a build with test hooks): finish at once instead of waiting a minute.
+    if (testHooksEnabled) (window as unknown as { __reveal?: { finish: () => void } }).__reveal = { finish: () => a.complete() };
     return () => a.stop();
     // Runs once per visit to the end: the lines are read as they were on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -142,13 +147,6 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
                   </m.p>
                 </AnimatePresence>
               </div>
-              <button
-                type="button"
-                onClick={() => run.current?.complete()}
-                className="mt-4 rounded-full px-3 py-2 text-[0.8rem] text-snow/55 underline-offset-4 transition-colors hover:text-snow hover:underline"
-              >
-                {t.showNow[lang]}
-              </button>
             </div>
           </m.div>
         ) : null}
