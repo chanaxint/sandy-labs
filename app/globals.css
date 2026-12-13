@@ -1368,6 +1368,26 @@ html.create-mode [data-shooting-stars] {
   }
 }
 
+/* The bots page's packages: a card lifts a little under the pointer. */
+.bot-package {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+@media (hover: hover) {
+  .bot-package:hover {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot-package {
+    transition: none;
+  }
+  .bot-package:hover {
+    transform: none;
+  }
+}
+
 /* On the valley's ground (the bots page below its painting): the quiet colours turn light. */
 .on-ground {
   color: var(--color-snow);

@@ -19,8 +19,8 @@ export const storyCopy = {
   get: { en: "You get", tr: "Siz alırsınız" },
   closing: { en: "Which load should come off your shoulders first?", tr: "Hangi yük ilk sizin omzunuzdan alınsın?" },
   closingNote: {
-    en: "Pick one; we set it up together, with your own documents.",
-    tr: "Birini seçmeniz yeter; sizin belgelerinizle birlikte kuralım.",
+    en: "Pick a set; we set it up together, with your own documents.",
+    tr: "Bir set seçin; sizin belgelerinizle birlikte kuralım.",
   },
 } satisfies Record<string, Localized>;
 

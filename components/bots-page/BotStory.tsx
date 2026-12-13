@@ -2,6 +2,7 @@
 
 import { useGSAP } from "@gsap/react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { BotPackages } from "@/components/bots-page/BotPackages";
 import { ScrollScene } from "@/components/scroll/ScrollScene";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { businessBots, type BusinessBot } from "@/lib/ecosystem/bots";
@@ -30,10 +31,14 @@ export function BotStory() {
   const { lang } = useLang();
   // The work they said eats their time ("Lower my costs", on this device): those bots come first.
   const [picked, setPicked] = useState<string[]>([]);
+  const [ownWork, setOwnWork] = useState("");
   useEffect(() => {
-    const t = loadDraft().tasks ?? [];
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    const d = loadDraft();
+    const t = d.tasks ?? [];
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (t.length) setPicked(t);
+    if (t.includes("other")) setOwnWork(d.tasksOther ?? "");
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
   useEffect(() => {
     if (picked.length) ScrollTrigger.refresh();
@@ -47,7 +52,7 @@ export function BotStory() {
           <BotScene key={bot.id} bot={bot} lang={lang} flip={i % 2 === 1} mine={picked.includes(bot.id)} />
         ))}
       </div>
-      <Closing lang={lang} />
+      <Closing lang={lang} picked={picked} ownWork={ownWork} />
     </div>
   );
 }
@@ -151,7 +156,8 @@ function BotScene({ bot, lang, flip, mine }: { bot: BusinessBot; lang: Lang; fli
   );
 }
 
-function Closing({ lang }: { lang: Lang }) {
+/** The closing question, answered by the packages (BotPackages) under it. */
+function Closing({ lang, picked, ownWork }: { lang: Lang; picked: string[]; ownWork: string }) {
   const ref = useRef<HTMLElement>(null);
   useProgress(ref, "top 90%", 0.7);
   return (
@@ -162,12 +168,12 @@ function Closing({ lang }: { lang: Lang }) {
       <p className="lede mx-auto mt-6 max-w-[34rem]" style={fadeUp(0.2, 0.7)}>
         {c.closingNote[lang]}
       </p>
-      <div className="mt-10 flex flex-wrap justify-center gap-3" style={fadeUp(0.35, 0.85)}>
-        <SmartLink href={homeHref("contact")} className="btn rounded-full bg-snow px-7 py-3.5 text-[#0b0b0b] transition-colors hover:bg-white">
-          {lang === "tr" ? "Bize ulaşın" : "Talk to us"}
-          <span aria-hidden> →</span>
+      <BotPackages picked={picked} ownWork={ownWork} lang={lang} />
+      <div className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[0.95rem]">
+        <SmartLink href={homeHref("contact")} className="text-snow/75 underline-offset-4 transition-colors hover:text-snow hover:underline">
+          {lang === "tr" ? "Sorunuz mu var? Bize ulaşın" : "A question? Talk to us"}
         </SmartLink>
-        <SmartLink href="/" className="btn rounded-full border border-snow/30 px-7 py-3.5 text-snow transition-colors hover:border-snow">
+        <SmartLink href="/" className="text-snow/75 underline-offset-4 transition-colors hover:text-snow hover:underline">
           {lang === "tr" ? "Cevapları düzenle" : "Edit answers"}
         </SmartLink>
       </div>

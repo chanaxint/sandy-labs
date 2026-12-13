@@ -148,6 +148,7 @@ export const home = {
         en: "Thank you. Your message has reached us, and we will reply by e-mail.",
         tr: "Teşekkürler. Mesajın bize ulaştı; e-postayla yanıt vereceğiz.",
       },
+      request: { en: "You're asking about", tr: "Talebiniz" },
       notConnected: {
         status: { en: "Not connected yet", tr: "Henüz bağlı değil" },
         title: { en: "Messages can't be received here yet.", tr: "Buradan henüz mesaj alınamıyor." },

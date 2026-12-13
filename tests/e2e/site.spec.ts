@@ -40,6 +40,29 @@ test("the four service pages open, and nothing else", async ({ page }) => {
   expect((await page.goto("/nope"))?.status()).toBe(404);
 });
 
+test("the bots page's packages: the set that fits their picks stands out; starting writes it into the contact page", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    const draft = { v: 1, savedAt: "", brand: { name: "Tidewater", needsName: false }, sector: null, sectorOther: "", choice: null, site: null, style: null, brief: "", finished: true, tasks: ["invoices", "collections", "other"], tasksOther: "Matching bank payments to orders" };
+    localStorage.setItem("sandy-start-draft", JSON.stringify(draft));
+    localStorage.setItem("sandy-lang", "en");
+  });
+  await page.goto("/bots");
+  const packs = page.locator("[data-bot-packages]");
+  await expect(packs.locator("[data-bot-package]")).toHaveCount(5);
+  // Invoices and collections both sit in "Money matters": that set fits.
+  await expect(packs.locator("[data-fits]")).toHaveAttribute("data-bot-package", "money");
+  await expect(packs.locator("[data-bot-package='money']")).toContainText("Pricing announced at launch");
+  // Their own work: a bot built for it, priced separately.
+  await expect(packs.locator("[data-own-work]")).toContainText("Matching bank payments to orders");
+  await packs.locator("[data-start-package='money']").click();
+  await expect(page).toHaveURL(/\/contact\?topic=flow&about=/);
+  await expect(page.locator("[data-contact-request]")).toContainText('I\'d like to start with the "Money matters" set: Invoice reader, Collections tracker');
+  expect(errors).toEqual([]);
+});
+
 test("SandyFlow lists the business bots; the other service pages do not", async ({ page }) => {
   await page.goto("/flow");
   const bots = page.locator("section[aria-labelledby='bots-title']");

@@ -111,7 +111,12 @@ Rules:
   tried and dropped by the owner), below it the bots' story on black (`components/bots-page/BotStory.tsx`, words in
   `lib/site/botStories.ts`): an opening sentence lit word by word on a pinned stage, then a scene per bot (an
   emotional headline over the plain facts, beside a small picture of its input turning into its output),
-  and a closing question; every scene is driven by one `--p` (0→1) written by a scrubbed scroll scene and
+  and a closing question answered by the packages under it (`BotPackages.tsx`, `lib/site/botPackages.ts`: sets by
+  the work they take off, "Money matters", "Customers & team", "Sales & growth", "All eight", each led by a
+  feeling; the set holding the work picked on the start screen stands out; a wide card for a bot built for them,
+  priced separately; prices "announced at launch"; "Let's start with this set" opens /contact with `?topic=flow&about=`
+  written into the form, or shown under the not-connected notice; the automatic setup of
+  docs/business-bots-platform.md replaces that once accounts and the bot engine exist); every scene is driven by one `--p` (0→1) written by a scrubbed scroll scene and
   read in CSS (`ramp`), finished at once with reduced motion; the footer black; a first version, to be
   designed next), and picking automation alone ends the start screen there instead of the brand reveal. The
   menu: Home, Build your brand, Business bots, Contact; `homeHref` sends removed sections to `/`. The journey film, its IntroGate, the question

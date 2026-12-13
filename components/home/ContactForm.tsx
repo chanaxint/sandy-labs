@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { sendContactMessage } from "@/app/actions/contact";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -20,6 +20,7 @@ const privacyRoute = "/legal/privacy";
 export function ContactForm({ ready }: { ready: boolean }) {
   const { lang } = useLang();
   const c = home.contact.form;
+  const request = useRequest();
 
   if (!ready) {
     return (
@@ -30,13 +31,44 @@ export function ContactForm({ ready }: { ready: boolean }) {
         </p>
         <p className="display-3 mt-4">{c.notConnected.title[lang]}</p>
         <p className="mt-3 max-w-[36rem] leading-relaxed text-ink/75">{c.notConnected.note[lang]}</p>
+        {request ? <RequestNote about={request.about} /> : null}
       </div>
     );
   }
-  return <ConnectedForm />;
+  // Remounted once the request is read, so it fills the fields.
+  return <ConnectedForm key={request ? "request" : "plain"} request={request} />;
 }
 
-function ConnectedForm() {
+type Request = { topic: string; about: string };
+
+/**
+ * What a link asked about (the bots page's "Let's start with this set": `?topic=flow&about=…`):
+ * read once on the client, the topic only if it is one of the form's.
+ */
+function useRequest(): Request | null {
+  const [request, setRequest] = useState<Request | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const about = (q.get("about") ?? "").trim().slice(0, 600);
+    const topic = q.get("topic") ?? "";
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the URL once on mount
+    if (about) setRequest({ about, topic: (contactTopics as readonly string[]).includes(topic) ? topic : "" });
+  }, []);
+  return request;
+}
+
+/** The request, shown as it was asked (in both states of the form). */
+function RequestNote({ about }: { about: string }) {
+  const { lang } = useLang();
+  return (
+    <p data-contact-request className="mt-5 rounded-xl border border-ink/15 bg-ivory px-4 py-3 text-[0.95rem] leading-relaxed text-ink/85">
+      <span className="text-stone">{home.contact.form.request[lang]}: </span>
+      {about}
+    </p>
+  );
+}
+
+function ConnectedForm({ request }: { request: Request | null }) {
   const { lang } = useLang();
   const c = home.contact.form;
   const [state, action] = useActionState<ContactState, FormData>(sendContactMessage, { status: "idle" });
@@ -95,7 +127,7 @@ function ConnectedForm() {
           <label htmlFor={`${id}-topic`} className="text-[0.9rem] text-ink/80">
             {c.topic[lang]}
           </label>
-          <select id={`${id}-topic`} name="topic" className="field" required defaultValue="" {...aria("topic")}>
+          <select id={`${id}-topic`} name="topic" className="field" required defaultValue={request?.topic ?? ""} {...aria("topic")}>
             <option value="" disabled>
               {c.topicChoose[lang]}
             </option>
@@ -112,7 +144,7 @@ function ConnectedForm() {
         <label htmlFor={`${id}-message`} className="text-[0.9rem] text-ink/80">
           {c.message[lang]}
         </label>
-        <textarea id={`${id}-message`} name="message" rows={5} className="field" required minLength={contactLimits.messageMin} maxLength={contactLimits.message} {...aria("message")} />
+        <textarea id={`${id}-message`} name="message" rows={5} defaultValue={request?.about} className="field" required minLength={contactLimits.messageMin} maxLength={contactLimits.message} {...aria("message")} />
         {err("message")}
       </div>
       <div className="grid gap-2">
