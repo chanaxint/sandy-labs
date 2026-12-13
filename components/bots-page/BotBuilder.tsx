@@ -10,14 +10,15 @@ type Lang = "en" | "tr";
 const sun = "#f2c18d";
 
 /**
- * "Build your own set" (owner's brief, December 2026): a card standing beside the sets, every
+ * "Build your own set" (owner's brief, December 2026): a card standing beside the sets (it
+ * stands out when their picks spread over several sets), every
  * ready-made bot as a toggle row, the ones picked on the start screen already in, a live count,
  * and "Start with my set" to the contact page with exactly those bots written in. Until they
  * touch a toggle the set follows `picked` (it loads after the first render). No price: "Pricing
  * announced at launch". Rows come in one after another with the card (CSS, `.bot-row`); a
  * ticked mark pops and the count bumps (CSS keyframes, keyed so they play on each change).
  */
-export function BotBuilder({ picked, lang, index }: { picked: string[]; lang: Lang; index: number }) {
+export function BotBuilder({ picked, lang, index, fits = false }: { picked: string[]; lang: Lang; index: number; fits?: boolean }) {
   const [own, setOwn] = useState<string[] | null>(null);
   const chosen = own ?? picked.filter((t) => businessBots.some((b) => b.id === t));
   const toggle = (id: string) =>
@@ -27,9 +28,16 @@ export function BotBuilder({ picked, lang, index }: { picked: string[]; lang: La
   return (
     <article
       data-bot-package="own"
-      className="bot-package relative flex flex-col rounded-[1.75rem] border border-dashed border-[#f2c18d]/45 bg-[#f2c18d]/[0.035] p-6 xl:p-5"
+      data-fits={fits || undefined}
+      className={`bot-package relative flex flex-col rounded-[1.75rem] border p-6 xl:p-5 ${fits ? "border-[#f2c18d] bg-[#f2c18d]/[0.07]" : "border-dashed border-[#f2c18d]/45 bg-[#f2c18d]/[0.035]"}`}
       style={{ "--i": index } as CSSProperties}
     >
+      {/* Their picks spread over several sets: this card already holds them all. */}
+      {fits ? (
+        <span className="absolute -top-3 left-6 rounded-full px-3 py-1 text-[0.72rem] whitespace-nowrap text-[#1a140c]" style={{ background: sun }}>
+          {c.fits[lang]}
+        </span>
+      ) : null}
       <p className="text-[0.78rem] tracking-[0.16em] text-[#f2c18d]/85 uppercase">{c.build[lang]}</p>
       <h3 className="mt-4 font-serif text-[1.65rem] leading-[1.12] text-snow">{c.buildFeeling[lang]}</h3>
       <p className="mt-3 text-[0.85rem] leading-snug text-snow/60">{c.buildHint[lang]}</p>

@@ -29,12 +29,6 @@ export const botPackages: BotPackage[] = [
     feeling: { en: "Time to sell, not to write.", tr: "Yazmaya değil, satmaya vakit kalsın." },
     bots: ["products", "grants", "reports"],
   },
-  {
-    id: "all",
-    name: { en: "All eight", tr: "Hepsi bir arada" },
-    feeling: { en: "The whole back office, working while you sleep.", tr: "Bütün arka ofis, siz uyurken çalışsın." },
-    bots: businessBots.map((b) => b.id),
-  },
 ];
 
 export const botPackagesCopy = {
@@ -93,10 +87,13 @@ export function customMessage(work: string, lang: "en" | "tr"): string {
   return w ? `I'd like a bot built for this work: ${w}` : "I'd like a bot built for my business. The work: ";
 }
 
-/** The smallest set holding all the work they picked; "all" when it spreads over several. */
+/**
+ * The smallest set holding all the work they picked; null when none holds it all (their own
+ * set, already holding their picks, stands out then: BotPackages).
+ */
 export function bestFit(picked: string[]): string | null {
   const ready = picked.filter((t) => businessBots.some((b) => b.id === t));
   if (!ready.length) return null;
   const fits = botPackages.filter((p) => ready.every((t) => p.bots.includes(t))).sort((a, b) => a.bots.length - b.bots.length);
-  return fits[0]?.id ?? "all";
+  return fits[0]?.id ?? null;
 }

@@ -51,7 +51,7 @@ test("the bots page's packages: the set that fits their picks stands out; starti
   });
   await page.goto("/bots");
   const packs = page.locator("[data-bot-packages]");
-  await expect(packs.locator("[data-bot-package]")).toHaveCount(6);
+  await expect(packs.locator("[data-bot-package]")).toHaveCount(5);
   // Invoices and collections both sit in "Money matters": that set fits.
   await expect(packs.locator("[data-fits]")).toHaveAttribute("data-bot-package", "money");
   await expect(packs.locator("[data-bot-package='money']")).toContainText("Pricing announced at launch");

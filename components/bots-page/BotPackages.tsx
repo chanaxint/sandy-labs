@@ -43,7 +43,7 @@ export function BotPackages({ picked, ownWork, lang }: { picked: string[]; ownWo
       ref={ref}
       data-bot-packages
       data-in={seen || undefined}
-      className="mx-auto mt-14 grid max-w-[80rem] gap-4 text-left md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+      className="mx-auto mt-14 grid max-w-[80rem] gap-4 text-left md:grid-cols-2 xl:grid-cols-4"
     >
       {botPackages.map((p, i) => {
         const on = p.id === fit;
@@ -95,12 +95,12 @@ export function BotPackages({ picked, ownWork, lang }: { picked: string[]; ownWo
       })}
 
       {/* Their own set from the ready-made bots: a card standing beside the sets. */}
-      <BotBuilder picked={picked} lang={lang} index={botPackages.length} />
+      <BotBuilder picked={picked} lang={lang} index={botPackages.length} fits={!fit && picked.some((t) => businessBots.some((b) => b.id === t))} />
 
       {/* A bot built for them: wide, last. */}
       <article
         data-bot-package="custom"
-        className="bot-package flex flex-col gap-6 rounded-[1.75rem] border border-dashed border-snow/25 p-6 md:col-span-2 md:flex-row md:items-center md:justify-between lg:col-span-3 xl:col-span-5"
+        className="bot-package flex flex-col gap-6 rounded-[1.75rem] border border-dashed border-snow/25 p-6 md:col-span-2 md:flex-row md:items-center md:justify-between xl:col-span-4"
         style={{ "--i": botPackages.length + 1 } as CSSProperties}
       >
         <div className="max-w-[40rem]">
@@ -122,7 +122,7 @@ export function BotPackages({ picked, ownWork, lang }: { picked: string[]; ownWo
           <span aria-hidden>→</span>
         </Link>
       </article>
-      <p className="text-center text-[0.85rem] text-snow/55 md:col-span-2 lg:col-span-3 xl:col-span-5">{c.setup[lang]}</p>
+      <p className="text-center text-[0.85rem] text-snow/55 md:col-span-2 xl:col-span-4">{c.setup[lang]}</p>
     </div>
   );
 }

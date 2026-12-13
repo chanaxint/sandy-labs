@@ -138,7 +138,7 @@ export function HomeOpening() {
     else next.addEventListener("playing", cut, { once: true });
     // It sets off slowly from the building and gathers to its own pace.
     next.playbackRate = openingMedia.fromRate;
-    gsap.to(next, { playbackRate: 1, duration: openingMedia.setOffSeconds, ease: "power2.in" });
+    if (openingMedia.fromRate < 1) gsap.to(next, { playbackRate: 1, duration: openingMedia.setOffSeconds, ease: "power2.in" });
     next.play().catch(cut);
     // Never wait long on a video that won't play.
     window.setTimeout(cut, 1500);

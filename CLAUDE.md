@@ -89,8 +89,8 @@ Rules:
   (the first frame of the owner's video, `design/opening/clouds-to-building-source.mp4`) and "Get started"
   (`copy.getStarted`). Pressed, the mark flies to the header and the camera dives through the clouds onto the
   building and on into the start video as one shot, no cut and no dissolve (owner's brief): 1.4 s, from rest,
-  speeding up to the start video's own pace (optical flow); over its last 0.55 s the page slows it (to 0.3×) onto
-  the building, holds 1 s, and the start video sets off from 0.2× to its pace over 1.6 s (`openingMedia`, owner's brief), optical-flow in-betweens into its first frame, which
+  speeding up to the start video's own pace (optical flow); over its last 0.3 s the page slows it (to 0.5×) onto
+  the building, pauses 0.35 s, and the start video goes on at full speed (`openingMedia`, owner's brief), optical-flow in-betweens into its first frame, which
   is the clip's last (`scripts/opening/descent.py`; frames upscaled to 4K with Real-ESRGAN, `upscale.py`; built by
   `build-clouds.sh`, which needs the `create-video-2` release video for that frame; 2160p for large or
   high-density screens, easing to 1080p sharpness at the join, 1080p, 720p on phones). StartHero's video
@@ -113,9 +113,9 @@ Rules:
   `lib/site/botStories.ts`): an opening sentence lit word by word on a pinned stage, then a scene per bot (an
   emotional headline over the plain facts, beside a small picture of its input turning into its output),
   and a closing question answered by the packages under it (`BotPackages.tsx`, `lib/site/botPackages.ts`: sets by
-  the work they take off, "Money matters", "Customers & team", "Sales & growth", "All eight", each led by a
-  feeling; the set holding the work picked on the start screen stands out; "Build your own set" (`BotBuilder.tsx`, a fifth card standing beside
-  the sets: every bot as a toggle row, their picks already in, a count, "Start with my set"); the cards come in one
+  the work they take off, "Money matters", "Customers & team", "Sales & growth" ("All eight" removed by the owner), each led by a
+  feeling; the set holding the work picked on the start screen stands out; "Build your own set" (`BotBuilder.tsx`, a card standing beside
+  the sets, standing out when their picks spread over several sets: every bot as a toggle row, their picks already in, a count, "Start with my set"); the cards come in one
   after another when the row is reached (`data-in`, CSS `pack-in`); a wide card for a bot built for them,
   priced separately; prices "announced at launch"; "Let's start with this set" opens /contact with `?topic=flow&about=`
   written into the form, or shown under the not-connected notice; the automatic setup of
