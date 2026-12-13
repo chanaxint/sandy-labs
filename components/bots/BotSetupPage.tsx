@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SetupFlow } from "@/components/bots/SetupFlow";
 import { combineSetups, join } from "@/lib/bots/setup/combine";
-import { handoffCopy as c, keepEach, savedEach, setupMessage } from "@/lib/bots/setup/handoff";
+import { fromStart, greetCopy as g, handoffCopy as c, keepEach, savedEach, setupMessage } from "@/lib/bots/setup/handoff";
+import { sectorOptions } from "@/lib/bots/setup/shared";
 import { startHref } from "@/lib/site/botPackages";
 import { getService } from "@/lib/ecosystem/services";
 import { useLang } from "@/lib/i18n/lang";
@@ -20,7 +21,26 @@ import type { Answers } from "@/lib/bots/setup/types";
  */
 export function BotSetupPage({ bots }: { bots: string[] }) {
   const { lang } = useLang();
-  const setup = useMemo(() => combineSetups(bots), [bots]);
+  /** What the start screen already told us (name, industry), read once on the client. */
+  const [start, setStart] = useState<Answers | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage, client only
+    setStart(fromStart(loadDraft()));
+  }, []);
+  const base = useMemo(() => combineSetups(bots), [bots]);
+  // Once named, the flow speaks of the brand by its name: the business questions sit under it.
+  const name = typeof start?.name === "string" ? start.name : "";
+  const setup = useMemo(
+    () =>
+      name
+        ? {
+            ...base,
+            intro: { ...base.intro, title: { en: `Let's set up ${name}'s bots.`, tr: `${name} için botlarınızı kuralım.` } },
+            questions: base.questions.map((q) => (q.group?.en === "Your business" ? { ...q, group: { en: name, tr: name } } : q)),
+          }
+        : base,
+    [base, name],
+  );
   const accent = getService("flow")?.accent ?? { base: "#4b6f8c", soft: "#dfe7ee" };
 
   if (!setup.bots.length) {
@@ -36,14 +56,17 @@ export function BotSetupPage({ bots }: { bots: string[] }) {
     );
   }
 
-  const seed = (): Answers => {
-    const a = join(setup.bots, savedEach(setup.bots));
-    const brand = loadDraft().brand?.name?.trim();
-    return !a.name && brand ? { ...a, name: brand } : a;
-  };
+  const seed = (): Answers => ({ ...(start ?? {}), ...join(setup.bots, savedEach(setup.bots)) });
+  const known = Object.keys(start ?? {});
+
+  // Wait for the start screen's answers, so the flow starts from them.
+  if (!start) return <main className="min-h-dvh bg-[#0a1624]" />;
 
   return (
     <SetupFlow
+      dream
+      known={known}
+      greeting={(a) => <Greeting answers={a} known={known} />}
       setup={setup}
       accent={accent}
       exitHref="/bots"
@@ -68,5 +91,35 @@ export function BotSetupPage({ bots }: { bots: string[] }) {
         </div>
       )}
     />
+  );
+}
+
+/** On the first screen: what the start screen already told us, so it isn't asked again. */
+function Greeting({ answers, known }: { answers: Answers; known: string[] }) {
+  const { lang } = useLang();
+  const facts = known
+    .filter((k) => typeof answers[k] === "string" && (answers[k] as string).trim())
+    .map((k) => {
+      const v = answers[k] as string;
+      if (k === "name") return { k, label: g.nameLabel[lang], value: v };
+      return { k, label: g.sectorLabel[lang], value: sectorOptions.find((o) => o.id === v)?.label[lang] ?? v };
+    });
+  if (!facts.length) return null;
+  return (
+    <div data-setup-known className="mt-6 max-w-[36rem]">
+      <p className="text-ink/75">{g.known[lang]}</p>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {facts.map((f, i) => (
+          <li
+            key={f.k}
+            className="pick-in rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-1.5 text-[0.95rem]"
+            style={{ "--i": i + 2 } as React.CSSProperties}
+          >
+            <span className="text-ink/75">{f.label}:</span> {f.value}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-ink/75">{g.rest[lang]}</p>
+    </div>
   );
 }

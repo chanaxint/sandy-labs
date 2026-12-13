@@ -51,3 +51,29 @@ export function setupMessage(bots: string[], a: Answers, lang: "en" | "tr"): str
       : `I've set up my bots: ${names}.${who ? ` Business: ${who}.` : ""} My answers are saved on my device; could you get back to me to switch them on?`;
   return text.slice(0, 600);
 }
+
+/** The start screen's industries (lib/site/create.ts) in the setup's words (shared.ts). */
+const sectorFromStart: Record<string, string> = { fashion: "retail", beauty: "beauty", health: "clinic", food: "food", ecommerce: "retail" };
+
+/**
+ * What the start screen already told us (lib/site/start.ts draft): the brand's name and its
+ * industry ("other" in their own words). These are not asked again; the review still lists
+ * them, with Edit.
+ */
+export function fromStart(d: { brand?: { name?: string }; sector?: string | null; sectorOther?: string }): Answers {
+  const out: Answers = {};
+  const name = d.brand?.name?.trim();
+  if (name) out.name = name;
+  const sector = d.sector === "other" ? d.sectorOther?.trim() : d.sector ? sectorFromStart[d.sector] : "";
+  if (sector) out.sector = sector;
+  return out;
+}
+
+export const greetCopy = {
+  hello: { en: "Hello, {name}.", tr: "Merhaba {name}." },
+  helloAnon: { en: "Hello.", tr: "Merhaba." },
+  known: { en: "From your first answers we already know:", tr: "İlk cevaplarınızdan bunları biliyoruz:" },
+  nameLabel: { en: "Name", tr: "Ad" },
+  sectorLabel: { en: "Industry", tr: "Sektör" },
+  rest: { en: "So we won't ask them again.", tr: "Onları tekrar sormayacağız." },
+} satisfies Record<string, Localized>;

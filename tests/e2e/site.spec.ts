@@ -69,11 +69,11 @@ test("the bots page's packages: the set that fits their picks stands out; starti
   await expect(own.locator("a[data-start-package='own']")).toHaveCount(0);
   await packs.locator("[data-start-package='money']").click();
   await expect(page).toHaveURL(/\/bots\/setup\?bots=invoices%2Ccollections%2Cquotes%2Creports/);
-  await expect(page.locator("h1")).toHaveText("Let's set up your bots.");
+  await expect(page.locator("h1")).toHaveText("Let's set up Tidewater's bots.");
   expect(errors).toEqual([]);
 });
 
-test("a set's setup: the business asked once, each bot's questions under its name, saved per bot, sent to us", async ({ page }) => {
+test("a set's setup: what the start screen told us isn't asked again, the business once, each bot's questions under its name, saved per bot, sent to us", async ({ page }) => {
   const errors = collectErrors(page);
   await page.addInitScript(() => {
     if (sessionStorage.getItem("seeded")) return;
@@ -83,10 +83,12 @@ test("a set's setup: the business asked once, each bot's questions under its nam
     localStorage.setItem("sandy-start-draft", JSON.stringify({ v: 1, savedAt: "", brand: { name: "Tidewater", needsName: false }, finished: true }));
   });
   await page.goto("/bots/setup?bots=invoices,collections");
+  // The start screen's answers: greeted by name, the name not asked again.
+  await expect(page.locator("h1")).toHaveText("Let's set up Tidewater's bots.");
+  await expect(page.locator("[data-setup-known]")).toContainText("Name: Tidewater");
   await page.getByRole("button", { name: "Start" }).click();
-  // The brand's name from the start screen is already in.
-  await expect(page.locator("[data-setup-group]")).toHaveText("Your business");
-  await expect(page.locator("input[data-autofocus]")).toHaveValue("Tidewater");
+  await expect(page.locator("[data-setup-group]")).toHaveText("Tidewater");
+  await expect(page.locator("h1")).toHaveText("What kind of business is it?");
   const seen: string[] = [];
   for (let i = 0; i < 30; i++) {
     const h1 = page.locator("h1");
@@ -106,10 +108,12 @@ test("a set's setup: the business asked once, each bot's questions under its nam
     await expect(h1).not.toHaveText(title);
   }
   // Each question once: the business first, then the invoice reader's, then the collections tracker's.
-  expect(seen.filter((q) => q.startsWith("Your business")).length).toBe(5);
+  expect(seen.filter((q) => q.startsWith("Tidewater:")).length).toBe(4);
   expect(seen.some((q) => q.startsWith("Invoice reader: Which accounting software"))).toBe(true);
   expect(seen.some((q) => q.startsWith("Collections tracker: Which IBAN"))).toBe(true);
   expect(new Set(seen).size).toBe(seen.length);
+  // The name is still in the review, with Edit.
+  await expect(page.locator("dl")).toContainText("What's your business called?");
   await page.getByRole("button", { name: "Save setup" }).click();
   await expect(page.locator("[data-setup-handoff]")).toContainText("Accounts and the bot engine aren't connected yet");
   // Each bot's answers under its own key, the business's included.

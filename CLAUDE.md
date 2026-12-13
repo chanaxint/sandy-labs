@@ -246,7 +246,10 @@ Rules:
   (helpers in `read.ts`). A set is one flow (`combine.ts`: the business asked once, then each bot's own
   questions under its name, ids `<bot>.<id>`; `split`/`join`). Customers reach it from /bots: every package's
   start and "Start with my set" open `/bots/setup?bots=…` (`components/bots/BotSetupPage.tsx`, noindex; earlier
-  answers and the start screen's brand name come back). The end (`lib/bots/setup/handoff.ts`): each bot's
+  answers come back; in the start screen's look, `SetupFlow dream`: the yacht video behind, glass box, answer
+  cards coming in one after another, a chosen tick popping, `.setup-dream` overrides in globals.css). What the start
+  screen already told us (`fromStart`: brand name, industry) is greeted on the first screen ("Let's set up X's bots.",
+  "we already know…") and skipped (`known`), still listed in the review with Edit; the business questions sit under the name. The end (`lib/bots/setup/handoff.ts`): each bot's
   answers saved on the device under its own key (`lib/bots/setup/store.ts`, for the account import), the
   honest "not connected yet" note, and "Send to Sandy Labs" (/contact with a short note). No file uploads yet
   (price lists, documents: once the workspace opens). Single-bot preview at `/studio/bots/<bot>` (Studio lock).

@@ -1632,3 +1632,110 @@ textarea.field {
 @media (prefers-reduced-motion: reduce) {
   .hook-ping, .hook-blink, .hook-twinkle, .hook-dot { animation: none; }
 }
+
+/* Bot setup (components/bots/SetupFlow.tsx): a chosen answer's tick pops; cards lift a little. */
+.setup-option[data-checked] .setup-tick {
+  animation:
+    pick-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    pick-ring 0.8s ease-out;
+}
+@media (hover: hover) {
+  .setup-option:not([data-checked]):hover {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .setup-option[data-checked] .setup-tick {
+    animation: none;
+  }
+  .setup-option:hover {
+    transform: none;
+  }
+}
+
+/* The setup in the start screen's look (`dream`): light words over the video, glass fields.
+   Scoped overrides of the light theme's colours, so the fields keep one set of markup. */
+.setup-dream .setup-title {
+  text-shadow:
+    0 1px 3px rgb(8 20 32 / 0.25),
+    0 2px 22px rgb(8 20 32 / 0.4);
+}
+.setup-dream .text-ink {
+  color: var(--color-snow);
+}
+.setup-dream .text-ink\/75 {
+  color: rgb(246 247 244 / 0.82);
+}
+.setup-dream .text-stone {
+  color: rgb(246 247 244 / 0.7);
+}
+.setup-dream .bg-white {
+  background-color: rgb(246 247 244 / 0.07);
+}
+.setup-dream .border-line,
+.setup-dream .divide-line > :not(:last-child) {
+  border-color: rgb(246 247 244 / 0.2);
+}
+.setup-dream .border-ink,
+.setup-dream .border-ink\/25 {
+  border-color: rgb(246 247 244 / 0.55);
+}
+.setup-dream .hover\:border-ink:hover,
+.setup-dream .setup-option:not([data-checked]):hover {
+  border-color: rgb(246 247 244 / 0.5);
+}
+.setup-dream .hover\:bg-ink\/5:hover {
+  background-color: rgb(246 247 244 / 0.1);
+}
+.setup-dream .hover\:text-ink:hover {
+  color: var(--color-snow);
+}
+.setup-dream .bg-ink\/15 {
+  background-color: rgb(246 247 244 / 0.2);
+}
+.setup-dream input::placeholder,
+.setup-dream textarea::placeholder {
+  color: rgb(246 247 244 / 0.5);
+}
+.setup-dream input:focus,
+.setup-dream textarea:focus {
+  background-color: rgb(246 247 244 / 0.1);
+}
+.setup-dream input:focus.bg-white,
+.setup-dream .focus\:border-ink:focus {
+  border-color: rgb(246 247 244 / 0.7);
+}
+/* Buttons: light on the dark. */
+.setup-dream .bg-ink {
+  background-color: var(--color-snow);
+}
+.setup-dream .bg-ink.text-ivory,
+.setup-dream .bg-ink .text-ivory {
+  color: var(--color-ink);
+}
+/* A chosen answer: in the sun's colour. */
+.setup-dream .setup-option[data-checked] {
+  background-color: rgb(242 193 141 / 0.16);
+  border-color: #f2c18d;
+  color: var(--color-snow);
+}
+.setup-dream .setup-option[data-checked] .setup-tick {
+  background-color: #f2c18d;
+  border-color: #f2c18d;
+  color: #1a140c;
+}
+.setup-dream .setup-option[data-checked] .text-ivory\/75 {
+  color: rgb(246 247 244 / 0.78);
+}
+.setup-dream .setup-option[data-checked] .bg-ivory\/12 {
+  color: var(--color-snow);
+}
+/* The review's list: a glass panel, like the start screen's box. */
+.setup-dream dl {
+  background: rgb(10 22 36 / 0.45);
+  -webkit-backdrop-filter: blur(9px) saturate(1.1);
+  backdrop-filter: blur(9px) saturate(1.1);
+}
+.setup-dream .setup-done-mark {
+  color: #1a140c;
+}

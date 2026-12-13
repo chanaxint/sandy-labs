@@ -8,6 +8,7 @@ import { initialAnswer, SetupField, summary } from "@/components/bots/SetupField
 import { clearSetup, loadSetup, saveSetup } from "@/lib/bots/setup/store";
 import { answered, type Answer, type Answers, type BotSetup } from "@/lib/bots/setup/types";
 import { useLang } from "@/lib/i18n/lang";
+import { dreamVideo } from "@/lib/site/create";
 import type { Localized } from "@/lib/i18n/types";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -46,6 +47,9 @@ export function SetupFlow({
   setup,
   accent,
   showSettings = false,
+  known = [],
+  greeting,
+  dream = false,
   exitHref,
   seed,
   onFinish,
@@ -62,6 +66,12 @@ export function SetupFlow({
   onFinish?: (answers: Answers) => void;
   /** The end screen's own content, in place of the default note. */
   done?: (answers: Answers) => ReactNode;
+  /** Questions answered elsewhere (the start screen): skipped while answered, still in the review. */
+  known?: string[];
+  /** On the first screen, under its words: what we already know (from `known`). */
+  greeting?: (answers: Answers) => ReactNode;
+  /** The start screen's look: its video behind, the answers in a glass box (owner's brief). */
+  dream?: boolean;
 }) {
   const { lang } = useLang();
   const [answers, setAnswers] = useState<Answers>({});
@@ -86,7 +96,13 @@ export function SetupFlow({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per flow
   }, [setup.bot]);
 
-  const visible = useMemo(() => setup.questions.filter((q) => !q.showIf || q.showIf(answers)), [setup.questions, answers]);
+  /** The questions on the way: not answered elsewhere (unless being edited), and relevant. */
+  const flowOf = (a: Answers, s: Screen) =>
+    setup.questions.filter(
+      (q) => (!q.showIf || q.showIf(a)) && (!(known.includes(q.id) && answered(q, a[q.id])) || (s.kind === "q" && s.id === q.id)),
+    );
+  const visible = flowOf(answers, screen);
+  const all = useMemo(() => setup.questions.filter((q) => !q.showIf || q.showIf(answers)), [setup.questions, answers]);
   const index = screen.kind === "q" ? visible.findIndex((q) => q.id === screen.id) : -1;
   const question = index >= 0 ? visible[index] : undefined;
 
@@ -110,7 +126,7 @@ export function SetupFlow({
   };
   const next = () => {
     const { answers: a, screen: s } = now.current;
-    const shown = setup.questions.filter((q) => !q.showIf || q.showIf(a));
+    const shown = flowOf(a, s);
     if (s.kind === "intro") return goTo(shown[0] ? { kind: "q", id: shown[0].id } : { kind: "review" }, 1);
     if (s.kind !== "q") return;
     const at = shown.findIndex((q) => q.id === s.id);
@@ -132,14 +148,25 @@ export function SetupFlow({
 
   const total = visible.length;
   const progress = screen.kind === "intro" ? 0 : screen.kind === "q" ? (index + 1) / (total + 1) : 1;
-  const style = { "--accent": accent.base, "--accent-soft": accent.soft } as CSSProperties;
+  const style = (dream ? { "--accent": "#f2c18d", "--accent-soft": "rgb(242 193 141 / 0.16)" } : { "--accent": accent.base, "--accent-soft": accent.soft }) as CSSProperties;
 
   return (
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
-        <div style={style} className="min-h-dvh bg-ivory text-ink">
+        <div style={style} data-setup-theme={dream ? "dream" : "light"} className={dream ? "setup-dream relative min-h-dvh text-snow" : "min-h-dvh bg-ivory text-ink"}>
+          {dream ? (
+            <div aria-hidden className="fixed inset-0 -z-0">
+              <video className="absolute inset-0 size-full object-cover" poster={dreamVideo.poster} autoPlay muted loop playsInline preload="auto">
+                {dreamVideo.sources.map((v) => (
+                  <source key={v.src} src={v.src} type={v.type} media={v.media} />
+                ))}
+              </video>
+              <div className="dream-shade absolute inset-0" />
+              <div className="absolute inset-0 bg-[#0a1624]/35" />
+            </div>
+          ) : null}
           {/* The bar: back, the progress line, skip. */}
-          <div className="sticky top-0 z-20 bg-ivory/90 backdrop-blur-sm">
+          <div className={`sticky top-0 z-20 ${dream ? "" : "bg-ivory/90 backdrop-blur-sm"}`}>
             <div className="mx-auto flex h-16 max-w-[44rem] items-center gap-4 px-5">
               <button
                 type="button"
@@ -151,7 +178,7 @@ export function SetupFlow({
                 <ArrowLeft className="size-5" />
               </button>
               <div
-                className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10"
+                className={`h-1.5 flex-1 overflow-hidden rounded-full ${dream ? "bg-snow/20" : "bg-ink/10"}`}
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={total}
@@ -165,7 +192,7 @@ export function SetupFlow({
                   transition={{ duration: 0.5, ease }}
                 />
               </div>
-              <span className="w-16 shrink-0 text-right text-[0.88rem] whitespace-nowrap text-stone tabular-nums">
+              <span className={`w-16 shrink-0 text-right text-[0.88rem] whitespace-nowrap tabular-nums ${dream ? "text-snow/75" : "text-stone"}`}>
                 {screen.kind === "q" ? t.step[lang].replace("{n}", String(index + 1)).replace("{total}", String(total)) : ""}
               </span>
               {exitHref ? (
@@ -181,7 +208,7 @@ export function SetupFlow({
             </div>
           </div>
 
-          <div className="mx-auto max-w-[44rem] px-5 pt-[clamp(1.5rem,6vh,4rem)] pb-36">
+          <div className="relative mx-auto max-w-[44rem] px-5 pt-[clamp(1.5rem,6vh,4rem)] pb-36">
             {loaded ? (
               <AnimatePresence mode="wait" initial={false} custom={dir}>
                 <m.section
@@ -194,13 +221,22 @@ export function SetupFlow({
                   aria-labelledby="setup-question"
                 >
                   {screen.kind === "intro" ? (
-                    <Intro setup={setup} onStart={next} />
+                    <Intro setup={setup} onStart={next} extra={greeting?.(answers)} />
                   ) : screen.kind === "q" && question ? (
-                    <QuestionScreen key={question.id} q={question} answers={answers} value={value(question.id)} setValue={(v) => setValue(question.id, v)} onNext={next} canGo={canGo} />
+                    <QuestionScreen
+                      key={question.id}
+                      q={question}
+                      answers={answers}
+                      value={value(question.id)}
+                      setValue={(v) => setValue(question.id, v)}
+                      onNext={next}
+                      canGo={canGo}
+                      dream={dream}
+                    />
                   ) : screen.kind === "review" ? (
                     <Review
                       title={setup.review?.[lang] ?? t.reviewTitle[lang]}
-                      visible={visible}
+                      visible={all}
                       value={value}
                       onEdit={(id) => goTo({ kind: "q", id }, -1)}
                       onFinish={() => {
@@ -227,10 +263,18 @@ export function SetupFlow({
 
           {/* Continue / Skip, at the bottom where a thumb reaches it. */}
           {screen.kind === "q" && question ? (
-            <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-ivory via-ivory to-ivory/0 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div
+              className={`fixed inset-x-0 bottom-0 z-20 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${
+                dream ? "bg-gradient-to-t from-[#0a1624]/80 via-[#0a1624]/40 to-transparent" : "bg-gradient-to-t from-ivory via-ivory to-ivory/0"
+              }`}
+            >
               <div className="mx-auto flex max-w-[44rem] items-center gap-3 px-5">
                 {question.optional && !answered(question, value(question.id)) ? (
-                  <button type="button" onClick={next} className="rounded-full px-5 py-4 text-stone transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-[var(--accent)]">
+                  <button
+                    type="button"
+                    onClick={next}
+                    className={`rounded-full px-5 py-4 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${dream ? "text-snow/75 hover:text-snow" : "text-stone hover:text-ink"}`}
+                  >
                     {t.skip[lang]}
                   </button>
                 ) : null}
@@ -238,7 +282,7 @@ export function SetupFlow({
                   type="button"
                   onClick={next}
                   disabled={!canGo}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-ink py-4 text-[1.05rem] font-medium text-ivory transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-30"
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-full py-4 text-[1.05rem] font-medium transition-opacity ${dream ? "bg-snow text-[#0f1e2c]" : "bg-ink text-ivory"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-30`}
                 >
                   {t.next[lang]} <ArrowRight className="size-4" />
                 </button>
@@ -253,19 +297,20 @@ export function SetupFlow({
 
 function Title({ children }: { children: string }) {
   return (
-    <h1 id="setup-question" className="font-serif text-[clamp(2rem,1.5rem+2.2vw,3.1rem)] leading-[1.06] tracking-[-0.01em] text-balance">
+    <h1 id="setup-question" className="setup-title font-serif text-[clamp(2rem,1.5rem+2.2vw,3.1rem)] leading-[1.06] tracking-[-0.01em] text-balance">
       {children}
     </h1>
   );
 }
 
-function Intro({ setup, onStart }: { setup: BotSetup; onStart: () => void }) {
+function Intro({ setup, onStart, extra }: { setup: BotSetup; onStart: () => void; extra?: ReactNode }) {
   const { lang } = useLang();
   return (
     <div className="pt-[clamp(1rem,8vh,5rem)]">
       <p className="mb-4 text-[0.98rem] text-[var(--accent)]">{setup.name[lang]}</p>
       <Title>{setup.intro.title[lang]}</Title>
       <p className="mt-5 max-w-[36rem] text-[1.1rem] leading-relaxed text-ink/75">{setup.intro.body[lang]}</p>
+      {extra}
       <p className="mt-3 text-stone">{t.minutes[lang].replace("{n}", String(setup.intro.minutes))}</p>
       <button
         type="button"
@@ -286,7 +331,9 @@ function QuestionScreen({
   setValue,
   onNext,
   canGo,
+  dream = false,
 }: {
+  dream?: boolean;
   q: BotSetup["questions"][number];
   answers: Answers;
   value: Answer | undefined;
@@ -318,7 +365,7 @@ function QuestionScreen({
       ) : null}
       <Title>{q.title[lang]}</Title>
       {q.help ? <p className="mt-3 max-w-[36rem] text-[1.02rem] text-stone">{q.help[lang]}</p> : null}
-      <div className="mt-8">
+      <div className={dream ? "dream-box mt-8 rounded-[1.75rem] p-3 md:p-4" : "mt-8"}>
         <SetupField
           q={q}
           value={value}
@@ -390,7 +437,7 @@ function Done({ onAgain, settings, children }: { onAgain: () => void; settings: 
   const { lang } = useLang();
   return (
     <div className="pt-[clamp(1rem,8vh,5rem)]">
-      <span className="mb-6 grid size-14 place-items-center rounded-full bg-[var(--accent)] text-ivory">
+      <span className="setup-done-mark pick-in mb-6 grid size-14 place-items-center rounded-full bg-[var(--accent)] text-ivory">
         <Check className="size-7" strokeWidth={2.5} />
       </span>
       <Title>{t.doneTitle[lang]}</Title>

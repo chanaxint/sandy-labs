@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Minus, Plus, X } from "lucide-react";
+import type { CSSProperties } from "react";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
 import { days, type Answer, type Answers, type Day, type FaqRow, type Hours, type Option, type PriceRow, type Question } from "@/lib/bots/setup/types";
@@ -134,6 +135,7 @@ function LongText({ q, value, onChange }: FieldProps) {
 /** A card to tap: a radio (one answer) or a checkbox (several). */
 function OptionCard({
   option,
+  index = 0,
   type,
   name,
   checked,
@@ -141,6 +143,8 @@ function OptionCard({
   onPick,
 }: {
   option: Option;
+  /** Its place in the list: the cards come in one after another (CSS `pick-in`). */
+  index?: number;
   type: "radio" | "checkbox";
   name: string;
   checked: boolean;
@@ -151,7 +155,9 @@ function OptionCard({
   const { lang } = useLang();
   return (
     <label
-      className={`group relative flex cursor-pointer flex-col gap-1 rounded-2xl border px-5 py-4 transition-colors duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)] ${
+      data-checked={checked || undefined}
+      style={{ "--i": index } as CSSProperties}
+      className={`setup-option pick-in group relative flex cursor-pointer flex-col gap-1 rounded-2xl border px-5 py-4 transition-[color,background-color,border-color,transform] duration-200 active:scale-[0.98] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--accent)] ${
         option.soon
           ? "cursor-not-allowed border-line bg-transparent text-stone"
           : checked
@@ -175,7 +181,7 @@ function OptionCard({
         ) : (
           <span
             aria-hidden
-            className={`grid size-6 shrink-0 place-items-center rounded-full border transition-colors ${
+            className={`setup-tick grid size-6 shrink-0 place-items-center rounded-full border transition-colors ${
               checked ? "border-ivory bg-ivory text-ink" : "border-ink/25"
             }`}
           >
@@ -205,10 +211,11 @@ function Choice({ q, value, onChange, onPicked }: FieldProps) {
   const otherOn = q.other && v !== "" && !known;
   return (
     <div role="radiogroup" aria-labelledby="setup-question" className={`grid gap-2.5 ${q.options.length > 3 ? "sm:grid-cols-2" : ""}`}>
-      {q.options.map((o) => (
+      {q.options.map((o, i) => (
         <OptionCard
           key={o.id}
           option={o}
+          index={i}
           type="radio"
           name={q.id}
           checked={v === o.id}
@@ -217,7 +224,10 @@ function Choice({ q, value, onChange, onPicked }: FieldProps) {
         />
       ))}
       {q.other ? (
-        <div className={`rounded-2xl border px-5 py-4 sm:col-span-2 ${otherOn ? "border-ink bg-white" : "border-dashed border-line"}`}>
+        <div
+          className={`pick-in rounded-2xl border px-5 py-4 sm:col-span-2 ${otherOn ? "border-ink bg-white" : "border-dashed border-line"}`}
+          style={{ "--i": q.options.length } as CSSProperties}
+        >
           <label htmlFor={`${q.id}-other`} className="mb-2 block text-[0.95rem] text-stone">
             {t.other[lang]}
           </label>
@@ -239,10 +249,11 @@ function Multi({ q, value, onChange }: FieldProps) {
   const v = Array.isArray(value) ? (value as string[]) : [];
   return (
     <div role="group" aria-labelledby="setup-question" className="grid gap-2.5">
-      {q.options.map((o) => (
+      {q.options.map((o, i) => (
         <OptionCard
           key={o.id}
           option={o}
+          index={i}
           type="checkbox"
           name={q.id}
           checked={v.includes(o.id)}
