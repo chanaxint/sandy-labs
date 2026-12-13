@@ -114,6 +114,46 @@ Authorization: Bearer <payload>.<signature>    (HMAC-SHA256, base64url; claims w
 The engine verifies the token exactly as `verifyEngineToken` does, checks that the claims match
 the path and body, and keeps the settings per install and revision.
 
+## The invoices desk (decided and built, December 2026)
+
+The owner's choice: invoices reach the reader by being uploaded on the site, in the brand's
+workspace (`/workspace/{id}/bots/invoices`, `components/bots/InvoiceDesk.tsx`); a forwarding
+address may come later as an extra. No e-mail intake to run or secure.
+
+- **Upload**: drop many files at once, choose files, or take a photo on a phone (the camera
+  opens). PDF, JPG, PNG, WebP, HEIC or e-Fatura XML, 8 MB a file; the reported type, the
+  extension and the file's first bytes must agree (`lib/bots/invoices/files.ts`,
+  `lib/data/botDocuments.ts`). Each file goes to the workspace's private folder
+  `<workspace>/bots/invoices/` and is recorded by `add_bot_document` (0005); the same file twice
+  (SHA-256) is said ("already here") and not stored again.
+- **Statuses**, as they really are: waiting for the bot engine · in line · reading · read ·
+  couldn't be read (the engine's short note). Nothing is shown as read until the engine said so.
+- **Read invoices** show supplier, number, date, net, VAT and total, and what the reader noticed
+  (`invoiceIssueIds`: duplicate number, VAT or total not adding up, unreadable part, no tax
+  number, future date, a VAT rate they don't use).
+- **Excel**: "Download as Excel" gives a CSV that Turkish Excel opens as it is (semicolons,
+  decimal commas, UTF-8 mark; cells never read as formulas), only invoices really read. A file
+  in the format of their accounting software (Paraşüt, Logo, Mikro, Luca) is the engine's job next.
+
+The engine's side of it:
+
+```
+POST {BOT_ENGINE_URL}/v1/installs/{install id}/documents
+Authorization: Bearer <token, act "document", doc = document id>
+{ "workspace_id", "bot", "document_id", "revision",
+  "file": { "url" (signed, 15 minutes), "name", "mime_type", "bytes", "sha256" } }
+→ 202 (the document becomes "queued")
+
+POST {site}/api/bots/engine/results            (the engine calls the site back)
+Authorization: Bearer <token signed by the engine with BOT_ENGINE_SECRET, act "result", doc>
+{ "document_id", "status": "reading" | "read" | "failed", "result"?, "note"? }
+```
+
+A result is stored only when the token names that very document, its workspace, bot and install,
+and the result fits `invoiceResultSchema` (`lib/bots/invoices/result.ts`); a read invoice is never
+overwritten by a late failure (`mark_bot_document`). Documents uploaded before the engine runs the
+bot are handed to it when the desk is next opened (`sendWaiting`).
+
 ## The setup flow ("one question per screen")
 
 The fitness-app pattern: one question fills the screen, large answers to tap, a thin progress

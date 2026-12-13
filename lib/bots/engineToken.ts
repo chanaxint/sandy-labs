@@ -7,7 +7,11 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export type EngineAction = "settings" | "test" | "pause";
+/**
+ * settings, document, test, pause: the site calling the engine. result: the engine calling the
+ * site back with a document's result (signed with the same secret).
+ */
+export type EngineAction = "settings" | "document" | "result" | "test" | "pause";
 export type EngineClaims = {
   /** workspace id */
   ws: string;
@@ -17,6 +21,8 @@ export type EngineClaims = {
   /** the settings revision the call is about */
   rev: number;
   act: EngineAction;
+  /** bot_documents.id, for "document" and "result" */
+  doc?: string;
   /** issued at / expires, seconds since the epoch */
   iat: number;
   exp: number;

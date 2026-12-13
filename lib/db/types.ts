@@ -194,6 +194,26 @@ export type BotInstallRow = {
   updated_at: string;
 };
 
+/** A file handed to a bot (0005): an uploaded invoice, its place, its fingerprint, the engine's result. */
+export type BotDocumentStatus = "waiting" | "queued" | "reading" | "read" | "failed";
+export type BotDocumentRow = {
+  id: string;
+  workspace_id: string;
+  install_id: string;
+  bot: BusinessBotId;
+  storage_path: string;
+  file_name: string;
+  mime_type: string;
+  bytes: number;
+  sha256: string;
+  status: BotDocumentStatus;
+  result: Json | null;
+  note: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -214,6 +234,7 @@ export type Database = {
       rate_limit_hits: Table<RateLimitHitRow, "bucket" | "key" | "window_start" | "expires_at">;
       contact_messages: Table<ContactMessageRow, "name" | "email" | "topic" | "message">;
       bot_installs: Table<BotInstallRow, "workspace_id" | "bot">;
+      bot_documents: Table<BotDocumentRow, "workspace_id" | "install_id" | "bot" | "storage_path" | "file_name" | "mime_type" | "bytes" | "sha256">;
     };
     Views: Record<string, never>;
     Functions: {
@@ -258,6 +279,13 @@ export type Database = {
         Returns: BotInstallRow;
       };
       /** Server only (0004). The bot engine's answer for one revision; false when it is stale. */
+      /** Server only (0005). Records an upload; the same file (sha256) again returns the first row with duplicate = true. 22023 not set up. */
+      add_bot_document: {
+        Args: { p_user: string; p_workspace: string; p_bot: string; p_storage_path: string; p_file_name: string; p_mime_type: string; p_bytes: number; p_sha256: string };
+        Returns: { document: BotDocumentRow; duplicate: boolean };
+      };
+      /** Server only (0005). The engine's progress for a document; a read one is never overwritten (false). */
+      mark_bot_document: { Args: { p_document: string; p_status: BotDocumentStatus; p_result?: Json | null; p_note?: string | null }; Returns: boolean };
       confirm_bot_engine: { Args: { p_install: string; p_revision: number; p_status: "testing" | "live" | "paused"; p_note?: string | null }; Returns: boolean };
     };
     Enums: Record<string, never>;

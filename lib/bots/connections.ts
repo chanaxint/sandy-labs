@@ -20,9 +20,11 @@ export const botConnections: Record<BusinessBotId, BotConnections> = {
     ],
     later: [{ en: "WhatsApp, WordPress, ikas, Shopify", tr: "WhatsApp, WordPress, ikas, Shopify" }],
   },
+  // Owner's choice (December 2026): invoices are uploaded on the site's Invoices page; a
+  // forwarding address may come later as an extra.
   invoices: {
-    simple: [upload, { en: "Your own forwarding address", tr: "Size özel yönlendirme adresi" }],
-    later: [parasut],
+    simple: [{ en: "Upload on the Invoices page (PDF, photo, e-Fatura XML)", tr: "Faturalar sayfasına yükleme (PDF, fotoğraf, e-Fatura XML)" }],
+    later: [parasut, { en: "A forwarding address", tr: "Yönlendirme adresi" }],
   },
   collections: { simple: [excel], later: [parasut, { en: "Google Sheets", tr: "Google E-Tablolar" }] },
   reports: { simple: [excel], later: [parasut, { en: "Google Sheets", tr: "Google E-Tablolar" }] },

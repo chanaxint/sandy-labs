@@ -130,9 +130,16 @@ function InstallCard({ install, workspaceId, waiting }: { install: InstallView; 
         </div>
       ) : null}
       {install.pending ? <p className="mt-4 text-[0.92rem] text-stone">{c.pending[lang]}</p> : null}
-      <Link href={editHref(workspaceId, install.bot)} data-bot-edit={install.bot} className="btn btn-quiet mt-5">
-        {install.status === "setup" ? c.finish[lang] : c.edit[lang]} <span aria-hidden>→</span>
-      </Link>
+      <div className="mt-5 flex flex-wrap gap-3">
+        {install.bot === "invoices" && install.status !== "setup" ? (
+          <Link href={`/workspace/${workspaceId}/bots/invoices`} data-bot-open="invoices" className="btn btn-solid">
+            {c.invoices[lang]} <span aria-hidden>→</span>
+          </Link>
+        ) : null}
+        <Link href={editHref(workspaceId, install.bot)} data-bot-edit={install.bot} className="btn btn-quiet">
+          {install.status === "setup" ? c.finish[lang] : c.edit[lang]} <span aria-hidden>→</span>
+        </Link>
+      </div>
     </li>
   );
 }
@@ -176,7 +183,7 @@ function DeviceSetups({ workspaceId, skip }: { workspaceId: string; skip: Busine
           {c.device.failed[lang]}
         </p>
       ) : null}
-      <button type="button" onClick={add} disabled={busy} className="btn mt-5 disabled:opacity-50">
+      <button type="button" onClick={add} disabled={busy} className="btn btn-solid mt-5 disabled:opacity-50">
         {c.device.add[lang]}
       </button>
     </section>

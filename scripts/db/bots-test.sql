@@ -82,3 +82,65 @@ set role anon;
 do $$ begin perform t.as_user(null); end $$;
 select t.sees('anon sees no installs', 'select 1 from public.bot_installs', 0);
 reset role;
+
+-- 0005: documents handed to a bot ------------------------------------------------------------------
+set role service_role;
+
+select t.raises('document: refused before the bot is set up',
+  format('select public.add_bot_document(%L, %L, ''invoices'', %L, ''a.pdf'', ''application/pdf'', 10, %L)',
+    t.id('user_a'), t.id('ws_a'), t.id('ws_a') || '/bots/invoices/x-a.pdf', repeat('a', 64)), '22023', 'bots: not set up');
+
+do $$
+declare
+  ws uuid := t.id('ws_a');
+  a uuid := t.id('user_a');
+  r record;
+begin
+  perform public.save_bot_install(a, ws, 'invoices', '{"name": "Alpha Coffee"}', '{}', true, 'tr');
+  select * into r from public.add_bot_document(a, ws, 'invoices', ws || '/bots/invoices/1-a.pdf', 'a.pdf', 'application/pdf', 1200, repeat('b', 64));
+  if r.duplicate or (r.document).status <> 'waiting' then
+    raise exception 'FAIL: first upload gave duplicate=% status=%', r.duplicate, (r.document).status;
+  end if;
+  insert into t.ids values ('doc_a', (r.document).id);
+  perform t.pass('document: an upload is recorded, waiting for the engine');
+
+  select * into r from public.add_bot_document(a, ws, 'invoices', ws || '/bots/invoices/2-a.pdf', 'a-copy.pdf', 'application/pdf', 1200, repeat('b', 64));
+  if not r.duplicate or (r.document).id <> t.id('doc_a') then
+    raise exception 'FAIL: the same file again was not caught';
+  end if;
+  perform t.pass('document: the same file again comes back as a duplicate, no second row');
+end $$;
+
+select t.raises('document: B cannot add to A''s workspace',
+  format('select public.add_bot_document(%L, %L, ''invoices'', %L, ''b.pdf'', ''application/pdf'', 10, %L)',
+    t.id('user_b'), t.id('ws_a'), t.id('ws_a') || '/bots/invoices/3-b.pdf', repeat('c', 64)), '42501', 'bots: not a member');
+select t.raises('document: the file must sit in its own workspace''s folder',
+  format('select public.add_bot_document(%L, %L, ''invoices'', %L, ''b.pdf'', ''application/pdf'', 10, %L)',
+    t.id('user_a'), t.id('ws_a'), t.id('ws_b') || '/bots/invoices/4-b.pdf', repeat('d', 64)), '23514');
+select t.raises('document: read needs a result',
+  format('select public.mark_bot_document(%L, ''read'')', t.id('doc_a')), '22023');
+
+do $$
+declare
+  doc uuid := t.id('doc_a');
+begin
+  perform public.mark_bot_document(doc, 'queued');
+  perform public.mark_bot_document(doc, 'read', '{"total": 1180, "vat": 180}');
+  perform t.check('document: read with its result', format('(select status = ''read'' and (result->>''total'')::int = 1180 from public.bot_documents where id = %L)', doc));
+  if public.mark_bot_document(doc, 'failed', null, 'late') then
+    raise exception 'FAIL: a late failure overwrote a read document';
+  end if;
+  perform t.check('document: a late failure leaves the result', format('(select status = ''read'' from public.bot_documents where id = %L)', doc));
+end $$;
+
+reset role;
+set role authenticated;
+do $$ begin perform t.as_user('user_a'); end $$;
+select t.sees('A reads A''s documents', format('select 1 from public.bot_documents where workspace_id = %L', t.id('ws_a')), 1);
+select t.denied('A cannot change a document directly', format('update public.bot_documents set status = ''read'' where id = %L', t.id('doc_a')));
+select t.raises('A cannot call add_bot_document',
+  format('select public.add_bot_document(%L, %L, ''invoices'', ''x'', ''x'', ''x'', 1, %L)', t.id('user_a'), t.id('ws_a'), repeat('e', 64)), '42501');
+select t.raises('A cannot call mark_bot_document', format('select public.mark_bot_document(%L, ''read'', ''{}'')', t.id('doc_a')), '42501');
+do $$ begin perform t.as_user('user_b'); end $$;
+select t.sees('B sees none of A''s documents', format('select 1 from public.bot_documents where workspace_id = %L', t.id('ws_a')), 0);
+reset role;

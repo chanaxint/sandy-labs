@@ -164,6 +164,7 @@ export type ActionError =
   | "too_large"
   | "file_type"
   | "admin_missing"
+  | "not_set_up"
   | "generic";
 
 /** What the browser can get back from an account API route: an ActionError, or a rate limit (429). */
@@ -193,6 +194,7 @@ export const actionErrors: Record<ClientError, Copy> = {
     en: "This part of the workspace isn't connected on the server yet.",
     tr: "Çalışma alanının bu bölümü sunucuda henüz bağlı değil.",
   },
+  not_set_up: { en: "Set this bot up first.", tr: "Önce bu botu kurun." },
   generic: { en: "Something went wrong. Please try again in a moment.", tr: "Bir şeyler ters gitti. Lütfen biraz sonra tekrar deneyin." },
 };
 

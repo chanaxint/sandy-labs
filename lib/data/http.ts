@@ -28,6 +28,7 @@ const statusFor: Record<ActionError | "forbidden", number> = {
   too_large: 413,
   file_type: 415,
   forbidden: 403,
+  not_set_up: 409,
   generic: 500,
 };
 

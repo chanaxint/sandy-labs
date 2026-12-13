@@ -259,8 +259,14 @@ Rules:
   ready), Edit setup (`/bots/setup?bots=x&to={id}` with the saved answers), more bots, device setups offered. The bot
   engine (`lib/bots/engine.ts`, `BOT_ENGINE_URL` + `BOT_ENGINE_SECRET`, signed 60 s tokens `engineToken.ts`) is not
   connected: every complete setup waits as `ready` and the page says so. Customer path: the doc's "How a customer gets
-  a bot". SQL tests: `scripts/db/bots-test.sql` (run by test-rls.sh). No file uploads yet
-  (price lists, documents: once the workspace opens). Single-bot preview at `/studio/bots/<bot>` (Studio lock).
+  a bot". The invoices desk (owner's choice: invoices are uploaded on the site; doc "The invoices desk"):
+  `/workspace/{id}/bots/invoices` (`components/bots/InvoiceDesk.tsx`, copy `lib/bots/invoices/copy.ts`): drop/choose/photo,
+  PDF/photo/e-Fatura XML up to 8 MB checked by type, extension and first bytes, stored under `<ws>/bots/invoices/`,
+  duplicates caught by SHA-256 (`add_bot_document`, `db/migrations/0005_bot_documents.sql`, `lib/data/botDocuments.ts`),
+  real statuses only, read results validated (`lib/bots/invoices/result.ts`), CSV for Turkish Excel; the engine gets each
+  file by a signed link and answers at `POST /api/bots/engine/results` (its own signed token, act "result").
+  SQL tests: `scripts/db/bots-test.sql` (run by test-rls.sh); unit `tests/unit/invoices.spec.ts`. Other bots' file uploads
+  (price lists, documents) come next, on the same table. Single-bot preview at `/studio/bots/<bot>` (Studio lock).
   Unit tests: `tests/unit/bot-setup.spec.ts`; e2e walks a set's setup.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone

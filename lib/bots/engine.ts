@@ -59,3 +59,52 @@ export async function sendSettings(install: Pick<BotInstallRow, "id" | "workspac
     return { sent: true, taken: false };
   }
 }
+
+/** How long the engine's link to an uploaded file works (it downloads the file once). */
+const fileLinkSeconds = 15 * 60;
+
+/**
+ * Hands one uploaded document to the engine:
+ *   POST {BOT_ENGINE_URL}/v1/installs/{install id}/documents
+ *   Authorization: Bearer <signed token: …, action "document", doc>
+ *   { workspace_id, bot, document_id, revision, file: { url, name, mime_type, bytes, sha256 } }
+ *   → 202 (taken: the document becomes "queued"; the result comes back to
+ *          POST /api/bots/engine/results, signed by the engine, action "result")
+ * Only for a bot the engine already took the settings of (testing, live).
+ */
+export async function sendDocument(
+  install: Pick<BotInstallRow, "id" | "workspace_id" | "bot" | "revision" | "status" | "engine_revision">,
+  doc: { id: string; storage_path: string; file_name: string; mime_type: string; bytes: number; sha256: string },
+): Promise<EngineResult> {
+  if (!engineConfigured()) return { sent: false, reason: "not_configured" };
+  if (install.status !== "testing" && install.status !== "live") return { sent: false, reason: "not_ready" };
+  const admin = createAdminClient();
+  if (!admin) return { sent: false, reason: "not_configured" };
+  const { data: link } = await admin.storage.from("brand-files").createSignedUrl(doc.storage_path, fileLinkSeconds);
+  if (!link?.signedUrl) return { sent: true, taken: false };
+  const base = (process.env.BOT_ENGINE_URL ?? "").replace(/\/$/, "");
+  const token = signEngineToken(
+    { ws: install.workspace_id, bot: install.bot, install: install.id, rev: install.revision, act: "document", doc: doc.id },
+    process.env.BOT_ENGINE_SECRET ?? "",
+  );
+  try {
+    const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/documents`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        workspace_id: install.workspace_id,
+        bot: install.bot,
+        document_id: doc.id,
+        revision: install.revision,
+        file: { url: link.signedUrl, name: doc.file_name, mime_type: doc.mime_type, bytes: doc.bytes, sha256: doc.sha256 },
+      }),
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+    if (res.status !== 202 && res.status !== 200) return { sent: true, taken: false };
+    await admin.rpc("mark_bot_document", { p_document: doc.id, p_status: "queued" });
+    return { sent: true, taken: true };
+  } catch {
+    return { sent: true, taken: false };
+  }
+}

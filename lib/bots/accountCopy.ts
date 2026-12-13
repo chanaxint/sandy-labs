@@ -59,6 +59,7 @@ export const workspaceBotsCopy = {
   } satisfies Record<BotInstallStatus, { en: string; tr: string }>,
   pending: { en: "Your latest changes wait for the engine.", tr: "Son değişiklikleriniz motoru bekliyor." },
   edit: { en: "Edit setup", tr: "Kurulumu düzenle" },
+  invoices: { en: "Open invoices", tr: "Faturaları aç" },
   finish: { en: "Finish setup", tr: "Kurulumu tamamla" },
   add: { en: "Set up", tr: "Kur" },
   others: { en: "More bots", tr: "Diğer botlar" },

@@ -18,6 +18,7 @@ const accountPages = [
   "/dashboard",
   "/workspace/x",
   `${ws}/bots`,
+  `${ws}/bots/invoices`,
   `${ws}/approvals`,
   `${ws}/deliverables`,
   `${ws}/tasks`,
@@ -83,6 +84,15 @@ test("the account API answers not_configured without Supabase", async ({ request
   expect(await bots.json()).toEqual({ error: "not_configured" });
   expect((await request.get("/api/workspaces/00000000-0000-4000-8000-000000000000/bots")).status()).toBe(503);
   expect((await request.get("/api/account/workspaces")).status()).toBe(503);
+  // The invoices desk: upload, list, remove, the Excel; the engine's result call (no engine set).
+  const invoices = "/api/workspaces/00000000-0000-4000-8000-000000000000/bots/invoices";
+  expect((await request.post(`${invoices}/documents`, { multipart: { file: { name: "a.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") } } })).status()).toBe(503);
+  expect((await request.get(`${invoices}/documents`)).status()).toBe(503);
+  expect((await request.delete(`${invoices}/documents/00000000-0000-4000-8000-000000000003`)).status()).toBe(503);
+  expect((await request.get(`${invoices}/export`)).status()).toBe(503);
+  const result = await request.post("/api/bots/engine/results", { data: { document_id: "00000000-0000-4000-8000-000000000003", status: "read", result: {} } });
+  expect(result.status()).toBe(503);
+  expect(await result.json()).toEqual({ error: "not_configured" });
   expect((await request.post("/api/account/workspaces", { data: { brandName: "X", needsName: false, sector: null } })).status()).toBe(503);
 });
 
