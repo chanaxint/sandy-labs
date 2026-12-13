@@ -2,36 +2,38 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SandyMark, SandyWordmark } from "@/components/brand/SandyLogo";
-import { IntroClouds } from "@/components/site/IntroClouds";
 import { useLang } from "@/lib/i18n/lang";
 import { copy } from "@/lib/site/copy";
 import { holdScroll, introStore, releaseScroll } from "@/lib/site/intro";
 import { openingMedia, openingStatus } from "@/lib/site/opening";
 import { getLenis, gsap, prefersReducedMotion } from "@/lib/scroll/engine";
 
+/** The start screen's video (StartHero), which the clip runs into. */
+const startVideo = () => document.querySelector<HTMLVideoElement>("[data-start-video]");
+/** The start screen's shade, words and box: they come in after the cut. */
+const startUi = () => Array.from(document.querySelectorAll<HTMLElement>("#start > :not(video)"));
+
 /**
  * The home page's opening (owner's brief, December 2026): after the loading screen, the full
- * logo over the clouds (the journey film's first frame, the clouds drifting slowly left:
- * IntroClouds, which fade into the clip's own once started) and the start button. Starting fades the wordmark and the button, carries the
- * mark up to its place in the header, and the camera goes down into the clouds (a 2.4 s clip,
- * lib/site/opening.ts); as the cloud fills the screen it opens onto the start screen
- * (StartHero) underneath, which stays inert until then. Every load of the page starts with
- * it; a link to a place on the page (a hash) skips it. Reduced motion: a plain fade.
+ * logo over the clouds (the first frame of the owner's video) and the start button. Starting
+ * fades the wordmark and the button, carries the mark up to its place in the header, and the
+ * video goes down through the clouds onto the building; it ends on the start screen video's own
+ * frames (lib/site/opening.ts), so that video (StartHero, held at the next frame meanwhile)
+ * carries straight on, and the start screen's words come in over it. The start screen stays
+ * inert until then. Every load of the page starts with it; a link to a place on the page (a
+ * hash) skips it. Reduced motion: a plain fade.
  */
-const noop = () => {};
-
 export function HomeOpening() {
   const { lang } = useLang();
   const [phase, setPhase] = useState<"intro" | "leaving" | "gone">("intro");
-  const cloudsRef = useRef<HTMLDivElement>(null);
-  const filmRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const logoRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  // On arrival: the start screen waits behind, the scroll is held, the header's mark hidden.
+  // On arrival: the start screen waits behind (its video held where the clip will end), the
+  // scroll is held, the header's mark hidden.
   useEffect(() => {
     if (location.hash) {
       openingStatus.ready = true;
@@ -41,6 +43,11 @@ export function HomeOpening() {
     }
     const start = document.getElementById("start");
     start?.setAttribute("inert", "");
+    const held = startVideo();
+    if (held) {
+      held.pause();
+      held.currentTime = (openingMedia.handoverFrame + 0.5) / openingMedia.fps;
+    }
     introStore.set("intro");
     const hold = () => {
       if (introStore.get() !== "intro") return gsap.ticker.remove(hold);
@@ -79,26 +86,44 @@ export function HomeOpening() {
     };
   }, []);
 
+  /** The opening goes; the start screen's words and box come in. */
   const finish = () => {
     document.getElementById("start")?.removeAttribute("inert");
     introStore.set("done");
     releaseScroll();
     setPhase("gone");
+    gsap.fromTo(startUi(), { autoAlpha: 0 }, { autoAlpha: 1, duration: openingMedia.uiFadeSeconds, delay: 0.2, ease: "power1.inOut", clearProps: "opacity,visibility" });
+  };
+
+  /** The clip has ended on the start screen video's frames: that video carries on from the next. */
+  const handOver = () => {
+    const next = startVideo();
+    if (!next) return finish();
+    let done = false;
+    const cut = () => {
+      if (done) return;
+      done = true;
+      finish();
+    };
+    // Its first new frame on screen (or "playing" where frame callbacks don't exist).
+    const onFrame = (next as Partial<HTMLVideoElement>).requestVideoFrameCallback;
+    if (onFrame) onFrame.call(next, cut);
+    else next.addEventListener("playing", cut, { once: true });
+    next.play().catch(cut);
+    // Never wait long on a video that won't play.
+    window.setTimeout(cut, 1500);
   };
 
   const begin = () => {
     if (phase !== "intro") return;
     setPhase("leaving");
     introStore.set("leaving");
-    const film = filmRef.current;
     const video = videoRef.current;
     const mark = markRef.current;
     const slot = document.querySelector<HTMLElement>("[data-header-mark]");
-    const openUp = () => gsap.to(film, { autoAlpha: 0, duration: openingMedia.fadeSeconds, ease: "power1.inOut", onComplete: finish });
 
     if (prefersReducedMotion() || !video || !mark || !slot) {
-      gsap.to(logoRef.current, { autoAlpha: 0, duration: 0.5, ease: "power1.inOut" });
-      openUp();
+      gsap.to(rootRef.current, { autoAlpha: 0, duration: 0.5, ease: "power1.inOut", onComplete: finish });
       return;
     }
 
@@ -123,44 +148,27 @@ export function HomeOpening() {
     tl.call(() => introStore.set("done"), undefined, 1.3);
     tl.to(mark, { autoAlpha: 0, duration: 0.25, ease: "none" }, 1.3);
 
-    // The camera goes down (the drifting clouds give way to the clip's own); once the cloud
-    // fills the screen, the start screen shows through.
-    gsap.to(cloudsRef.current, { autoAlpha: 0, duration: 0.8, ease: "power1.inOut", delay: 0.1 });
-    let opened = false;
-    const watch = () => {
-      if (opened || video.currentTime < openingMedia.fadeAt) return;
-      opened = true;
-      gsap.ticker.remove(watch);
-      openUp();
-    };
-    gsap.ticker.add(watch);
-    video.play().catch(() => {
-      gsap.ticker.remove(watch);
-      if (!opened) openUp();
-    });
+    video.addEventListener("ended", handOver, { once: true });
+    video.play().catch(handOver);
   };
 
   if (phase === "gone") return null;
   return (
-    <div data-home-opening className="fixed inset-0 z-30 text-snow">
-      <div ref={filmRef} aria-hidden className="absolute inset-0">
-        <video
-          ref={videoRef}
-          className="absolute inset-0 size-full object-cover"
-          poster={openingMedia.poster}
-          muted
-          playsInline
-          preload="auto"
-        >
-          {openingMedia.sources.map((s) => (
-            <source key={s.src} src={s.src} type={s.type} media={s.media} />
-          ))}
-        </video>
-        <div ref={cloudsRef}>
-          <IntroClouds leaving={false} onGone={noop} />
-        </div>
-      </div>
-      <div ref={logoRef} className="pointer-events-none absolute inset-0 z-30 [--mh:clamp(92px,15vh,150px)]">
+    <div ref={rootRef} data-home-opening className="fixed inset-0 z-30 text-snow">
+      <video
+        ref={videoRef}
+        aria-hidden
+        className="absolute inset-0 size-full object-cover"
+        poster={openingMedia.poster}
+        muted
+        playsInline
+        preload="auto"
+      >
+        {openingMedia.sources.map((s) => (
+          <source key={s.src} src={s.src} type={s.type} media={s.media} />
+        ))}
+      </video>
+      <div className="pointer-events-none absolute inset-0 [--mh:clamp(92px,15vh,150px)]">
         <div className="absolute top-[33vh] left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
           <div ref={markRef} className="brand-shadow">
             <SandyMark className="block h-(--mh) w-auto" />

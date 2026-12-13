@@ -86,10 +86,13 @@ Rules:
 - No backend exists yet (no API routes, database, auth or env vars). Never fake them.
 - **The home page opens** (owner's brief, December 2026) with the loading screen (`LoadingScreen.tsx`), then
   `HomeOpening` (`components/site/HomeOpening.tsx`, media in `lib/site/opening.ts`): the logo over the clouds
-  (the film's first frame, `IntroClouds` drifting) and the start button; pressed, the mark flies to the header and
-  the camera goes down into the clouds (a 2.4 s clip of the film's frames 0–365, `public/media/opening`, built by
-  `scripts/opening/build-descent.sh`), which open onto `StartHero` (inert until then). Every load of `/` starts
-  with it; a hash skips it. e2e `openHome` presses start (`passOpening`) unless `{ opening: true }`.
+  (the first frame of the owner's video, `design/opening/clouds-to-building-source.mp4`) and the start button;
+  pressed, the mark flies to the header and the video goes down through the clouds onto the building (6 s,
+  `public/media/opening`, built by `scripts/opening/build-clouds.sh`: colour matched, scaled up, its last 0.25 s
+  dissolving into the start video's frame 0). StartHero's video (`data-start-video`) is held at frame 1 meanwhile
+  and carries straight on from there (the cut is frame for frame); the start screen's words fade in after it and
+  it stays inert until then. Every load of `/` starts with it; a hash skips it. e2e `openHome` presses start
+  (`passOpening`) unless `{ opening: true }`. The source is 848×480: a sharper original improves it.
 - **The home page now starts on `StartHero`** (owner's brief, December 2026, `components/site/StartHero.tsx`):
   the yacht video (`dreamVideo` in `lib/site/create.ts`, 1080p/720p 60 fps, AV1 + H.264) loops silently
   behind, the current step's question stands large over it and its answers sit in the glass box below

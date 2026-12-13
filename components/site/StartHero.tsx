@@ -145,6 +145,7 @@ export function StartHero() {
       {/* Silent, looping, 60 fps; a still of its first frame with reduced motion. */}
       <video
         aria-hidden
+        data-start-video
         className="absolute inset-0 size-full object-cover"
         poster={dreamVideo.poster}
         autoPlay={!reduce}
