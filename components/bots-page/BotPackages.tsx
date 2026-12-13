@@ -11,7 +11,7 @@ type Lang = "en" | "tr";
 const sun = "#f2c18d";
 
 /**
- * The bots page's packages, under its closing question (lib/site/botPackages.ts): one card per
+ * The bots page's packages, under its closing line (lib/site/botPackages.ts): one card per
  * set, its feeling large, the bots it holds (theirs marked), "Pricing announced at launch", and
  * "Let's start with this set" to the contact page with the set written in. The set that fits
  * the work they picked on the start screen stands out. Last, a wide card for a bot built for

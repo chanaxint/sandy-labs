@@ -112,7 +112,7 @@ Rules:
   tried and dropped by the owner), below it the bots' story on black (`components/bots-page/BotStory.tsx`, words in
   `lib/site/botStories.ts`): an opening sentence lit word by word on a pinned stage, then a scene per bot (an
   emotional headline over the plain facts, beside a small picture of its input turning into its output),
-  and a closing question answered by the packages under it (`BotPackages.tsx`, `lib/site/botPackages.ts`: sets by
+  and a closing line ("Choose the team that works while you sleep.", no note under it) over the packages (`BotPackages.tsx`, `lib/site/botPackages.ts`: sets by
   the work they take off, "Money matters", "Customers & team", "Sales & growth" ("All eight" removed by the owner), each led by a
   feeling; the set holding the work picked on the start screen stands out; "Build your own set" (`BotBuilder.tsx`, a card standing beside
   the sets, standing out when their picks spread over several sets: every bot as a toggle row, their picks already in, a count, "Start with my set"); the cards come in one

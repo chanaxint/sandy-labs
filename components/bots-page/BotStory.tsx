@@ -20,7 +20,7 @@ type Lang = "en" | "tr";
  * The bots page below the painting (owner's brief, December 2026: scroll-led, pictured,
  * words that speak to the owner): an opening sentence lit word by word while its stage is
  * pinned, then one scene per bot, a small moving picture of what it does (its input turning
- * into its output) beside an emotional headline and the plain facts, and a closing question.
+ * into its output) beside an emotional headline and the plain facts, and a closing line over the packages.
  *
  * Every scene is driven by one number, `--p` (0 → 1), written on its element by a scrubbed
  * ScrollTrigger scene as it passes (the DOM, never React state); the pictures read it in CSS
@@ -165,7 +165,7 @@ function BotScene({ bot, lang, flip, mine }: { bot: BusinessBot; lang: Lang; fli
   );
 }
 
-/** The closing question, answered by the packages (BotPackages) under it. */
+/** The closing line, over the packages (BotPackages). */
 function Closing({ lang, picked, ownWork }: { lang: Lang; picked: string[]; ownWork: string }) {
   const ref = useRef<HTMLElement>(null);
   useProgress(ref, "top 90%", 0.7);
@@ -174,9 +174,6 @@ function Closing({ lang, picked, ownWork }: { lang: Lang; picked: string[]; ownW
       <h2 className="mx-auto max-w-[46rem] font-serif text-[clamp(2.3rem,1.4rem+3.4vw,4.8rem)] leading-[1.04] text-balance" style={fadeUp(0, 0.5, 30)}>
         {c.closing[lang]}
       </h2>
-      <p className="lede mx-auto mt-6 max-w-[34rem]" style={fadeUp(0.2, 0.7)}>
-        {c.closingNote[lang]}
-      </p>
       <BotPackages picked={picked} ownWork={ownWork} lang={lang} />
       <div className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[0.95rem]">
         <SmartLink href={homeHref("contact")} className="text-snow/75 underline-offset-4 transition-colors hover:text-snow hover:underline">

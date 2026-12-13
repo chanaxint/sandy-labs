@@ -17,11 +17,7 @@ export const storyCopy = {
   },
   give: { en: "You give", tr: "Siz verirsiniz" },
   get: { en: "You get", tr: "Siz alırsınız" },
-  closing: { en: "Which load should come off your shoulders first?", tr: "Hangi yük ilk sizin omzunuzdan alınsın?" },
-  closingNote: {
-    en: "Pick a set; we set it up together, with your own documents.",
-    tr: "Bir set seçin; sizin belgelerinizle birlikte kuralım.",
-  },
+  closing: { en: "Choose the team that works while you sleep.", tr: "Siz uyurken çalışacak ekibinizi seçin." },
 } satisfies Record<string, Localized>;
 
 /** Each bot's headline and the few lines under it, by the bot's id in lib/ecosystem/bots.ts. */
