@@ -19,6 +19,9 @@ const accountPages = [
   "/workspace/x",
   `${ws}/bots`,
   `${ws}/bots/invoices`,
+  `${ws}/bots/assistant`,
+  `${ws}/bots/collections`,
+  `${ws}/bots/knowledge`,
   `${ws}/approvals`,
   `${ws}/deliverables`,
   `${ws}/tasks`,
@@ -90,6 +93,10 @@ test("the account API answers not_configured without Supabase", async ({ request
   expect((await request.get(`${invoices}/documents`)).status()).toBe(503);
   expect((await request.delete(`${invoices}/documents/00000000-0000-4000-8000-000000000003`)).status()).toBe(503);
   expect((await request.get(`${invoices}/export`)).status()).toBe(503);
+  // The other bots' file desks share the same calls.
+  const sheets = "/api/workspaces/00000000-0000-4000-8000-000000000000/bots/collections";
+  expect((await request.post(`${sheets}/documents`, { multipart: { file: { name: "cari.csv", mimeType: "text/csv", buffer: Buffer.from("a;b") } } })).status()).toBe(503);
+  expect((await request.get(`${sheets}/documents`)).status()).toBe(503);
   const result = await request.post("/api/bots/engine/results", { data: { document_id: "00000000-0000-4000-8000-000000000003", status: "read", result: {} } });
   expect(result.status()).toBe(503);
   expect(await result.json()).toEqual({ error: "not_configured" });

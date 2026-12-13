@@ -8,7 +8,7 @@ import type { PlanId } from "@/lib/ecosystem/plans";
 import type { ServiceId } from "@/lib/ecosystem/services";
 import type { BusinessBotId } from "@/lib/bots/ids";
 
-type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type MemoryKind = "profile" | "strategy" | "voice" | "audience" | "decision" | "asset" | "note";
 export type TaskStatus = "queued" | "running" | "awaiting_approval" | "done" | "failed" | "canceled";

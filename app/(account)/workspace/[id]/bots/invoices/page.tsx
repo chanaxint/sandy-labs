@@ -1,6 +1,5 @@
-import { InvoiceDesk, type DeskState } from "@/components/bots/InvoiceDesk";
-import { engineConfigured } from "@/lib/bots/engine";
-import { getInstall, listDocuments, sendWaiting } from "@/lib/data/botDocuments";
+import { InvoiceDesk } from "@/components/bots/InvoiceDesk";
+import { deskState, getInstall, listDocuments, sendWaiting } from "@/lib/data/botDocuments";
 import { pageMember } from "@/lib/data/page";
 
 /**
@@ -14,12 +13,5 @@ export default async function InvoicesPage({ params }: { params: Promise<{ id: s
   // Invoices that waited for the engine go to it as soon as it runs the bot.
   if (install) await sendWaiting(ctx, "invoices");
   const documents = install ? await listDocuments(ctx, "invoices") : [];
-  const state: DeskState = !install
-    ? "not_set_up"
-    : !engineConfigured()
-      ? "engine_off"
-      : install.status === "testing" || install.status === "live"
-        ? "live"
-        : "not_live";
-  return <InvoiceDesk workspaceId={ctx.workspaceId} state={state} documents={documents} />;
+  return <InvoiceDesk workspaceId={ctx.workspaceId} state={deskState(install)} documents={documents} />;
 }

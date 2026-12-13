@@ -108,3 +108,48 @@ export async function sendDocument(
     return { sent: true, taken: false };
   }
 }
+
+/** The customer assistant's ways in, as the engine serves them (only https addresses). */
+export type AssistantChannels = { widgetSrc: string; chatUrl: string };
+
+const https = (v: unknown): string | null => {
+  if (typeof v !== "string" || v.length > 500) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" && !u.username && !u.password ? u.toString() : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Where the customer assistant answers, once the engine runs it (testing, live): the script
+ * the customer puts on their website and the direct chat link.
+ *   GET {BOT_ENGINE_URL}/v1/installs/{install id}/channels
+ *   Authorization: Bearer <signed token: …, action "channels">
+ *   → 200 { widget_src: "https://…", chat_url: "https://…" }
+ * Null until then (or when the answer isn't in that shape): the page says it isn't ready.
+ */
+export async function getChannels(install: Pick<BotInstallRow, "id" | "workspace_id" | "bot" | "revision" | "status">): Promise<AssistantChannels | null> {
+  if (!engineConfigured() || install.bot !== "assistant") return null;
+  if (install.status !== "testing" && install.status !== "live") return null;
+  const base = (process.env.BOT_ENGINE_URL ?? "").replace(/\/$/, "");
+  const token = signEngineToken(
+    { ws: install.workspace_id, bot: install.bot, install: install.id, rev: install.revision, act: "channels" },
+    process.env.BOT_ENGINE_SECRET ?? "",
+  );
+  try {
+    const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/channels`, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const body = (await res.json().catch(() => null)) as { widget_src?: unknown; chat_url?: unknown } | null;
+    const widgetSrc = https(body?.widget_src);
+    const chatUrl = https(body?.chat_url);
+    return widgetSrc && chatUrl ? { widgetSrc, chatUrl } : null;
+  } catch {
+    return null;
+  }
+}

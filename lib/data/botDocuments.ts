@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import type { ActionError } from "@/lib/account/copy";
 import type { BusinessBotId } from "@/lib/bots/ids";
 import { engineConfigured, sendDocument } from "@/lib/bots/engine";
-import { invoiceFileType } from "@/lib/bots/invoices/files";
+import { fileTypeFor, looksLike, takesFiles } from "@/lib/bots/documents/files";
 import { invoicesCsv, readInvoiceResult } from "@/lib/bots/invoices/result";
 import type { BotDocumentRow, BotDocumentStatus, BotInstallRow } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,7 +11,8 @@ import type { MemberContext } from "./context";
 import { bucket, safeFileName } from "./files";
 
 /**
- * Documents handed to a bot (db/migrations/0005): the invoices desk first. The file goes to
+ * Documents handed to a bot (db/migrations/0005): invoices, and the sheets and documents the
+ * other bots work from (lib/bots/documents/files.ts says which bot takes what). The file goes to
  * the workspace's private folder `<workspace>/bots/<bot>/` with the admin client, only after
  * the caller's membership check; add_bot_document records it (and checks membership again),
  * catching the same file twice by its SHA-256. Then it goes to the bot engine when the engine
@@ -20,18 +21,6 @@ import { bucket, safeFileName } from "./files";
 
 /** 8 MB a file: under the hosting proxy's request-body limit, like brand files. */
 export const maxDocumentBytes = 8 * 1024 * 1024;
-
-/** A few bytes the file must start with, so a renamed file of another kind is refused. */
-function looksLike(type: string, head: Uint8Array): boolean {
-  const text = new TextDecoder("utf-8", { fatal: false }).decode(head.slice(0, 64)).replace(/^﻿/, "").trimStart();
-  if (type === "application/pdf") return text.startsWith("%PDF-");
-  if (type === "image/jpeg") return head[0] === 0xff && head[1] === 0xd8;
-  if (type === "image/png") return head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
-  if (type === "image/webp") return text.startsWith("RIFF") && new TextDecoder().decode(head.slice(8, 12)) === "WEBP";
-  if (type === "image/heic") return new TextDecoder().decode(head.slice(4, 8)) === "ftyp";
-  if (type === "application/xml" || type === "text/xml") return text.startsWith("<");
-  return false;
-}
 
 export type DocumentView = Pick<BotDocumentRow, "id" | "file_name" | "status" | "note" | "created_at" | "bytes" | "result">;
 
@@ -61,10 +50,11 @@ export type AddedDocument = { id: string; status: BotDocumentStatus; duplicate: 
 
 export async function addDocument(ctx: MemberContext, bot: BusinessBotId, file: File): Promise<{ ok: true; document: AddedDocument } | { ok: false; error: ActionError }> {
   if (file.size <= 0 || file.size > maxDocumentBytes) return { ok: false, error: "too_large" };
-  const type = invoiceFileType(file.name, file.type);
+  if (!takesFiles(bot)) return { ok: false, error: "invalid" };
+  const type = fileTypeFor(bot, file.name, file.type);
   if (!type) return { ok: false, error: "file_type" };
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (!looksLike(type, bytes.slice(0, 64))) return { ok: false, error: "file_type" };
+  if (!looksLike(type, bytes.slice(0, 512))) return { ok: false, error: "file_type" };
   const install = await getInstall(ctx, bot);
   if (!install) return { ok: false, error: "not_set_up" };
   const admin = createAdminClient();
@@ -162,4 +152,11 @@ export async function invoicesExport(ctx: MemberContext, lang: "en" | "tr"): Pro
     docs.reverse().map((d) => ({ fileName: d.file_name, result: readInvoiceResult(d.result) })),
     lang,
   );
+}
+
+/** Where a bot's connect page stands: not set up, waiting for the engine, waiting to run, running. */
+export function deskState(install: Pick<BotInstallRow, "status"> | null): "not_set_up" | "engine_off" | "not_live" | "live" {
+  if (!install) return "not_set_up";
+  if (!engineConfigured()) return "engine_off";
+  return install.status === "testing" || install.status === "live" ? "live" : "not_live";
 }

@@ -3,6 +3,7 @@
  * /bots/setup) and the workspace's Bots page. docs/business-bots-platform.md, "How a
  * customer gets a bot".
  */
+import type { BusinessBotId } from "@/lib/bots/ids";
 import type { BotInstallStatus } from "@/lib/db/types";
 
 export const saveBotsCopy = {
@@ -59,7 +60,17 @@ export const workspaceBotsCopy = {
   } satisfies Record<BotInstallStatus, { en: string; tr: string }>,
   pending: { en: "Your latest changes wait for the engine.", tr: "Son değişiklikleriniz motoru bekliyor." },
   edit: { en: "Edit setup", tr: "Kurulumu düzenle" },
-  invoices: { en: "Open invoices", tr: "Faturaları aç" },
+  /** Each bot's connect page (/workspace/{id}/bots/{bot}). */
+  connect: {
+    assistant: { en: "Website code", tr: "Web sitesi kodu" },
+    invoices: { en: "Open invoices", tr: "Faturaları aç" },
+    collections: { en: "Upload your balances", tr: "Cari listeyi yükle" },
+    reports: { en: "Upload sales files", tr: "Satış dosyalarını yükle" },
+    products: { en: "Upload product list", tr: "Ürün listesini yükle" },
+    knowledge: { en: "Upload documents", tr: "Belgeleri yükle" },
+    quotes: { en: "Upload price list", tr: "Fiyat listesini yükle" },
+    grants: { en: "Upload documents", tr: "Belgeleri yükle" },
+  } satisfies Record<BusinessBotId, { en: string; tr: string }>,
   finish: { en: "Finish setup", tr: "Kurulumu tamamla" },
   add: { en: "Set up", tr: "Kur" },
   others: { en: "More bots", tr: "Diğer botlar" },

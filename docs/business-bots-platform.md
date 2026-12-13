@@ -122,7 +122,7 @@ address may come later as an extra. No e-mail intake to run or secure.
 
 - **Upload**: drop many files at once, choose files, or take a photo on a phone (the camera
   opens). PDF, JPG, PNG, WebP, HEIC or e-Fatura XML, 8 MB a file; the reported type, the
-  extension and the file's first bytes must agree (`lib/bots/invoices/files.ts`,
+  extension and the file's first bytes must agree (`lib/bots/documents/files.ts`,
   `lib/data/botDocuments.ts`). Each file goes to the workspace's private folder
   `<workspace>/bots/invoices/` and is recorded by `add_bot_document` (0005); the same file twice
   (SHA-256) is said ("already here") and not stored again.
@@ -150,9 +150,43 @@ Authorization: Bearer <token signed by the engine with BOT_ENGINE_SECRET, act "r
 ```
 
 A result is stored only when the token names that very document, its workspace, bot and install,
-and the result fits `invoiceResultSchema` (`lib/bots/invoices/result.ts`); a read invoice is never
+and the result fits its bot's shape (`resultSchemaFor` in `lib/bots/documents/result.ts`: an invoice's,
+or a file's); a read document is never
 overwritten by a late failure (`mark_bot_document`). Documents uploaded before the engine runs the
 bot are handed to it when the desk is next opened (`sendWaiting`).
+
+## The other bots' connect pages (built, December 2026)
+
+Every bot set up for a brand has a connect page, `/workspace/{id}/bots/{bot}`
+(`app/(account)/workspace/[id]/bots/[bot]/page.tsx`), opened from its card on the Bots tab
+("Upload your balances", "Website code", …). Nothing on them claims to work before the engine runs
+the bot; the one-click connections that come later are named under "Coming later", not offered.
+
+- **Files** (`components/bots/FileDesk.tsx`, words in `lib/bots/documents/copy.ts`), on the same
+  table, folder and calls as the invoices desk (the shared parts: `components/bots/DocumentParts.tsx`):
+
+  | Bot | Takes | What we ask for |
+  | --- | --- | --- |
+  | Collections | XLSX, XLS, CSV | the balances list: customer, amount, due date (contact if any) |
+  | Weekly report | XLSX, XLS, CSV | sales and expense files (columns matched with them once) |
+  | Product copy | XLSX, XLS, CSV | one row per product, what they know of it; a marketplace export works |
+  | Knowledge | PDF, DOCX, DOC, XLSX, XLS, CSV, TXT | procedures, handbook, price lists, technical sheets |
+  | Quotes | XLSX, XLS, CSV, PDF, PNG, JPG | the price list, the logo, an earlier quote to follow |
+  | Grants | PDF, DOCX, DOC, XLSX, XLS, photos | the programme's guide, company documents (often scanned) |
+
+  The type, extension and first bytes must agree (`lib/bots/documents/files.ts`: zip for XLSX/DOCX,
+  OLE for XLS/DOC, plain text with no zero bytes for CSV/TXT). The engine's result for such a file
+  (`fileResultSchema`): `rows?`, `pages?`, `summary?` (one line, the customer's language),
+  `warnings?` (up to ten short lines); nothing else is stored.
+- **Customer assistant** (`components/bots/AssistantConnect.tsx`): the line of code for the website
+  and the direct chat link, both served by the engine for this install; until it runs the
+  assistant, the page says the code and link appear then (no code that would do nothing):
+
+  ```
+  GET {BOT_ENGINE_URL}/v1/installs/{install id}/channels
+  Authorization: Bearer <token, act "channels">
+  → 200 { "widget_src": "https://…", "chat_url": "https://…" }   (https only, else not shown)
+  ```
 
 ## The setup flow ("one question per screen")
 

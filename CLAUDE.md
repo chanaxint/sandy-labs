@@ -265,8 +265,12 @@ Rules:
   duplicates caught by SHA-256 (`add_bot_document`, `db/migrations/0005_bot_documents.sql`, `lib/data/botDocuments.ts`),
   real statuses only, read results validated (`lib/bots/invoices/result.ts`), CSV for Turkish Excel; the engine gets each
   file by a signed link and answers at `POST /api/bots/engine/results` (its own signed token, act "result").
-  SQL tests: `scripts/db/bots-test.sql` (run by test-rls.sh); unit `tests/unit/invoices.spec.ts`. Other bots' file uploads
-  (price lists, documents) come next, on the same table. Single-bot preview at `/studio/bots/<bot>` (Studio lock).
+  SQL tests: `scripts/db/bots-test.sql` (run by test-rls.sh); unit `tests/unit/invoices.spec.ts`. The other bots'
+  connect pages (doc "The other bots' connect pages"): `/workspace/{id}/bots/{bot}`, opened from each card on the Bots
+  tab; the file bots (collections, reports, products, knowledge, quotes, grants) upload on the same table and calls
+  (`FileDesk.tsx`, shared parts `DocumentParts.tsx`, kinds per bot `lib/bots/documents/files.ts`, results
+  `lib/bots/documents/result.ts`, words `lib/bots/documents/copy.ts`); the customer assistant shows its website code
+  and chat link only once the engine serves them (`AssistantConnect.tsx`, `getChannels`, act "channels"). Single-bot preview at `/studio/bots/<bot>` (Studio lock).
   Unit tests: `tests/unit/bot-setup.spec.ts`; e2e walks a set's setup.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone

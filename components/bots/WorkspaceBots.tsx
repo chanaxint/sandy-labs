@@ -131,9 +131,9 @@ function InstallCard({ install, workspaceId, waiting }: { install: InstallView; 
       ) : null}
       {install.pending ? <p className="mt-4 text-[0.92rem] text-stone">{c.pending[lang]}</p> : null}
       <div className="mt-5 flex flex-wrap gap-3">
-        {install.bot === "invoices" && install.status !== "setup" ? (
-          <Link href={`/workspace/${workspaceId}/bots/invoices`} data-bot-open="invoices" className="btn btn-solid">
-            {c.invoices[lang]} <span aria-hidden>→</span>
+        {install.status !== "setup" ? (
+          <Link href={`/workspace/${workspaceId}/bots/${install.bot}`} data-bot-open={install.bot} className="btn btn-solid">
+            {c.connect[install.bot][lang]} <span aria-hidden>→</span>
           </Link>
         ) : null}
         <Link href={editHref(workspaceId, install.bot)} data-bot-edit={install.bot} className="btn btn-quiet">

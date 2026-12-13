@@ -3,7 +3,9 @@ import { z } from "zod";
 import { guarded } from "@/lib/account/guard";
 import { engineConfigured } from "@/lib/bots/engine";
 import { verifyEngineToken } from "@/lib/bots/engineToken";
-import { invoiceResultSchema } from "@/lib/bots/invoices/result";
+import { resultSchemaFor } from "@/lib/bots/documents/result";
+import { isBusinessBotId } from "@/lib/bots/ids";
+import type { Json } from "@/lib/db/types";
 import { fail, readJson } from "@/lib/data/http";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -17,8 +19,8 @@ const body = z.object({
 /**
  * The bot engine's answer for one document (server to server; no visitor ever calls this).
  * Accepted only with a token signed with BOT_ENGINE_SECRET for action "result" whose claims
- * name this very document, its workspace, bot and install. A read invoice's result must fit
- * the invoice result's shape (lib/bots/invoices/result.ts), or it is refused.
+ * name this very document, its workspace, bot and install. A read document's result must fit
+ * its bot's shape (an invoice's, or a file's: lib/bots/documents/result.ts), or it is refused.
  */
 export const POST = guarded(async (request: NextRequest) => {
   if (!engineConfigured()) return fail("not_configured");
@@ -37,11 +39,12 @@ export const POST = guarded(async (request: NextRequest) => {
     .maybeSingle();
   if (!doc || doc.workspace_id !== claims.ws || doc.bot !== claims.bot || doc.install_id !== claims.install) return fail("forbidden");
 
-  let result: z.infer<typeof invoiceResultSchema> | null = null;
+  if (!isBusinessBotId(doc.bot)) return fail("invalid");
+  let result: Json | null = null;
   if (parsed.data.status === "read") {
-    const r = invoiceResultSchema.safeParse(parsed.data.result);
+    const r = resultSchemaFor(doc.bot).safeParse(parsed.data.result);
     if (!r.success) return fail("invalid");
-    result = r.data;
+    result = r.data as Json;
   }
   const { data, error } = await admin.rpc("mark_bot_document", {
     p_document: doc.id,
