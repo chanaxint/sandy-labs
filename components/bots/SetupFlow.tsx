@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
+import Link from "next/link";
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig } from "motion/react";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { initialAnswer, SetupField, summary } from "@/components/bots/SetupFields";
 import { clearSetup, loadSetup, saveSetup } from "@/lib/bots/setup/store";
 import { answered, type Answer, type Answers, type BotSetup } from "@/lib/bots/setup/types";
@@ -18,7 +19,7 @@ const t = {
   skip: { en: "Skip", tr: "Geç" },
   back: { en: "Back", tr: "Geri" },
   step: { en: "{n} of {total}", tr: "{n} / {total}" },
-  reviewTitle: { en: "Here's what your assistant knows.", tr: "Asistanınız bunları biliyor." },
+  reviewTitle: { en: "Here's what you told us.", tr: "Bize anlattıklarınız." },
   reviewBody: { en: "Check it once. You can change any answer later.", tr: "Bir kez göz atın. Her cevabı sonradan da değiştirebilirsiniz." },
   edit: { en: "Edit", tr: "Düzenle" },
   finish: { en: "Save setup", tr: "Kurulumu kaydet" },
@@ -29,6 +30,7 @@ const t = {
   },
   again: { en: "Start over", tr: "Baştan başla" },
   settings: { en: "Settings the bot engine receives", tr: "Bot motoruna gidecek ayarlar" },
+  close: { en: "Close", tr: "Kapat" },
 } satisfies Record<string, Localized>;
 
 type Screen = { kind: "intro" } | { kind: "q"; id: string } | { kind: "review" } | { kind: "done" };
@@ -40,7 +42,27 @@ type Screen = { kind: "intro" } | { kind: "q"; id: string } | { kind: "review" }
  * Answers are saved after every change (lib/bots/setup/store.ts). Motion owns the screens'
  * enter and exit and the progress line; reduced motion turns the slide into a fade.
  */
-export function SetupFlow({ setup, accent, showSettings = false }: { setup: BotSetup; accent: { base: string; soft: string }; showSettings?: boolean }) {
+export function SetupFlow({
+  setup,
+  accent,
+  showSettings = false,
+  exitHref,
+  seed,
+  onFinish,
+  done,
+}: {
+  setup: BotSetup;
+  accent: { base: string; soft: string };
+  showSettings?: boolean;
+  /** A way out of the flow (top right). */
+  exitHref?: string;
+  /** Answers to start from when nothing is saved for this flow yet (e.g. a bot set up before). */
+  seed?: () => Answers;
+  /** The setup is saved (the end screen comes). */
+  onFinish?: (answers: Answers) => void;
+  /** The end screen's own content, in place of the default note. */
+  done?: (answers: Answers) => ReactNode;
+}) {
   const { lang } = useLang();
   const [answers, setAnswers] = useState<Answers>({});
   const [screen, setScreen] = useState<Screen>({ kind: "intro" });
@@ -55,11 +77,13 @@ export function SetupFlow({ setup, accent, showSettings = false }: { setup: BotS
   // Read the saved answers once on the client (the server can't know them).
   useEffect(() => {
     const d = loadSetup(setup.bot);
+    const fresh = !d.at && !d.done && Object.keys(d.answers).length === 0;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAnswers(d.answers);
+    setAnswers(fresh && seed ? seed() : d.answers);
     if (d.done) setScreen({ kind: "done" });
     else if (d.at) setScreen(d.at === "review" ? { kind: "review" } : { kind: "q", id: d.at });
     setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per flow
   }, [setup.bot]);
 
   const visible = useMemo(() => setup.questions.filter((q) => !q.showIf || q.showIf(answers)), [setup.questions, answers]);
@@ -144,6 +168,16 @@ export function SetupFlow({ setup, accent, showSettings = false }: { setup: BotS
               <span className="w-16 shrink-0 text-right text-[0.88rem] whitespace-nowrap text-stone tabular-nums">
                 {screen.kind === "q" ? t.step[lang].replace("{n}", String(index + 1)).replace("{total}", String(total)) : ""}
               </span>
+              {exitHref ? (
+                <Link
+                  href={exitHref}
+                  aria-label={t.close[lang]}
+                  data-setup-close
+                  className="grid size-10 shrink-0 place-items-center rounded-full transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                >
+                  <X className="size-5" />
+                </Link>
+              ) : null}
             </div>
           </div>
 
@@ -164,7 +198,16 @@ export function SetupFlow({ setup, accent, showSettings = false }: { setup: BotS
                   ) : screen.kind === "q" && question ? (
                     <QuestionScreen key={question.id} q={question} answers={answers} value={value(question.id)} setValue={(v) => setValue(question.id, v)} onNext={next} canGo={canGo} />
                   ) : screen.kind === "review" ? (
-                    <Review visible={visible} value={value} onEdit={(id) => goTo({ kind: "q", id }, -1)} onFinish={() => goTo({ kind: "done" }, 1)} />
+                    <Review
+                      title={setup.review?.[lang] ?? t.reviewTitle[lang]}
+                      visible={visible}
+                      value={value}
+                      onEdit={(id) => goTo({ kind: "q", id }, -1)}
+                      onFinish={() => {
+                        onFinish?.(answers);
+                        goTo({ kind: "done" }, 1);
+                      }}
+                    />
                   ) : (
                     <Done
                       onAgain={() => {
@@ -173,7 +216,9 @@ export function SetupFlow({ setup, accent, showSettings = false }: { setup: BotS
                         goTo({ kind: "intro" }, -1);
                       }}
                       settings={showSettings ? setup.toSettings(answers, lang) : null}
-                    />
+                    >
+                      {done?.(answers)}
+                    </Done>
                   )}
                 </m.section>
               </AnimatePresence>
@@ -266,6 +311,11 @@ function QuestionScreen({
 
   return (
     <div ref={box}>
+      {q.group ? (
+        <p data-setup-group className="mb-3 text-[0.95rem] text-[var(--accent)]">
+          {q.group[lang]}
+        </p>
+      ) : null}
       <Title>{q.title[lang]}</Title>
       {q.help ? <p className="mt-3 max-w-[36rem] text-[1.02rem] text-stone">{q.help[lang]}</p> : null}
       <div className="mt-8">
@@ -287,11 +337,13 @@ function QuestionScreen({
 }
 
 function Review({
+  title,
   visible,
   value,
   onEdit,
   onFinish,
 }: {
+  title: string;
   visible: BotSetup["questions"];
   value: (id: string) => Answer | undefined;
   onEdit: (id: string) => void;
@@ -300,13 +352,16 @@ function Review({
   const { lang } = useLang();
   return (
     <div>
-      <Title>{t.reviewTitle[lang]}</Title>
+      <Title>{title}</Title>
       <p className="mt-3 text-[1.02rem] text-stone">{t.reviewBody[lang]}</p>
       <dl className="mt-8 divide-y divide-line rounded-2xl border border-line bg-white">
         {visible.map((q) => (
           <div key={q.id} className="flex items-start gap-4 px-5 py-4">
             <div className="min-w-0 flex-1">
-              <dt className="text-[0.9rem] text-stone">{q.title[lang]}</dt>
+              <dt className="text-[0.9rem] text-stone">
+                {q.group ? <span className="text-[var(--accent)]">{q.group[lang]} · </span> : null}
+                {q.title[lang]}
+              </dt>
               <dd className="mt-1 text-[1.02rem] break-words">{summary(q, value(q.id), lang)}</dd>
             </div>
             <button
@@ -331,7 +386,7 @@ function Review({
   );
 }
 
-function Done({ onAgain, settings }: { onAgain: () => void; settings: Record<string, unknown> | null }) {
+function Done({ onAgain, settings, children }: { onAgain: () => void; settings: Record<string, unknown> | null; children?: ReactNode }) {
   const { lang } = useLang();
   return (
     <div className="pt-[clamp(1rem,8vh,5rem)]">
@@ -339,7 +394,7 @@ function Done({ onAgain, settings }: { onAgain: () => void; settings: Record<str
         <Check className="size-7" strokeWidth={2.5} />
       </span>
       <Title>{t.doneTitle[lang]}</Title>
-      <p className="mt-4 max-w-[34rem] text-[1.08rem] leading-relaxed text-ink/75">{t.doneLocal[lang]}</p>
+      {children ?? <p className="mt-4 max-w-[34rem] text-[1.08rem] leading-relaxed text-ink/75">{t.doneLocal[lang]}</p>}
       <button type="button" onClick={onAgain} className="mt-8 rounded-full border border-line px-5 py-3 text-ink transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-[var(--accent)]">
         {t.again[lang]}
       </button>

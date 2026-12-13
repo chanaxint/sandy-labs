@@ -364,8 +364,9 @@ function RemoveButton({ onClick, label }: { onClick: () => void; label: string }
   );
 }
 
-function PriceList({ value, onChange }: FieldProps) {
+function PriceList({ q, value, onChange }: FieldProps) {
   const { lang } = useLang();
+  const middle = q.kind === "priceList" && q.middle ? q.middle[lang] : lang === "tr" ? "Süre" : "Time";
   const rows = (value as PriceRow[]) ?? [];
   const set = (i: number, patch: Partial<PriceRow>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   return (
@@ -383,9 +384,9 @@ function PriceList({ value, onChange }: FieldProps) {
           {/* On a phone the duration and the price share a second line; wider, they join the first. */}
           <div className="order-3 col-span-2 grid grid-cols-2 gap-2 sm:contents">
             <input
-              aria-label={`${t.duration[lang]} ${i + 1}`}
+              aria-label={`${middle} ${i + 1}`}
               className="min-w-0 rounded-xl px-2 py-2 text-[1.02rem] placeholder:text-stone/55 focus:bg-ivory focus:outline-none sm:order-2"
-              placeholder={lang === "tr" ? "Süre" : "Time"}
+              placeholder={middle}
               value={r.duration}
               onChange={(e) => set(i, { duration: e.target.value })}
             />

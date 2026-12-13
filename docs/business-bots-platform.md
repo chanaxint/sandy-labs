@@ -124,7 +124,9 @@ website, phone. Bot-specific questions follow.
 1. **This document** (done) and the owner's go-ahead on it.
 2. **Supabase connected** (`docs/supabase-setup.md`); accounts and workspaces working for real.
 3. **Setup flow UI** with the question data for all eight bots, saving to `bot_installs`.
-   Can be built and tested before the engine exists (answers are just saved).
+   Can be built and tested before the engine exists (answers are just saved). Built (December
+   2026): all eight bots, a set as one flow at `/bots/setup`, answers on the device per bot until
+   accounts are connected, then a note to Sandy Labs; file uploads and `bot_installs` follow with step 2.
 4. **Bot engine**: the existing bot code behind FastAPI, reading settings from the database,
    signed calls only, deployed on the VPS. Customer assistant (website chat) and invoice reader
    first, then the rest.

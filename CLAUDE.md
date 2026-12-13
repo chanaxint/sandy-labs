@@ -117,9 +117,9 @@ Rules:
   feeling; the set holding the work picked on the start screen stands out; "Build your own set" (`BotBuilder.tsx`, a card standing beside
   the sets, standing out when their picks spread over several sets: every bot as a toggle row, their picks already in, a count, "Start with my set"); the cards come in one
   after another when the row is reached (`data-in`, CSS `pack-in`); a wide card for a bot built for them,
-  priced separately; prices "announced at launch"; "Let's start with this set" opens /contact with `?topic=flow&about=`
-  written into the form, or shown under the not-connected notice; the automatic setup of
-  docs/business-bots-platform.md replaces that once accounts and the bot engine exist); every scene is driven by one `--p` (0→1) written by a scrubbed scroll scene (a bot's scene follows its
+  priced separately ("Tell us the work" opens /contact with `?topic=flow&about=` written into the form, or shown under
+  the not-connected notice); prices "announced at launch"; "Let's start with this set" opens the set's setup
+  (`/bots/setup`, see "Business bots on the platform" below)); every scene is driven by one `--p` (0→1) written by a scrubbed scroll scene (a bot's scene follows its
   picture: from its top at 95% of the screen to its middle at 30%, so it plays in full view) and
   read in CSS (`ramp`), finished at once with reduced motion; the footer black; a first version, to be
   designed next), and picking automation alone ends the start screen there instead of the brand reveal. The
@@ -242,9 +242,15 @@ Rules:
   by the customer in a one-question-per-screen flow (`components/bots/SetupFlow.tsx`, inputs in
   `SetupFields.tsx`); questions are data in `lib/bots/setup/<bot>.ts` (shared opening in `shared.ts`),
   and each bot's `toSettings` turns the answers into the bot engine's settings (its former YAML
-  shape). Only the customer assistant is written so far. Until accounts are connected the answers
-  stay on the device (`lib/bots/setup/store.ts`); preview at `/studio/bots/assistant` (Studio lock).
-  Unit tests: `tests/unit/bot-setup.spec.ts`.
+  shape; keys follow the doc's draft, to be checked against the engine). All eight bots are written
+  (helpers in `read.ts`). A set is one flow (`combine.ts`: the business asked once, then each bot's own
+  questions under its name, ids `<bot>.<id>`; `split`/`join`). Customers reach it from /bots: every package's
+  start and "Start with my set" open `/bots/setup?bots=…` (`components/bots/BotSetupPage.tsx`, noindex; earlier
+  answers and the start screen's brand name come back). The end (`lib/bots/setup/handoff.ts`): each bot's
+  answers saved on the device under its own key (`lib/bots/setup/store.ts`, for the account import), the
+  honest "not connected yet" note, and "Send to Sandy Labs" (/contact with a short note). No file uploads yet
+  (price lists, documents: once the workspace opens). Single-bot preview at `/studio/bots/<bot>` (Studio lock).
+  Unit tests: `tests/unit/bot-setup.spec.ts`; e2e walks a set's setup.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone
   cost ~12 MB instead of ~29 MB; the rest follows the scroll.

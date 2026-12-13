@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { BotBuilder } from "@/components/bots-page/BotBuilder";
 import { businessBots } from "@/lib/ecosystem/bots";
 import { pricePending } from "@/lib/ecosystem/plans";
-import { bestFit, botPackages, botPackagesCopy as c, customMessage, setMessage, startHref } from "@/lib/site/botPackages";
+import { setupHref } from "@/lib/bots/setup/handoff";
+import { bestFit, botPackages, botPackagesCopy as c, customMessage, startHref } from "@/lib/site/botPackages";
 
 type Lang = "en" | "tr";
 const sun = "#f2c18d";
@@ -13,7 +14,7 @@ const sun = "#f2c18d";
 /**
  * The bots page's packages, under its closing line (lib/site/botPackages.ts): one card per
  * set, its feeling large, the bots it holds (theirs marked), "Pricing announced at launch", and
- * "Let's start with this set" to the contact page with the set written in. The set that fits
+ * "Let's start with this set" to the set's setup (/bots/setup). The set that fits
  * the work they picked on the start screen stands out. Last, a wide card for a bot built for
  * them (their own words if they wrote some), priced separately. Beside the sets, their own set
  * from the ready-made bots (BotBuilder). The cards come in one after another as the row is
@@ -81,7 +82,7 @@ export function BotPackages({ picked, ownWork, lang }: { picked: string[]; ownWo
             </ul>
             <p className="mt-auto pt-7 text-[0.82rem] text-snow/55">{pricePending[lang]}</p>
             <Link
-              href={startHref(setMessage(p, lang))}
+              href={setupHref(p.bots)}
               data-start-package={p.id}
               className={`mt-3 inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-[0.92rem] font-medium whitespace-nowrap transition-colors ${
                 on ? "bg-[#f2c18d] text-[#1a140c] hover:bg-[#f6d2ab]" : "bg-snow text-[#0b0b0b] hover:bg-white"

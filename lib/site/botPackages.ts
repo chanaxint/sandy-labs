@@ -2,8 +2,9 @@
  * The bots page's packages (owner's brief, December 2026: sets by the work they take off the
  * owner's shoulders, each with a line that speaks to the feeling, not the feature). Prices are
  * not set: every card says "Pricing announced at launch" (lib/ecosystem/plans.ts `pricePending`),
- * never a number. "Let's start" opens the contact page with the set written in, the one path
- * that works today (no accounts, checkout or bot engine yet: docs/business-bots-platform.md).
+ * never a number. "Let's start" opens the set's setup (/bots/setup, lib/bots/setup/combine.ts):
+ * the customer answers each bot's questions, the answers are kept on the device and sent to us
+ * as a note (no accounts, checkout or bot engine yet: docs/business-bots-platform.md).
  */
 import type { Localized } from "@/lib/i18n/types";
 import { businessBots } from "@/lib/ecosystem/bots";
@@ -59,25 +60,9 @@ export const botPackagesCopy = {
   },
 } satisfies Record<string, Localized>;
 
-/** The contact page with the set written in (topic SandyFlow). */
+/** The contact page with a note written in (topic SandyFlow). */
 export function startHref(message: string): string {
   return `/contact?${new URLSearchParams({ topic: "flow", about: message.slice(0, 600) })}`;
-}
-
-/** What the contact message says for a set. */
-export function setMessage(p: BotPackage, lang: "en" | "tr"): string {
-  const names = businessBots.filter((b) => p.bots.includes(b.id)).map((b) => b.name[lang]);
-  return lang === "tr"
-    ? `"${p.name.tr}" setiyle başlamak istiyorum: ${names.join(", ")}.`
-    : `I'd like to start with the "${p.name.en}" set: ${names.join(", ")}.`;
-}
-
-/** What the contact message says for a set they put together themselves. */
-export function ownSetMessage(ids: string[], lang: "en" | "tr"): string {
-  const names = businessBots.filter((b) => ids.includes(b.id)).map((b) => b.name[lang]);
-  return lang === "tr"
-    ? `Kendi setimle başlamak istiyorum: ${names.join(", ")}.`
-    : `I'd like to start with my own set: ${names.join(", ")}.`;
 }
 
 /** What the contact message says for a bot built for them. */

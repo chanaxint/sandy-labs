@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { businessBots } from "@/lib/ecosystem/bots";
 import { pricePending } from "@/lib/ecosystem/plans";
-import { botPackagesCopy as c, ownSetMessage, startHref } from "@/lib/site/botPackages";
+import { setupHref } from "@/lib/bots/setup/handoff";
+import { botPackagesCopy as c } from "@/lib/site/botPackages";
 
 type Lang = "en" | "tr";
 const sun = "#f2c18d";
@@ -13,7 +14,7 @@ const sun = "#f2c18d";
  * "Build your own set" (owner's brief, December 2026): a card standing beside the sets (it
  * stands out when their picks spread over several sets), every
  * ready-made bot as a toggle row, the ones picked on the start screen already in, a live count,
- * and "Start with my set" to the contact page with exactly those bots written in. Until they
+ * and "Start with my set" to their setup (/bots/setup) for exactly those bots. Until they
  * touch a toggle the set follows `picked` (it loads after the first render). No price: "Pricing
  * announced at launch". Rows come in one after another with the card (CSS, `.bot-row`); a
  * ticked mark pops and the count bumps (CSS keyframes, keyed so they play on each change).
@@ -78,7 +79,7 @@ export function BotBuilder({ picked, lang, index, fits = false }: { picked: stri
       <p className="mt-2 text-[0.82rem] text-snow/55">{pricePending[lang]}</p>
       {ready ? (
         <Link
-          href={startHref(ownSetMessage(chosen, lang))}
+          href={setupHref(chosen)}
           data-start-package="own"
           className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-[#f2c18d] px-4 py-3 text-[0.92rem] font-medium whitespace-nowrap text-[#1a140c] transition-colors hover:bg-[#f6d2ab]"
         >

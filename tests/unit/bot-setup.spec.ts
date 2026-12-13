@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { assistantSetup } from "@/lib/bots/setup/assistant";
+import { botSetups } from "@/lib/bots/setup";
+import { combineSetups, join, split } from "@/lib/bots/setup/combine";
+import { businessBots } from "@/lib/ecosystem/bots";
 import { answered, days, type Hours } from "@/lib/bots/setup/types";
 
 const hours = Object.fromEntries(days.map((d) => [d, { open: d !== "sun", from: "10:00", to: d === "sat" ? "18:00" : "20:00" }])) as Hours;
@@ -62,4 +65,38 @@ test("an empty field is not an answer", () => {
   expect(answered(q("services"), [{ name: "", duration: "", price: "" }])).toBe(false);
   expect(answered(q("services"), [{ name: "Manikür", duration: "", price: "" }])).toBe(true);
   expect(answered(q("hours"), hours)).toBe(true);
+});
+
+test("every ready-made bot has a setup, and each turns its answers into settings", () => {
+  for (const b of businessBots) {
+    const s = botSetups[b.id];
+    expect(s, b.id).toBeTruthy();
+    expect(new Set(s.questions.map((q) => q.id)).size).toBe(s.questions.length);
+    expect(typeof s.toSettings({}, "tr")).toBe("object");
+  }
+});
+
+test("a set asks the business once and gives each bot its own answers", () => {
+  const set = combineSetups(["invoices", "collections", "nope", "invoices"]);
+  expect(set.bots).toEqual(["invoices", "collections"]);
+  const ids = set.questions.map((q) => q.id);
+  expect(ids.filter((id) => id === "name")).toHaveLength(1);
+  expect(ids).toContain("invoices.software");
+  expect(ids).toContain("collections.iban");
+  const a = { name: "Demir Yapı", phone: "0216", "invoices.software": "logo", "invoices.taxNo": "123 456 7890", "collections.iban": "TR12  0001", "collections.term": 45 };
+  const each = split(set.bots, a);
+  expect(each.invoices).toEqual({ name: "Demir Yapı", phone: "0216", software: "logo", taxNo: "123 456 7890" });
+  expect(join(set.bots, each)).toEqual(a);
+  const s = set.toSettings(a, "tr") as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  expect(s.invoices).toMatchObject({ firma: { unvan: "Demir Yapı", vkn: "1234567890" }, muhasebe_programi: "Logo" });
+  expect(s.collections).toMatchObject({ firma: { iban: "TR12 0001" }, varsayilan_vade_gun: 45 });
+});
+
+test("a branch: a monthly report is never asked for a weekday", () => {
+  const set = combineSetups(["reports"]);
+  const day = set.questions.find((q) => q.id === "reports.day")!;
+  expect(day.showIf!({ "reports.every": "monthly" })).toBe(false);
+  expect(day.showIf!({ "reports.every": "weekly" })).toBe(true);
+  const s = set.toSettings({ "reports.every": "monthly", "reports.to": ["a@b.co", " "] }, "tr") as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  expect(s.reports).toMatchObject({ siklik: "aylik", gun: "ayin_ilk_is_gunu", alicilar: ["a@b.co"] });
 });

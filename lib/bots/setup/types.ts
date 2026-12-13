@@ -37,6 +37,8 @@ type Base = {
   optional?: boolean;
   /** Asked only when this returns true (an earlier answer makes it relevant). */
   showIf?: (a: Answers) => boolean;
+  /** A small label over the question: whose question it is (a set's flow names the bot). */
+  group?: Localized;
 };
 
 export type Question = Base &
@@ -47,7 +49,7 @@ export type Question = Base &
     | { kind: "multi"; options: Option[]; defaults?: string[] }
     | { kind: "number"; unit: Localized; min: number; max: number; step: number; initial: number }
     | { kind: "hours" }
-    | { kind: "priceList" }
+    | { kind: "priceList"; /** The middle column's name (default: duration). */ middle?: Localized }
     | { kind: "faq"; suggest: (a: Answers) => Localized[] }
     | { kind: "list"; placeholder: Localized; example?: Localized }
   );
@@ -58,6 +60,8 @@ export type BotSetup = {
   /** The first screen: what the bot will do once set up, and how long the questions take. */
   intro: { title: Localized; body: Localized; minutes: number };
   questions: Question[];
+  /** The review screen's title (default: a general one). */
+  review?: Localized;
   /** The answers as the bot engine's settings (the shape of the bot's former YAML file). */
   toSettings: (a: Answers, lang: "en" | "tr") => Record<string, unknown>;
 };

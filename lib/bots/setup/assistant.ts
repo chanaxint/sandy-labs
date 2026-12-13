@@ -36,6 +36,7 @@ export const assistantSetup: BotSetup = {
     },
     minutes: 5,
   },
+  review: { en: "Here's what your assistant knows.", tr: "Asistanınız bunları biliyor." },
   questions: [
     ...sharedQuestions,
     {

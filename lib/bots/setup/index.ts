@@ -1,7 +1,21 @@
-/** The setup flows by bot id (lib/ecosystem/bots.ts ids map onto these as each is written). */
+/** The setup flows by bot id (the ids of lib/ecosystem/bots.ts). */
 import { assistantSetup } from "@/lib/bots/setup/assistant";
+import { collectionsSetup } from "@/lib/bots/setup/collections";
+import { grantsSetup } from "@/lib/bots/setup/grants";
+import { invoicesSetup } from "@/lib/bots/setup/invoices";
+import { knowledgeSetup } from "@/lib/bots/setup/knowledge";
+import { productsSetup } from "@/lib/bots/setup/products";
+import { quotesSetup } from "@/lib/bots/setup/quotes";
+import { reportsSetup } from "@/lib/bots/setup/reports";
 import type { BotSetup } from "@/lib/bots/setup/types";
 
 export const botSetups: Record<string, BotSetup> = {
+  invoices: invoicesSetup,
+  collections: collectionsSetup,
+  quotes: quotesSetup,
+  reports: reportsSetup,
   assistant: assistantSetup,
+  knowledge: knowledgeSetup,
+  products: productsSetup,
+  grants: grantsSetup,
 };

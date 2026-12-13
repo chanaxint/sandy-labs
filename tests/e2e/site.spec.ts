@@ -40,7 +40,7 @@ test("the four service pages open, and nothing else", async ({ page }) => {
   expect((await page.goto("/nope"))?.status()).toBe(404);
 });
 
-test("the bots page's packages: the set that fits their picks stands out; starting writes it into the contact page", async ({ page }) => {
+test("the bots page's packages: the set that fits their picks stands out; starting opens the set's setup", async ({ page }) => {
   const errors = collectErrors(page);
   await page.addInitScript(() => {
     if (sessionStorage.getItem("seeded")) return;
@@ -63,13 +63,65 @@ test("the bots page's packages: the set that fits their picks stands out; starti
   await own.locator("[data-build-bot='invoices']").click();
   await own.locator("[data-build-bot='assistant']").click();
   await expect(own.locator("[data-build-count]")).toHaveText("2");
-  await expect(own.locator("a[data-start-package='own']")).toHaveAttribute("href", /Collections\+tracker%2C\+Customer\+assistant/);
+  await expect(own.locator("a[data-start-package='own']")).toHaveAttribute("href", "/bots/setup?bots=collections%2Cassistant");
   await own.locator("[data-build-bot='collections']").click();
   await own.locator("[data-build-bot='assistant']").click();
   await expect(own.locator("a[data-start-package='own']")).toHaveCount(0);
   await packs.locator("[data-start-package='money']").click();
+  await expect(page).toHaveURL(/\/bots\/setup\?bots=invoices%2Ccollections%2Cquotes%2Creports/);
+  await expect(page.locator("h1")).toHaveText("Let's set up your bots.");
+  expect(errors).toEqual([]);
+});
+
+test("a set's setup: the business asked once, each bot's questions under its name, saved per bot, sent to us", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.clear();
+    localStorage.setItem("sandy-lang", "en");
+    localStorage.setItem("sandy-start-draft", JSON.stringify({ v: 1, savedAt: "", brand: { name: "Tidewater", needsName: false }, finished: true }));
+  });
+  await page.goto("/bots/setup?bots=invoices,collections");
+  await page.getByRole("button", { name: "Start" }).click();
+  // The brand's name from the start screen is already in.
+  await expect(page.locator("[data-setup-group]")).toHaveText("Your business");
+  await expect(page.locator("input[data-autofocus]")).toHaveValue("Tidewater");
+  const seen: string[] = [];
+  for (let i = 0; i < 30; i++) {
+    const h1 = page.locator("h1");
+    await expect(h1).toBeVisible();
+    const title = (await h1.textContent()) ?? "";
+    if (/Here's what your bots will know/.test(title)) break;
+    seen.push(`${(await page.locator("[data-setup-group]").textContent()) ?? ""}: ${title}`);
+    const text = page.locator("input[data-autofocus]:not([type=number])");
+    if ((await text.count()) && !(await text.inputValue())) await text.fill(title.includes("tax") ? "1234567890" : "Tidewater Ltd");
+    const radios = page.locator("[role=radiogroup] label");
+    if ((await radios.count()) && !(await page.locator("[role=radiogroup] input:checked").count())) {
+      await radios.first().click();
+      await expect(h1).not.toHaveText(title);
+      continue;
+    }
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(h1).not.toHaveText(title);
+  }
+  // Each question once: the business first, then the invoice reader's, then the collections tracker's.
+  expect(seen.filter((q) => q.startsWith("Your business")).length).toBe(5);
+  expect(seen.some((q) => q.startsWith("Invoice reader: Which accounting software"))).toBe(true);
+  expect(seen.some((q) => q.startsWith("Collections tracker: Which IBAN"))).toBe(true);
+  expect(new Set(seen).size).toBe(seen.length);
+  await page.getByRole("button", { name: "Save setup" }).click();
+  await expect(page.locator("[data-setup-handoff]")).toContainText("Accounts and the bot engine aren't connected yet");
+  // Each bot's answers under its own key, the business's included.
+  const saved = await page.evaluate(() => ({
+    inv: JSON.parse(localStorage.getItem("sandy-bot-setup:invoices") ?? "null"),
+    col: JSON.parse(localStorage.getItem("sandy-bot-setup:collections") ?? "null"),
+  }));
+  expect(saved.inv).toMatchObject({ done: true, answers: { name: "Tidewater", software: "parasut", vat: ["20", "10"] } });
+  expect(saved.col).toMatchObject({ done: true, answers: { name: "Tidewater", term: 30, toneFirst: "gentle" } });
+  await page.locator("[data-setup-send]").click();
   await expect(page).toHaveURL(/\/contact\?topic=flow&about=/);
-  await expect(page.locator("[data-contact-request]")).toContainText('I\'d like to start with the "Money matters" set: Invoice reader, Collections tracker');
+  await expect(page.locator("[data-contact-request]")).toContainText("I've set up my bots: Invoice reader, Collections tracker. Business: Tidewater");
   expect(errors).toEqual([]);
 });
 
