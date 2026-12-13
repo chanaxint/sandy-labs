@@ -3,16 +3,21 @@
 import {
   BarChart3,
   BookOpen,
+  Bot,
   Briefcase,
   Building2,
   Crown,
   FileText,
+  Globe,
+  Images,
   Gem,
   House,
   Landmark,
   Leaf,
   MapPin,
+  Megaphone,
   MessageCircle,
+  Palette,
   PenLine,
   Receipt,
   Shield,
@@ -30,6 +35,7 @@ import { StepNav } from "@/components/site/CreateFlow";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
 import { audiences, feelOther, feels, identityCopy as c, tasks } from "@/lib/site/identity";
+import { goalCopy, needs, type NeedId } from "@/lib/site/goals";
 
 const icons: Record<string, LucideIcon> = {
   sparkles: Sparkles,
@@ -53,6 +59,11 @@ const icons: Record<string, LucideIcon> = {
   tag: Tag,
   landmark: Landmark,
   pen: PenLine,
+  palette: Palette,
+  globe: Globe,
+  images: Images,
+  megaphone: Megaphone,
+  bot: Bot,
 };
 
 /** `wide`: the card takes the whole row (an odd "Other" at the end). */
@@ -182,6 +193,41 @@ export function TasksStep({ value, onChange, ...nav }: StepProps & { value: stri
       <p className="mb-3 text-center text-[0.92rem] text-snow/75">{c.pickAny[lang]}</p>
       <PickCards name="tasks" options={options} picked={value} multi onPick={onChange} cols="grid-cols-2 md:grid-cols-4" />
       <StepNav ready {...nav} />
+    </div>
+  );
+}
+
+const needIcons: Record<NeedId, string> = { identity: "palette", website: "globe", social: "images", ads: "megaphone", automation: "bot", other: "pen" };
+const needOptions: Option[] = needs.map((n) => ({ id: n.id, icon: needIcons[n.id], label: n.label, note: n.about }));
+
+/**
+ * "What does your brand need?" (lib/site/goals.ts): everything they want, picked at once;
+ * "Other" opens a line for their own words. On once at least one is picked ("Other" written).
+ */
+export function NeedsStep({
+  value,
+  onChange,
+  other,
+  setOther,
+  ...nav
+}: StepProps & { value: NeedId[]; onChange: (v: NeedId[]) => void; other: string; setOther: (v: string) => void }) {
+  const { lang } = useLang();
+  const ready = value.some((n) => n !== "other") || (value.includes("other") && other.trim() !== "");
+  return (
+    <div data-step="need">
+      <p className="mb-3 text-center text-[0.92rem] text-snow/75">{goalCopy.hint[lang]}</p>
+      <PickCards name="need" options={needOptions} picked={value} multi onPick={(ids) => onChange(ids as NeedId[])} cols="grid-cols-2 md:grid-cols-3" />
+      <OwnWords
+        id="need-other"
+        open={value.includes("other")}
+        value={other}
+        setValue={setOther}
+        label={goalCopy.otherLabel}
+        placeholder={goalCopy.otherPlaceholder}
+        maxLength={160}
+        onEnter={() => ready && nav.onNext()}
+      />
+      <StepNav ready={ready} {...nav} />
     </div>
   );
 }

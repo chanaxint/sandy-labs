@@ -43,7 +43,7 @@ export function BrandBook({
   const head = t.serif ? "font-serif font-normal" : "font-sans font-semibold tracking-[-0.02em]";
   const feel = feels.find((f) => f.id === draft.feel);
   // What they want: their wishes (their own words too) and "Something else" as the need.
-  const wants = [...goalsOf(wishes, lang), ...(draft.needGoal === "other" && draft.needOther?.trim() ? [draft.needOther.trim()] : [])];
+  const wants = [...goalsOf(wishes, lang), ...(draft.needs?.includes("other") && draft.needOther?.trim() ? [draft.needOther.trim()] : [])];
   const ownSite = draft.siteOwn ? (draft.siteOther?.trim() ?? "") : "";
   const ownStyle = draft.styleOwn ? (draft.styleOther?.trim() ?? "") : "";
   const ownFeel = draft.feel === "other" ? (draft.feelOther?.trim() ?? "") : "";
@@ -170,7 +170,7 @@ export function BrandBook({
               <p className={`${head} text-[30px] @3xl:text-[40px]`}>{c.package[lang]}</p>
               <ul className="mt-6 grid gap-3 @3xl:grid-cols-2">
                 {items.map((it) => (
-                  <li key={it.name} className="flex items-start gap-3 text-[16px] leading-snug">
+                  <li key={it.id + it.name} data-package-item={it.id} data-suggested={it.suggested || undefined} className="flex items-start gap-3 text-[16px] leading-snug">
                     <span className="mt-1 grid size-5 shrink-0 place-items-center rounded-full text-[11px]" style={{ background: t.accent, color: t.accentInk }}>
                       ✓
                     </span>

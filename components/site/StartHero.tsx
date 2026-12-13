@@ -6,14 +6,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandStep, SiteStep, StyleStep, TitleOutside } from "@/components/site/CreateFlow";
 import { BrandReveal } from "@/components/site/BrandReveal";
-import { GoalStep } from "@/components/site/GoalStep";
 import { WishesScreen } from "@/components/site/StartHooks";
-import { AudienceStep, FeelStep, TasksStep } from "@/components/site/IdentitySteps";
+import { AudienceStep, FeelStep, NeedsStep, TasksStep } from "@/components/site/IdentitySteps";
 import { useLang } from "@/lib/i18n/lang";
 import { prefersReducedMotion } from "@/lib/scroll/engine";
 import { createCopy, dreamVideo } from "@/lib/site/create";
 import { hookCopy, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
-import { needGoals } from "@/lib/site/goals";
+import { automationOnly, choiceFor, needsFromGoal } from "@/lib/site/goals";
 import { identityCopy } from "@/lib/site/identity";
 import { botsHref } from "@/lib/site/nav";
 import {
@@ -21,7 +20,7 @@ import {
   loadDraft,
   saveDraft,
   startCopy,
-  stepsFor,
+  startSteps,
   type StartDraft,
   type StartStep,
 } from "@/lib/site/start";
@@ -58,7 +57,9 @@ export function StartHero() {
     const h = loadHooks();
     /* eslint-disable react-hooks/set-state-in-effect */
     // "I need a name" is gone: an older draft's wish for one no longer applies.
-    setDraft({ ...d, brand: { ...d.brand, needsName: false } });
+    // An older draft's single "need" answer becomes picks.
+    const needs = d.needs ?? needsFromGoal(d.needGoal);
+    setDraft({ ...d, brand: { ...d.brand, needsName: false }, needs, choice: d.needs || d.needGoal ? choiceFor(needs) : d.choice });
     setHookAnswers(h);
     // Every visit starts from the first screen again; earlier answers come back filled in.
     setWishing(true);
@@ -72,26 +73,16 @@ export function StartHero() {
     if (ready) saveDraft(draft);
   }, [draft, ready]);
 
-  // "Lower my costs" is the bots' work: at the end it leads to the bots page, not the brand's site.
+  // Only automation is the bots' work: at the end it leads to the bots page, not the brand's book.
   const router = useRouter();
-  const toBots = ready && step === "summary" && draft.needGoal === "costs";
+  const picked = draft.needs ?? [];
+  const toBots = ready && step === "summary" && automationOnly(picked);
   useEffect(() => {
     if (toBots) router.push(botsHref);
   }, [toBots, router]);
 
   const set = (patch: Partial<StartDraft>) => setDraft((d) => ({ ...d, ...patch }));
-  /** The latest answers, for a move made a moment after a tap (GoalStep). */
-  const latest = useRef(draft);
-  useEffect(() => {
-    latest.current = draft;
-  });
-  /** On from "need" by the answers as they are now (a website adds its two steps). */
-  const afterNeed = () => {
-    const d = latest.current;
-    const o = stepsFor(d.choice, d.needGoal);
-    setStep(o[o.indexOf("need") + 1]);
-  };
-  const order = stepsFor(draft.choice, draft.needGoal);
+  const order = startSteps(picked);
   const at = order.indexOf(step);
   const go = (delta: 1 | -1) => () => {
     const next = order[at + delta];
@@ -220,13 +211,13 @@ export function StartHero() {
                             onNext={go(1)}
                           />
                         ) : step === "need" ? (
-                          <GoalStep
-                            goal={draft.needGoal ?? null}
+                          <NeedsStep
+                            value={picked}
+                            onChange={(needs) => set({ needs, choice: choiceFor(needs), needGoal: null })}
                             other={draft.needOther ?? ""}
-                            onPick={(g) => set({ needGoal: g, choice: needGoals.find((x) => x.id === g)?.choice ?? null })}
                             setOther={(needOther) => set({ needOther })}
                             onBack={go(-1)}
-                            onNext={afterNeed}
+                            onNext={go(1)}
                           />
                         ) : step === "audience" ? (
                           <AudienceStep value={draft.audience ?? []} onChange={(audience) => set({ audience })} other={draft.audienceOther ?? ""} setOther={(audienceOther) => set({ audienceOther })} onBack={go(-1)} onNext={go(1)} />

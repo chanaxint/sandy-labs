@@ -6,12 +6,13 @@
  * brand-story) and the package made for them from everything they chose. No prices.
  */
 import { z } from "zod";
-import type { DesignStyle } from "@/lib/site/create";
+import { designStyles, siteTypes, type DesignStyle } from "@/lib/site/create";
 import type { HookAnswers } from "@/lib/site/hooks";
 import type { Localized } from "@/lib/i18n/types";
 import { chosenServices, type StartDraft } from "@/lib/site/start";
 import { services, type ServiceId } from "@/lib/ecosystem/services";
 import { businessBots } from "@/lib/ecosystem/bots";
+import { automationOnly, needs } from "@/lib/site/goals";
 
 type Lang = "en" | "tr";
 
@@ -123,22 +124,52 @@ export function bookStyle(draft: StartDraft, fallback: DesignStyle): DesignStyle
   return feels.find((f) => f.id === draft.feel)?.style ?? fallback;
 }
 
-/** What the package holds: the services they chose, and the bots their answers point to. */
-export function packageFor(draft: StartDraft, wishes: HookAnswers, lang: Lang): { name: string; suggested: boolean }[] {
-  const items: { name: string; suggested: boolean }[] = [];
-  const svc = new Set<ServiceId>(chosenServices(draft.choice));
-  if (draft.needGoal !== "costs") {
-    // Every brand gets placed first: its identity, then what it asked for.
-    items.push({ name: lang === "tr" ? "Marka kimliği: logo, renkler, hikâye" : "Brand identity: logo, colours, story", suggested: false });
+/** One line of the package: `id` names what it answers (a need, a bot, a suggestion). */
+export type PackageItem = { id: string; name: string; suggested: boolean };
+
+/**
+ * What the package holds: every need they picked, one by one, with what it brings (their own
+ * kind and look of website included), the bots for the work they named, then what their
+ * wishes suggest on top (marked "suggested"). Nothing they picked is left out.
+ */
+export function packageFor(draft: StartDraft, wishes: HookAnswers, lang: Lang): PackageItem[] {
+  const items: PackageItem[] = [];
+  const svcName = (id: ServiceId | null) => services.find((x) => x.id === id)?.name;
+  const picked = draft.needs ?? [];
+  if (!draft.needs) {
+    // An older draft (the start flow's plan): its services.
+    for (const id of chosenServices(draft.choice)) {
+      const s = services.find((x) => x.id === id);
+      if (s) items.push({ id: s.id, name: `${s.name}: ${s.tagline[lang]}`, suggested: false });
+    }
   }
-  for (const id of svc) {
-    const s = services.find((x) => x.id === id);
-    if (s) items.push({ name: `${s.name}: ${s.tagline[lang]}`, suggested: false });
+  for (const n of needs) {
+    if (!picked.includes(n.id)) continue;
+    if (n.id === "other") {
+      const own = draft.needOther?.trim();
+      if (own) items.push({ id: "other", name: `“${own}”`, suggested: false });
+      continue;
+    }
+    let detail = n.gets[lang];
+    if (n.id === "website") {
+      const kind = draft.site ? siteTypes[draft.site].label[lang] : draft.siteOwn ? draft.siteOther?.trim() : "";
+      const look = draft.style ? designStyles.find((d) => d.id === draft.style)?.label[lang] : draft.styleOwn ? draft.styleOther?.trim() : "";
+      detail = [kind, look].filter(Boolean).join(", ") || detail;
+    }
+    items.push({ id: n.id, name: `${svcName(n.service)} · ${n.label[lang]}: ${detail}`, suggested: false });
   }
-  const bots = new Set<string>(draft.tasks ?? []);
-  if (wishes.night) bots.add("assistant");
-  if (wishes.sales) bots.add("reports");
-  for (const b of businessBots) if (bots.has(b.id)) items.push({ name: b.name[lang], suggested: !(draft.tasks ?? []).includes(b.id) });
+  // The work they named: each its bot.
+  const asked = draft.tasks ?? [];
+  for (const b of businessBots) if (asked.includes(b.id)) items.push({ id: `bot:${b.id}`, name: b.name[lang], suggested: false });
+  // On top, marked as suggestions: a brand book's identity, and what their wishes point to.
+  if (draft.needs && !picked.includes("identity") && !automationOnly(picked))
+    items.push({ id: "identity", name: `${svcName("presence")} · ${needs[0].label[lang]}: ${needs[0].gets[lang]}`, suggested: true });
+  if (draft.needs && wishes.costs && !picked.includes("ads"))
+    items.push({ id: "ads", name: `${svcName("reach")} · ${needs[3].label[lang]}: ${needs[3].gets[lang]}`, suggested: true });
+  const hinted = new Set<string>();
+  if (wishes.night) hinted.add("assistant");
+  if (wishes.sales) hinted.add("reports");
+  for (const b of businessBots) if (hinted.has(b.id) && !asked.includes(b.id)) items.push({ id: `bot:${b.id}`, name: b.name[lang], suggested: true });
   return items;
 }
 

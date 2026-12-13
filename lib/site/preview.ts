@@ -7,7 +7,7 @@
  */
 import type { Localized } from "@/lib/i18n/types";
 import { designStyles, sectors, siteTypes, type DesignStyle, type SiteType } from "@/lib/site/create";
-import { needGoals } from "@/lib/site/goals";
+import { needLabels } from "@/lib/site/goals";
 import { audienceLabels, feels } from "@/lib/site/identity";
 import { goalsOf, type HookAnswers } from "@/lib/site/hooks";
 import { chosenServices, type StartDraft } from "@/lib/site/start";
@@ -33,11 +33,9 @@ export const revealCopy = {
 export function revealLines(draft: StartDraft, hookAnswers: HookAnswers, lang: Lang): string[] {
   const lines = [`${revealCopy.building[lang]}…`, revealCopy.measuring[lang]];
   for (const g of goalsOf(hookAnswers, lang)) lines.push(g);
-  const goal = needGoals.find((g) => g.id === draft.needGoal);
-  if (goal?.id === "website") lines.push(lang === "tr" ? "Bir web sitesi istediniz" : "You asked for a website");
-  else if (goal?.id === "preferred") lines.push(lang === "tr" ? "Tercih edilen bir marka istediniz" : "You want a brand people choose first");
-  else if (goal?.id === "costs") lines.push(lang === "tr" ? "Maliyetleriniz düşsün istediniz" : "You want your costs to come down");
-  else if (goal?.id === "other" && draft.needOther?.trim()) lines.push(`“${draft.needOther.trim()}”`);
+  // Each thing they asked for, one by one.
+  for (const n of needLabels(draft.needs ?? [], draft.needOther ?? "", lang))
+    lines.push(lang === "tr" ? `${n} hazırlanıyor…` : `Preparing: ${n.toLocaleLowerCase("en")}…`);
   const industry = industryOf(draft, lang);
   if (industry) lines.push(industry);
   const aud = audienceLabels(draft, lang).map((a) => a.toLocaleLowerCase(lang));
@@ -70,6 +68,7 @@ export function industryOf(draft: StartDraft, lang: Lang): string {
 
 /** Whether a website is part of what they asked for (the preview is a site, else the brand board). */
 export function hasSite(draft: StartDraft) {
+  if (draft.needs) return draft.needs.includes("website");
   return chosenServices(draft.choice).includes("sites");
 }
 

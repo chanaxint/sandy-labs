@@ -1281,6 +1281,11 @@ html.create-mode [data-shooting-stars] {
 [data-ico="book"] { --ico: ico-flip; }
 [data-ico="tag"] { --ico: ico-swing; transform-origin: 85% 15%; }
 [data-ico="landmark"] { --ico: ico-rise; transform-origin: 50% 100%; }
+[data-ico="palette"] { --ico: ico-spin; }
+[data-ico="globe"] { --ico: ico-flip; }
+[data-ico="images"] { --ico: ico-print; }
+[data-ico="megaphone"] { --ico: ico-chat; transform-origin: 20% 60%; }
+[data-ico="bot"] { --ico: ico-hop; }
 @keyframes ico-twinkle {
   50% { transform: scale(1.25) rotate(18deg); }
 }

@@ -10,6 +10,7 @@
  * first load.
  */
 import { bundles, type Plan, type PlanId } from "@/lib/ecosystem/plans";
+import { automationOnly, type NeedId } from "@/lib/site/goals";
 import { services, type ServiceId } from "@/lib/ecosystem/services";
 import type { Localized } from "@/lib/i18n/types";
 import type { DesignStyle, SiteType } from "@/lib/site/create";
@@ -29,19 +30,26 @@ export function chosenServices(choice: StartChoice | null): ServiceId[] {
   return bundles.find((b) => b.id === choice.id)?.services ?? [];
 }
 
-/**
- * The steps, in order. "Lower my costs" (`goal` "costs") asks which work eats their time and
- * ends on the bots page; a brand asks who it is for and how it should feel (owner's brief).
- * Without a goal (the older start flow) neither is asked.
- */
-export function stepsFor(choice: StartChoice | null, goal?: StartDraft["needGoal"]): StartStep[] {
+/** The older start flow's steps (CreateFlow, the journey): the website steps come with SandySites. */
+export function stepsFor(choice: StartChoice | null): StartStep[] {
   const site = chosenServices(choice).includes("sites");
-  if (goal === "costs") return ["brand", "need", "tasks", "summary"];
+  return ["brand", "need", ...(site ? (["site", "style"] as const) : []), "brief", "summary"];
+}
+
+/**
+ * The start screen's steps, from what they picked they need (lib/site/goals.ts): a brand is
+ * asked who it is for and how it should feel; a website brings its kind and look; automation
+ * asks which work takes their time. Only automation: that question, then the bots page.
+ */
+export function startSteps(picked: readonly NeedId[]): StartStep[] {
+  if (automationOnly(picked)) return ["brand", "need", "tasks", "summary"];
   return [
     "brand",
     "need",
-    ...(goal ? (["audience", "feel"] as const) : []),
-    ...(site ? (["site", "style"] as const) : []),
+    "audience",
+    "feel",
+    ...(picked.includes("website") ? (["site", "style"] as const) : []),
+    ...(picked.includes("automation") ? (["tasks"] as const) : []),
     "brief",
     "summary",
   ];
@@ -86,7 +94,9 @@ export type StartDraft = {
   brief: string;
   /** They reached the summary at least once (it opens there next time). */
   finished: boolean;
-  /** The start screen's plain-words answer to "what do you need" (lib/site/goals.ts); its plan is `choice`. */
+  /** What they need, picked on the start screen (lib/site/goals.ts); its plan is `choice`. */
+  needs?: NeedId[];
+  /** An older start screen's single answer (read once into `needs`). */
   needGoal?: "preferred" | "costs" | "website" | "other" | null;
   /** "Something else", in their words. */
   needOther?: string;

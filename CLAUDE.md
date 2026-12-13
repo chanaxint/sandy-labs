@@ -113,7 +113,7 @@ Rules:
   emotional headline over the plain facts, beside a small picture of its input turning into its output),
   and a closing question; every scene is driven by one `--p` (0→1) written by a scrubbed scroll scene and
   read in CSS (`ramp`), finished at once with reduced motion; the footer black; a first version, to be
-  designed next), and "Lower my costs" ends the start screen there instead of the brand reveal. The
+  designed next), and picking automation alone ends the start screen there instead of the brand reveal. The
   menu: Home, Build your brand, Business bots, Contact; `homeHref` sends removed sections to `/`. The journey film, its IntroGate, the question
   stops, the progress line, CreateFlow's night-to-morning overlay and the Story
   Studio bridge are **off the page**; their code and all media stay in the repo for later use (the
@@ -146,18 +146,20 @@ Rules:
   only "Edit answers" under it (owner's brief: nothing else on screen); a click on it (or its "Full screen" button) opens it over the whole screen, closed with X or Escape. e2e `openHome` goes past the wishes unless `{ hooks: true }`.
   Identity (owner's brief, December 2026; `lib/site/identity.ts`, cards in `components/site/IdentitySteps.tsx`, each icon with its own small CSS motion on arrival, hover and while chosen, `.pick-ico` / `data-ico` in globals.css):
   a brand is asked who it is for (`audience`, any; "Other" opens a field for their own words, `audienceOther`, read through `audienceLabels`) and how it should feel (`feel`, one; it sets the brand
-  book's look when no website style was chosen); "Lower my costs" is asked instead which work takes their
-  time (`tasks`, each a bot) and goes straight to /bots, those bots first with "You picked this"
-  (`stepsFor(choice, needsName, goal)`). The reveal's frame holds the brand book (`BrandBook.tsx`: logo
+  book's look when no website style was chosen); automation is asked which work takes their
+  time (`tasks`, each a bot); automation alone goes straight to /bots, those bots first with "You picked this"
+  (`startSteps(needs)`). The reveal's frame holds the brand book (`BrandBook.tsx`: logo
   draft, colours, type, story, vision, positioning, who it speaks to, its feel, the website on its
   template, and the package from their answers, no prices). The story/vision/positioning/tagline come from
   `POST /api/brand-story` (Haiku 5.5, structured output, the owner's own words as the spine, no invented
   facts; limits per IP and per day); without an AI key it answers `not_configured` and the book shows their
   own words and says so.
-  The need step is `GoalStep` (components/site/GoalStep.tsx, `lib/site/goals.ts`): four plain-words
-  answers instead of the plan list (A brand people choose first → growth bundle, Lower my costs → Flow,
-  A website → Sites with its website steps, Something else → own words, no plan); the summary shows
-  the answer's words. Every visit starts again from the wishes screen; earlier answers come
+  The need step is `NeedsStep` (IdentitySteps.tsx, `lib/site/goals.ts`, owner's brief December 2026):
+  several picks at once (logo & identity, website, social content, ads & being found, automation & bots,
+  Other in own words), `draft.needs`; `choiceFor` keeps a plan for the account import, `startSteps(needs)`
+  sets the steps (website → its kind and look, automation → `tasks`; automation alone ends on /bots).
+  `packageFor` lists every pick one by one in the brand book (`data-package-item`), then the suggestions
+  their wishes point to; nothing picked is dropped. Older drafts' single `needGoal` is read into `needs`. Every visit starts again from the wishes screen; earlier answers come
   back filled in (no resuming mid-way).
   The bullets below describe that kept code, not the live page.
 - The homepage is the journey film (`components/journey/`, `lib/journey/`): a WebCodecs

@@ -10,7 +10,7 @@ import type { HookAnswers } from "@/lib/site/hooks";
 import { defaultSite, hasSite, industryOf, revealCopy, revealLines, taglineOf } from "@/lib/site/preview";
 import { audienceLabels, feelLabel, type BrandStory } from "@/lib/site/identity";
 import { wishesOf } from "@/lib/site/hooks";
-import { needGoals } from "@/lib/site/goals";
+import { needLabels } from "@/lib/site/goals";
 import { sitesFor } from "@/lib/site/create";
 import { startCopy, type StartDraft } from "@/lib/site/start";
 
@@ -65,7 +65,7 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
       lang,
       name: draft.brand.name.trim(),
       industry: industryOf(draft, lang),
-      need: draft.needGoal === "other" ? (draft.needOther ?? "") : (needGoals.find((g) => g.id === draft.needGoal)?.label[lang] ?? ""),
+      need: needLabels(draft.needs ?? [], draft.needOther ?? "", lang).join(", ").slice(0, 200),
       wishes,
       audience: audienceLabels(draft, lang),
       feel: feelLabel(draft, lang),

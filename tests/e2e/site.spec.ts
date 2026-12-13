@@ -76,7 +76,7 @@ test("the start flow: brand, their own need, brief, then the brand put together;
   await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
   // "Something else", in their own words: no website, so the website steps are skipped.
-  await page.locator("[data-goal='other']").click();
+  await page.locator("[data-pick='need:other']").click();
   await page.locator("#need-other").fill("More customers from Instagram");
   await page.getByRole("button", { name: "Continue" }).click();
   // Who it is for, how it should feel.
@@ -112,20 +112,21 @@ test("the start flow: brand, their own need, brief, then the brand put together;
   expect(errors).toEqual([]);
 });
 
-test("'Lower my costs': the work that takes their time leads to the bots page; no name-finding is offered", async ({ page }) => {
+test("Only automation: the work that takes their time leads to the bots page; no name-finding is offered", async ({ page }) => {
   const errors = collectErrors(page);
   await openHome(page, "en");
   await expect(page.locator("#start")).not.toContainText("I need a name");
   await page.locator("#brand-name").fill("Solemate");
   await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
-  // "Lower my costs": no website, so the website steps are skipped (it moves on by itself).
-  await page.locator("[data-goal='costs']").click();
+  // Only automation: no website steps, no brand questions.
+  await page.locator("[data-pick='need:automation']").click();
+  await page.getByRole("button", { name: "Continue" }).click();
   // Which work takes their time (each a bot).
   await expect(page.locator("#start h1")).toHaveText("Which work takes most of your time?");
   await page.locator("[data-pick='tasks:invoices']").click();
   await page.getByRole("button", { name: "Continue" }).click();
-  // "Lower my costs" leads to the bots page, which knows the brand's name.
+  // Automation alone leads to the bots page, which knows the brand's name.
   await expect(page).toHaveURL(/\/bots$/);
   await expect(page.locator("[data-bots-page]")).toHaveText("Solemate's routine work, handed to bots.");
   // The work they picked comes first on the bots page.
@@ -178,7 +179,8 @@ test("'A website' in plain words brings the website steps; the end shows their s
   await page.locator("#brand-name").fill("Tidewater");
   await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.locator("[data-goal='website']").click();
+  await page.locator("[data-pick='need:website']").click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#start h1")).toHaveText("Who is Tidewater for?");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
@@ -211,7 +213,8 @@ test("'Other' everywhere: their own words for a wish, the feel, the website's ki
   await page.locator("#brand-name").fill("Tidewater");
   await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.locator("[data-goal='website']").click();
+  await page.locator("[data-pick='need:website']").click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#start h1")).toHaveText("Who is Tidewater for?");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("[data-pick='feel:other']").click();
@@ -235,6 +238,43 @@ test("'Other' everywhere: their own words for a wish, the feel, the website's ki
   await expect(page.locator("[data-brand-book]")).toContainText("A name people remember");
   await expect(page.locator("[data-own-site]")).toContainText("A menu with online orders");
   await expect(page.locator("[data-own-site]")).toContainText("Dark, with gold details");
+});
+
+test("several needs at once: every one comes back in the package, nothing dropped", async ({ page }) => {
+  await page.route("**/api/brand-story", (route) => route.fulfill({ status: 503, json: { error: "not_configured" } }));
+  await openHome(page, "en");
+  await page.locator("#brand-name").fill("Tidewater");
+  await page.locator('#start label:has(input[name="sector"])').first().click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#start h1")).toHaveText("What does Tidewater need?");
+  // Nothing picked: nothing to go on with.
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  for (const n of ["identity", "website", "social", "ads", "automation", "other"]) await page.locator(`[data-pick='need:${n}']`).click();
+  await page.locator("#need-other").fill("A shop window display");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#start h1")).toHaveText("Who is Tidewater for?");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  // The website's kind and look, then the work that takes their time.
+  await page.locator('#start label:has(input[name="site"])').first().click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator('#start label:has(input[name="style"])').first().click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#start h1")).toHaveText("Which work takes most of your time?");
+  await page.locator("[data-pick='tasks:invoices']").click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("#dream-field").fill("Linen for slow summers.");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForFunction(() => "__reveal" in window);
+  await page.evaluate(() => (window as unknown as { __reveal: { finish: () => void } }).__reveal.finish());
+  const pkg = page.locator("[data-brand-package]");
+  for (const id of ["identity", "website", "social", "ads", "automation", "other", "bot:invoices"])
+    await expect(pkg.locator(`[data-package-item='${id}']:not([data-suggested])`)).toHaveCount(1);
+  await expect(pkg).toContainText("A shop window display");
+  // The draft keeps the picks and a plan holding them all.
+  const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
+  expect(draft.needs).toEqual(["identity", "website", "social", "ads", "automation", "other"]);
+  expect(draft.choice).toEqual({ kind: "bundle", id: "agency" });
 });
 
 test("the home opens with the loading screen, then the logo over the clouds; start goes down onto the start screen", async ({ page }) => {

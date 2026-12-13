@@ -112,7 +112,7 @@ test("the start flow's end is honest about saving to an account", async ({ page 
   await page.locator("#brand-name").fill("Tidewater");
   await page.locator('#start label:has(input[name="sector"])').first().click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.locator("[data-goal='other']").click();
+  await page.locator("[data-pick='need:other']").click();
   await page.locator("#need-other").fill("More customers from Instagram");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
