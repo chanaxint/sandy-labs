@@ -159,7 +159,8 @@ Rules:
   Other in own words), `draft.needs`; `choiceFor` keeps a plan for the account import, `startSteps(needs)`
   sets the steps (website → its kind and look, automation → `tasks`; automation alone ends on /bots).
   `packageFor` lists every pick one by one in the brand book (`data-package-item`), then the suggestions
-  their wishes point to; nothing picked is dropped. Automation is offered as "Work that runs while I sleep"; when
+  their wishes point to; nothing picked is dropped. The work step has "Other work" (`tasksOther`): a bot built for it, "priced separately" in the package.
+  Automation is offered as "Work that runs while I sleep"; when
   the package holds bots, "Watch your bots at work" under it opens /bots (their picks first). Older drafts' single `needGoal` is read into `needs`. Every visit starts again from the wishes screen; earlier answers come
   back filled in (no resuming mid-way).
   The bullets below describe that kept code, not the live page.

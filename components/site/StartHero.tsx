@@ -224,7 +224,7 @@ export function StartHero() {
                         ) : step === "feel" ? (
                           <FeelStep value={draft.feel ?? null} onChange={(feel) => set({ feel })} other={draft.feelOther ?? ""} setOther={(feelOther) => set({ feelOther })} onBack={go(-1)} onNext={go(1)} />
                         ) : step === "tasks" ? (
-                          <TasksStep value={draft.tasks ?? []} onChange={(tasks) => set({ tasks })} onBack={go(-1)} onNext={go(1)} />
+                          <TasksStep value={draft.tasks ?? []} onChange={(tasks) => set({ tasks })} other={draft.tasksOther ?? ""} setOther={(tasksOther) => set({ tasksOther })} onBack={go(-1)} onNext={go(1)} />
                         ) : step === "site" ? (
                           <SiteStep
                             sector={draft.sector ?? "other"}

@@ -115,6 +115,12 @@ export const identityCopy = {
   },
   suggested: { en: "suggested", tr: "önerilen" },
   // The bots page
+  taskOther: { en: "Other work", tr: "Başka bir iş" },
+  taskOtherNote: { en: "A bot built just for it, priced separately", tr: "Size özel bir bot, ücreti ayrıca belirlenir" },
+  taskOtherLabel: { en: "Which work? In your own words", tr: "Hangi iş? Kendi cümlelerinizle" },
+  taskOtherPlaceholder: { en: "e.g. matching bank payments to orders", tr: "ör. banka ödemelerini siparişlerle eşleştirmek" },
+  customBot: { en: "A bot built for you", tr: "Size özel bot" },
+  customBotNote: { en: "priced separately", tr: "ücreti ayrıca belirlenir" },
   watchBots: { en: "Watch your bots at work", tr: "Botlarınızın çalışmasını izleyin" },
   yourPick: { en: "You picked this", tr: "Sizin seçtiğiniz" },
 } satisfies Record<string, Localized>;
@@ -162,6 +168,9 @@ export function packageFor(draft: StartDraft, wishes: HookAnswers, lang: Lang): 
   // The work they named: each its bot.
   const asked = draft.tasks ?? [];
   for (const b of businessBots) if (asked.includes(b.id)) items.push({ id: `bot:${b.id}`, name: b.name[lang], suggested: false });
+  // Work no ready-made bot does: a bot built for it, at an extra cost (set with them, never invented).
+  const own = asked.includes("other") ? draft.tasksOther?.trim() : "";
+  if (own) items.push({ id: "bot:custom", name: `${identityCopy.customBot[lang]}: “${own}” (${identityCopy.customBotNote[lang]})`, suggested: false });
   // On top, marked as suggestions: a brand book's identity, and what their wishes point to.
   if (draft.needs && !picked.includes("identity") && !automationOnly(picked))
     items.push({ id: "identity", name: `${svcName("presence")} · ${needs[0].label[lang]}: ${needs[0].gets[lang]}`, suggested: true });

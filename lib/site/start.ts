@@ -115,6 +115,8 @@ export type StartDraft = {
   feelOther?: string;
   /** "Lower my costs": the work that eats their time, by bot id (`tasks`). */
   tasks?: string[];
+  /** "Other work" (`tasks` holds "other"): a bot built for it, in their words. */
+  tasksOther?: string;
 };
 
 export const draftKey = "sandy-start-draft";

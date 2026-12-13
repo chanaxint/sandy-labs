@@ -262,15 +262,20 @@ test("several needs at once: every one comes back in the package, nothing droppe
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#start h1")).toHaveText("Which work takes most of your time?");
   await page.locator("[data-pick='tasks:invoices']").click();
+  // Work no ready-made bot does: a bot built for it, priced separately.
+  await page.locator("[data-pick='tasks:other']").click();
+  await page.locator("#tasks-other").fill("Matching bank payments to orders");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#dream-field").fill("Linen for slow summers.");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForFunction(() => "__reveal" in window);
   await page.evaluate(() => (window as unknown as { __reveal: { finish: () => void } }).__reveal.finish());
   const pkg = page.locator("[data-brand-package]");
-  for (const id of ["identity", "website", "social", "ads", "automation", "other", "bot:invoices"])
+  for (const id of ["identity", "website", "social", "ads", "automation", "other", "bot:invoices", "bot:custom"])
     await expect(pkg.locator(`[data-package-item='${id}']:not([data-suggested])`)).toHaveCount(1);
   await expect(pkg).toContainText("A shop window display");
+  await expect(pkg.locator("[data-package-item='bot:custom']")).toContainText("Matching bank payments to orders");
+  await expect(pkg.locator("[data-package-item='bot:custom']")).toContainText("priced separately");
   // Their bots last: the bots page, the work they named first.
   await pkg.locator("[data-watch-bots]").click();
   await expect(page).toHaveURL(/\/bots$/);

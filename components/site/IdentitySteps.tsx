@@ -185,13 +185,35 @@ export function FeelStep({
   );
 }
 
-export function TasksStep({ value, onChange, ...nav }: StepProps & { value: string[]; onChange: (v: string[]) => void }) {
+/** "Other" work: a bot built for it (lib/site/identity.ts `customBot`). */
+const taskOptions: Option[] = [
+  ...tasks.map((t) => ({ id: t.bot, icon: t.icon, label: t.label })),
+  { id: "other", icon: "pen", label: c.taskOther, note: c.taskOtherNote, wide: true },
+];
+
+export function TasksStep({
+  value,
+  onChange,
+  other,
+  setOther,
+  ...nav
+}: StepProps & { value: string[]; onChange: (v: string[]) => void; other: string; setOther: (v: string) => void }) {
   const { lang } = useLang();
-  const options = tasks.map((t) => ({ id: t.bot, icon: t.icon, label: t.label }));
+  const options = taskOptions;
   return (
     <div data-step="tasks">
       <p className="mb-3 text-center text-[0.92rem] text-snow/75">{c.pickAny[lang]}</p>
       <PickCards name="tasks" options={options} picked={value} multi onPick={onChange} cols="grid-cols-2 md:grid-cols-4" />
+      <OwnWords
+        id="tasks-other"
+        open={value.includes("other")}
+        value={other}
+        setValue={setOther}
+        label={c.taskOtherLabel}
+        placeholder={c.taskOtherPlaceholder}
+        maxLength={200}
+        onEnter={nav.onNext}
+      />
       <StepNav ready {...nav} />
     </div>
   );
