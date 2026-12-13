@@ -29,6 +29,17 @@ export const openingMedia = {
   /** The start screen video's frame (60 fps) that follows the clip's last one. */
   handoverFrame: 0,
   fps: 60,
+  /**
+   * The look at the building (owner's brief): the clouds go by at the clip's own speed; over its
+   * last `settleSeconds` of clip time it slows to `settleRate` (about a second on screen), rests
+   * on the building `lookSeconds`, and the start video sets off from a slow `fromRate` to its
+   * own pace over `setOffSeconds`.
+   */
+  settleSeconds: 0.55,
+  settleRate: 0.3,
+  lookSeconds: 1,
+  setOffSeconds: 1.6,
+  fromRate: 0.2,
   /** The start screen's words and box come in this long (s) after the cut. */
   uiFadeSeconds: 0.9,
 };

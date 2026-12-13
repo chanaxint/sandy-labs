@@ -65,7 +65,12 @@ const fadeUp = (a: number, b: number, dist = 18): CSSProperties => ({
 });
 
 /** Writes the scrubbed progress of `ref`'s element to its `--p` while it crosses the screen. */
-function useProgress(ref: React.RefObject<HTMLElement | null>, start = "top 85%", length = 0.9) {
+function useProgress(
+  ref: React.RefObject<HTMLElement | null>,
+  start = "top 85%",
+  length = 0.9,
+  watch?: { trigger: React.RefObject<HTMLElement | null>; end: string },
+) {
   useGSAP(
     () => {
       const el = ref.current;
@@ -75,7 +80,8 @@ function useProgress(ref: React.RefObject<HTMLElement | null>, start = "top 85%"
         return;
       }
       el.style.setProperty("--p", "0");
-      const scene = createScene({ trigger: el, length, start, onUpdate: (u) => el.style.setProperty("--p", u.progress.toFixed(4)) });
+      const trigger = watch?.trigger.current ?? el;
+      const scene = createScene({ trigger, length, start, end: watch?.end, onUpdate: (u) => el.style.setProperty("--p", u.progress.toFixed(4)) });
       return () => scene.kill();
     },
     { dependencies: [] },
@@ -117,7 +123,10 @@ function Opening({ lang }: { lang: Lang }) {
 
 function BotScene({ bot, lang, flip, mine }: { bot: BusinessBot; lang: Lang; flip: boolean; mine: boolean }) {
   const ref = useRef<HTMLElement>(null);
-  useProgress(ref);
+  const picture = useRef<HTMLDivElement>(null);
+  // Follows the picture (owner's brief): it starts as the picture comes up from the bottom and
+  // plays on while it stands in full view, ending once its middle passes 30% of the screen.
+  useProgress(ref, "top 95%", 1, { trigger: picture, end: "center 30%" });
   const story = botStories[bot.id];
   return (
     <article
@@ -149,7 +158,7 @@ function BotScene({ bot, lang, flip, mine }: { bot: BusinessBot; lang: Lang; fli
         </dl>
       </div>
       {/* The picture first on phones, beside the words on wider screens. */}
-      <div className={`order-1 ${flip ? "md:order-1" : "md:order-2"}`} aria-hidden>
+      <div ref={picture} className={`order-1 ${flip ? "md:order-1" : "md:order-2"}`} aria-hidden>
         <Stage>{scenes[bot.id]?.(lang) ?? null}</Stage>
       </div>
     </article>

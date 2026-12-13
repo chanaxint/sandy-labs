@@ -89,7 +89,8 @@ Rules:
   (the first frame of the owner's video, `design/opening/clouds-to-building-source.mp4`) and "Get started"
   (`copy.getStarted`). Pressed, the mark flies to the header and the camera dives through the clouds onto the
   building and on into the start video as one shot, no cut and no dissolve (owner's brief): 1.4 s, from rest,
-  speeding up to the start video's own pace (optical flow), optical-flow in-betweens into its first frame, which
+  speeding up to the start video's own pace (optical flow); over its last 0.55 s the page slows it (to 0.3×) onto
+  the building, holds 1 s, and the start video sets off from 0.2× to its pace over 1.6 s (`openingMedia`, owner's brief), optical-flow in-betweens into its first frame, which
   is the clip's last (`scripts/opening/descent.py`; frames upscaled to 4K with Real-ESRGAN, `upscale.py`; built by
   `build-clouds.sh`, which needs the `create-video-2` release video for that frame; 2160p for large or
   high-density screens, easing to 1080p sharpness at the join, 1080p, 720p on phones). StartHero's video
@@ -113,11 +114,13 @@ Rules:
   emotional headline over the plain facts, beside a small picture of its input turning into its output),
   and a closing question answered by the packages under it (`BotPackages.tsx`, `lib/site/botPackages.ts`: sets by
   the work they take off, "Money matters", "Customers & team", "Sales & growth", "All eight", each led by a
-  feeling; the set holding the work picked on the start screen stands out; "Build your own set" (`BotBuilder.tsx`: every bot as a
-  toggle, their picks already in, a count, "Start with my set"); a wide card for a bot built for them,
+  feeling; the set holding the work picked on the start screen stands out; "Build your own set" (`BotBuilder.tsx`, a fifth card standing beside
+  the sets: every bot as a toggle row, their picks already in, a count, "Start with my set"); the cards come in one
+  after another when the row is reached (`data-in`, CSS `pack-in`); a wide card for a bot built for them,
   priced separately; prices "announced at launch"; "Let's start with this set" opens /contact with `?topic=flow&about=`
   written into the form, or shown under the not-connected notice; the automatic setup of
-  docs/business-bots-platform.md replaces that once accounts and the bot engine exist); every scene is driven by one `--p` (0→1) written by a scrubbed scroll scene and
+  docs/business-bots-platform.md replaces that once accounts and the bot engine exist); every scene is driven by one `--p` (0→1) written by a scrubbed scroll scene (a bot's scene follows its
+  picture: from its top at 95% of the screen to its middle at 30%, so it plays in full view) and
   read in CSS (`ramp`), finished at once with reduced motion; the footer black; a first version, to be
   designed next), and picking automation alone ends the start screen there instead of the brand reveal. The
   menu: Home, Build your brand, Business bots, Contact; `homeHref` sends removed sections to `/`. The journey film, its IntroGate, the question

@@ -19,9 +19,9 @@ const startUi = () => Array.from(document.querySelectorAll<HTMLElement>("#start 
  * screen's mark grows into the logo's mark, then "Sandy Labs" is written in under it and the
  * button comes up (`markLanded`). Pressed, the
  * wordmark and the button fade, the mark goes up to its place in the header, and the camera
- * dives through the clouds onto the building, ending on the start screen video's first frame
- * (lib/site/opening.ts); that video (StartHero, held on that frame meanwhile) carries
- * straight on as the same shot, and the start screen's words come in over it. The start screen stays
+ * dives through the clouds onto the building, slows to rest on it and looks a moment, ending on the start screen video's first frame
+ * (lib/site/opening.ts); that video (StartHero, held on that frame meanwhile) sets off from
+ * there slowly and gathers to its own pace, and the start screen's words come in over it. The start screen stays
  * inert until then. Every load of the page starts with it; a link to a place on the page (a
  * hash) skips it. Reduced motion: a plain fade.
  */
@@ -136,6 +136,9 @@ export function HomeOpening() {
     const onFrame = (next as Partial<HTMLVideoElement>).requestVideoFrameCallback;
     if (onFrame) onFrame.call(next, cut);
     else next.addEventListener("playing", cut, { once: true });
+    // It sets off slowly from the building and gathers to its own pace.
+    next.playbackRate = openingMedia.fromRate;
+    gsap.to(next, { playbackRate: 1, duration: openingMedia.setOffSeconds, ease: "power2.in" });
     next.play().catch(cut);
     // Never wait long on a video that won't play.
     window.setTimeout(cut, 1500);
@@ -175,8 +178,24 @@ export function HomeOpening() {
     tl.call(() => introStore.set("done"), undefined, 1.3);
     tl.to(mark, { autoAlpha: 0, duration: 0.25, ease: "none" }, 1.3);
 
-    video.addEventListener("ended", handOver, { once: true });
-    video.play().catch(handOver);
+    // Through the clouds at the clip's own speed; over its last moments it slows to rest on
+    // the building, which holds a moment before the start video sets off (openingMedia).
+    const settle = () => {
+      const left = video.duration - video.currentTime;
+      if (!Number.isFinite(left) || left > openingMedia.settleSeconds) return;
+      const r = Math.max(0, left / openingMedia.settleSeconds);
+      video.playbackRate = openingMedia.settleRate + (1 - openingMedia.settleRate) * r;
+    };
+    gsap.ticker.add(settle);
+    const look = () => {
+      gsap.ticker.remove(settle);
+      window.setTimeout(handOver, openingMedia.lookSeconds * 1000);
+    };
+    video.addEventListener("ended", look, { once: true });
+    video.play().catch(() => {
+      gsap.ticker.remove(settle);
+      handOver();
+    });
   };
 
   if (phase === "gone") return null;

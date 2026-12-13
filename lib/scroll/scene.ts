@@ -43,6 +43,8 @@ export type SceneOptions = {
   scrub?: boolean | number;
   /** ScrollTrigger start position; defaults to the top of the trigger at the top of the viewport. */
   start?: string;
+  /** ScrollTrigger end position (e.g. "center 30%"); when set it replaces `length`. */
+  end?: string;
   /** Scrubbed timeline for the scene; its whole length maps onto the scene, whatever its duration. */
   timeline?: (tl: gsap.core.Timeline) => void;
   media?: SceneMedia;
@@ -82,7 +84,7 @@ export function createScene(options: SceneOptions): Scene {
     id: options.id,
     trigger,
     start,
-    end: () => `+=${Math.round(window.innerHeight * length)}`,
+    end: options.end ?? (() => `+=${Math.round(window.innerHeight * length)}`),
     pin,
     pinSpacing: true,
     scrub,

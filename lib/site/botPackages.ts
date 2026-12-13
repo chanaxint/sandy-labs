@@ -53,8 +53,8 @@ export const botPackagesCopy = {
   build: { en: "Build your own set", tr: "Kendi setinizi kurun" },
   buildFeeling: { en: "Only the bots your work needs.", tr: "Sadece işinizin ihtiyacı olan botlar." },
   buildHint: {
-    en: "Tap the bots you want; the ones you picked on the start screen are already in.",
-    tr: "İstediğiniz botlara dokunun; başlangıçta seçtikleriniz zaten içinde.",
+    en: "Tap the bots you want; your picks are already in.",
+    tr: "İstediğiniz botlara dokunun; seçtikleriniz zaten içinde.",
   },
   buildCount: { en: "bots in your set", tr: "bot setinizde" },
   buildEmpty: { en: "Pick at least one bot", tr: "En az bir bot seçin" },
