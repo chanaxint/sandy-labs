@@ -44,8 +44,9 @@ export const needs: { id: NeedId; label: Localized; about: Localized; service: S
   },
   {
     id: "automation",
-    label: { en: "Automation & bots", tr: "Otomasyon ve botlar" },
-    about: { en: "Repeating work handed over: time and money back.", tr: "Tekrar eden işler devredilsin; zaman ve para size kalsın." },
+    // Sold by what it gives, not what it is (owner's brief, December 2026).
+    label: { en: "Work that runs while I sleep", tr: "Ben uyurken işlerim yürüsün" },
+    about: { en: "Invoices, payments, customer messages: handed to bots.", tr: "Faturalar, ödemeler, müşteri mesajları botlara devredilsin." },
     service: "flow",
     gets: { en: "Automations for your repeating work", tr: "Tekrar eden işleriniz için otomasyonlar" },
   },

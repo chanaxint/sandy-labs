@@ -115,6 +115,7 @@ export const identityCopy = {
   },
   suggested: { en: "suggested", tr: "önerilen" },
   // The bots page
+  watchBots: { en: "Watch your bots at work", tr: "Botlarınızın çalışmasını izleyin" },
   yourPick: { en: "You picked this", tr: "Sizin seçtiğiniz" },
 } satisfies Record<string, Localized>;
 

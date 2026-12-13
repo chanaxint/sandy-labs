@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { SitePreview } from "@/components/site/SitePreview";
 import type { SiteType } from "@/lib/site/create";
@@ -5,6 +6,7 @@ import { goalsOf, type HookAnswers } from "@/lib/site/hooks";
 import { audienceLabels, bookStyle, feels, identityCopy as c, packageFor, type BrandStory } from "@/lib/site/identity";
 import { defaultStyle, industryOf, themes } from "@/lib/site/preview";
 import type { StartDraft } from "@/lib/site/start";
+import { botsHref } from "@/lib/site/nav";
 
 type Lang = "en" | "tr";
 
@@ -188,6 +190,18 @@ export function BrandBook({
               <p className="mt-6 text-[13px]" style={{ color: t.muted }}>
                 {c.packageNote[lang]}
               </p>
+              {/* Their bots last: the work that runs while they sleep, on the bots page (their picks first). */}
+              {items.some((it) => it.id === "automation" || it.id.startsWith("bot:")) ? (
+                <Link
+                  href={botsHref}
+                  data-watch-bots
+                  className="mt-6 inline-flex items-center gap-2 px-6 py-3 text-[15px] font-medium transition-opacity hover:opacity-85"
+                  style={{ background: t.accent, color: t.accentInk, borderRadius: 999 }}
+                >
+                  {c.watchBots[lang]}
+                  <span aria-hidden>→</span>
+                </Link>
+              ) : null}
             </div>
           </section>
         </>

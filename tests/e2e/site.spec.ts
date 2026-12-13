@@ -271,6 +271,10 @@ test("several needs at once: every one comes back in the package, nothing droppe
   for (const id of ["identity", "website", "social", "ads", "automation", "other", "bot:invoices"])
     await expect(pkg.locator(`[data-package-item='${id}']:not([data-suggested])`)).toHaveCount(1);
   await expect(pkg).toContainText("A shop window display");
+  // Their bots last: the bots page, the work they named first.
+  await pkg.locator("[data-watch-bots]").click();
+  await expect(page).toHaveURL(/\/bots$/);
+  await expect(page.locator("[data-bot-scene]").first()).toHaveAttribute("data-bot-scene", "invoices");
   // The draft keeps the picks and a plan holding them all.
   const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-start-draft") ?? "null"));
   expect(draft.needs).toEqual(["identity", "website", "social", "ads", "automation", "other"]);
