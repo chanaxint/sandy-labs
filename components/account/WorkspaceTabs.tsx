@@ -6,7 +6,7 @@ import { workspaceCopy } from "@/lib/account/copy";
 import { services, type ServiceId } from "@/lib/ecosystem/services";
 import { useLang } from "@/lib/i18n/lang";
 
-const tabs = ["overview", "assistant", "approvals", "tasks", "deliverables", "memory", "files", "plan"] as const;
+const tabs = ["overview", "assistant", "bots", "approvals", "tasks", "deliverables", "memory", "files", "plan"] as const;
 
 /**
  * The workspace's sections, then its four teams (each marked when the plan doesn't open

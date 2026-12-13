@@ -9,6 +9,7 @@ import { BrandReveal } from "@/components/site/BrandReveal";
 import { WishesScreen } from "@/components/site/StartHooks";
 import { AudienceStep, FeelStep, NeedsStep, TasksStep } from "@/components/site/IdentitySteps";
 import { useLang } from "@/lib/i18n/lang";
+import { briefMin, wordy } from "@/lib/text/wordy";
 import { prefersReducedMotion } from "@/lib/scroll/engine";
 import { createCopy, dreamVideo } from "@/lib/site/create";
 import { hookCopy, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
@@ -294,10 +295,15 @@ function BriefField({ value, setValue, onBack, onNext }: { value: string; setVal
           <ArrowLeft aria-hidden className="size-[17px]" strokeWidth={1.8} />
           {t.back[lang]}
         </button>
+        {value.trim() && !wordy(value, briefMin) ? (
+          <p data-brief-short className="text-[0.86rem] text-snow/75">
+            {t.briefShort[lang]}
+          </p>
+        ) : null}
         {/* On to the summary: nothing is sent (no backend). */}
         <button
           type="button"
-          disabled={value.trim() === ""}
+          disabled={!wordy(value, briefMin)}
           onClick={onNext}
           aria-label={t.continue[lang]}
           className="select-dark grid size-10 place-items-center rounded-full bg-snow text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40"

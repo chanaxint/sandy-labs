@@ -6,6 +6,7 @@
  */
 import type { PlanId } from "@/lib/ecosystem/plans";
 import type { ServiceId } from "@/lib/ecosystem/services";
+import type { BusinessBotId } from "@/lib/bots/ids";
 
 type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
@@ -173,6 +174,26 @@ export type ContactMessageRow = {
   created_at: string;
 };
 
+/** A business bot in a workspace (0004): the customer's setup answers and the engine's settings. */
+export type BotInstallStatus = "setup" | "ready" | "testing" | "live" | "paused";
+export type BotInstallRow = {
+  id: string;
+  workspace_id: string;
+  bot: BusinessBotId;
+  status: BotInstallStatus;
+  answers: Json;
+  settings: Json;
+  lang: "en" | "tr";
+  revision: number;
+  engine_revision: number | null;
+  engine_checked_at: string | null;
+  engine_note: string | null;
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -192,6 +213,7 @@ export type Database = {
       usage_reservations: Table<UsageReservationRow, "workspace_id" | "tokens" | "cost_usd">;
       rate_limit_hits: Table<RateLimitHitRow, "bucket" | "key" | "window_start" | "expires_at">;
       contact_messages: Table<ContactMessageRow, "name" | "email" | "topic" | "message">;
+      bot_installs: Table<BotInstallRow, "workspace_id" | "bot">;
     };
     Views: Record<string, never>;
     Functions: {
@@ -227,6 +249,16 @@ export type Database = {
       hit_rate_limit: { Args: { p_bucket: string; p_key: string; p_window_seconds: number; p_max: number }; Returns: boolean };
       /** Server only. Running tasks not updated for `p_older_than` (default 10 minutes) become failed; returns how many. */
       fail_stale_tasks: { Args: { p_workspace: string; p_older_than?: string }; Returns: number };
+      /**
+       * Server only (0004). Saves a bot's setup as a new revision; checks p_user's membership.
+       * 42501 not a member, 22023 invalid or incomplete for a bot the engine runs.
+       */
+      save_bot_install: {
+        Args: { p_user: string; p_workspace: string; p_bot: string; p_answers: Json; p_settings: Json; p_complete: boolean; p_lang: string };
+        Returns: BotInstallRow;
+      };
+      /** Server only (0004). The bot engine's answer for one revision; false when it is stale. */
+      confirm_bot_engine: { Args: { p_install: string; p_revision: number; p_status: "testing" | "live" | "paused"; p_note?: string | null }; Returns: boolean };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

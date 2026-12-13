@@ -1,0 +1,39 @@
+/**
+ * How each bot reaches the customer's own tools (docs/business-bots-platform.md,
+ * "Connections"): the ways that need nothing installed come first and open with the bot
+ * engine; the one-click connections follow later. None is working yet: the workspace says so.
+ */
+import type { BusinessBotId } from "@/lib/bots/ids";
+import type { Localized } from "@/lib/i18n/types";
+
+export type BotConnections = { simple: Localized[]; later: Localized[] };
+
+const upload: Localized = { en: "Upload files", tr: "Dosya yükleme" };
+const excel: Localized = { en: "Excel upload", tr: "Excel yükleme" };
+const parasut: Localized = { en: "Paraşüt", tr: "Paraşüt" };
+
+export const botConnections: Record<BusinessBotId, BotConnections> = {
+  assistant: {
+    simple: [
+      { en: "One line of code on your website", tr: "Web sitenize tek satır kod" },
+      { en: "A chat link and QR code", tr: "Sohbet bağlantısı ve QR kod" },
+    ],
+    later: [{ en: "WhatsApp, WordPress, ikas, Shopify", tr: "WhatsApp, WordPress, ikas, Shopify" }],
+  },
+  invoices: {
+    simple: [upload, { en: "Your own forwarding address", tr: "Size özel yönlendirme adresi" }],
+    later: [parasut],
+  },
+  collections: { simple: [excel], later: [parasut, { en: "Google Sheets", tr: "Google E-Tablolar" }] },
+  reports: { simple: [excel], later: [parasut, { en: "Google Sheets", tr: "Google E-Tablolar" }] },
+  knowledge: { simple: [upload], later: [{ en: "Google Drive, OneDrive", tr: "Google Drive, OneDrive" }] },
+  products: { simple: [excel], later: [{ en: "ikas, Shopify, Trendyol", tr: "ikas, Shopify, Trendyol" }] },
+  quotes: { simple: [upload], later: [parasut] },
+  grants: { simple: [upload], later: [] },
+};
+
+export const connectionsCopy = {
+  simple: { en: "At the start", tr: "Başlangıçta" },
+  later: { en: "Later, one click", tr: "Sonra, tek tıkla" },
+  waiting: { en: "Opens with the bot engine", tr: "Bot motoruyla açılacak" },
+} as const;

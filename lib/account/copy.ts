@@ -204,6 +204,7 @@ export const workspaceCopy = {
   tabs: {
     overview: { en: "Overview", tr: "Genel bakış" },
     assistant: { en: "Assistant", tr: "Asistan" },
+    bots: { en: "Bots", tr: "Botlar" },
     memory: { en: "Memory", tr: "Hafıza" },
     tasks: { en: "Tasks", tr: "Görevler" },
     files: { en: "Files", tr: "Dosyalar" },

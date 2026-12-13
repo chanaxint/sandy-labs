@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CircleCheck, PenLine } from "lucide-react";
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig } from "motion/react";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLang } from "@/lib/i18n/lang";
+import { briefMin, wordy } from "@/lib/text/wordy";
 import { filmStatus } from "@/lib/journey/film";
 import { goToFrame } from "@/lib/journey/navigate";
 import { MorningSky } from "@/components/site/MorningSky";
@@ -317,8 +318,8 @@ export function BrandStep({
   }, [sector]);
 
   const t = createCopy;
-  const named = brandName.trim() !== "";
-  const ready = named && sector !== null && (sector !== "other" || other.trim() !== "");
+  const named = wordy(brandName, 2);
+  const ready = named && sector !== null && (sector !== "other" || wordy(other, 3));
   return (
     <div ref={box}>
       <StepTitle delay={0.3}>{t.title[lang]}</StepTitle>
@@ -560,10 +561,10 @@ export function SiteStep({
         </div>
       </fieldset>
       {own ? (
-        <OwnWords id="site-other" open={own.on} value={own.text} setValue={own.setText} label={t.siteOtherLabel} placeholder={t.siteOtherPlaceholder} onEnter={onNext} />
+        <OwnWords id="site-other" open={own.on} value={own.text} setValue={own.setText} label={t.siteOtherLabel} placeholder={t.siteOtherPlaceholder} onEnter={() => (site !== null || wordy(own.text, 3)) && onNext()} />
       ) : null}
 
-      <StepNav onBack={onBack} onNext={onNext} ready={site !== null || !!own?.on} />
+      <StepNav onBack={onBack} onNext={onNext} ready={site !== null || (!!own?.on && wordy(own.text, 3))} />
     </div>
   );
 }
@@ -654,10 +655,10 @@ export function StyleStep({
         </div>
       </fieldset>
       {own ? (
-        <OwnWords id="style-other" open={own.on} value={own.text} setValue={own.setText} label={t.styleOtherLabel} placeholder={t.styleOtherPlaceholder} onEnter={onNext} />
+        <OwnWords id="style-other" open={own.on} value={own.text} setValue={own.setText} label={t.styleOtherLabel} placeholder={t.styleOtherPlaceholder} onEnter={() => (style !== null || wordy(own.text, 3)) && onNext()} />
       ) : null}
 
-      <StepNav onBack={onBack} onNext={onNext} ready={style !== null || !!own?.on} />
+      <StepNav onBack={onBack} onNext={onNext} ready={style !== null || (!!own?.on && wordy(own.text, 3))} />
     </div>
   );
 }
@@ -759,7 +760,7 @@ function DreamStep({
             {/* On to the summary: nothing is sent (no backend). */}
             <button
               type="button"
-              disabled={dream.trim() === ""}
+              disabled={!wordy(dream, briefMin)}
               onClick={onNext}
               aria-label={t.continue[lang]}
               className="select-dark grid size-10 place-items-center rounded-full bg-snow text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40"

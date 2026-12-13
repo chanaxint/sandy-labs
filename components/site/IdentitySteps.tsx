@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { OwnWords } from "@/components/site/OwnWords";
+import { wordy } from "@/lib/text/wordy";
 import { StepNav } from "@/components/site/CreateFlow";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
@@ -138,6 +139,7 @@ export function AudienceStep({
   ...nav
 }: StepProps & { value: string[]; onChange: (v: string[]) => void; other: string; setOther: (v: string) => void }) {
   const { lang } = useLang();
+  const ready = value.length > 0 && (!value.includes("other") || wordy(other, 3));
   return (
     <div data-step="audience">
       <p className="mb-3 text-center text-[0.92rem] text-snow/75">{c.pickAny[lang]}</p>
@@ -149,9 +151,9 @@ export function AudienceStep({
         setValue={setOther}
         label={c.audienceOtherLabel}
         placeholder={c.audienceOtherPlaceholder}
-        onEnter={nav.onNext}
+        onEnter={() => ready && nav.onNext()}
       />
-      <StepNav ready {...nav} />
+      <StepNav ready={ready} {...nav} />
     </div>
   );
 }
@@ -166,6 +168,7 @@ export function FeelStep({
   ...nav
 }: StepProps & { value: string | null; onChange: (v: string | null) => void; other: string; setOther: (v: string) => void }) {
   const { lang } = useLang();
+  const ready = value !== null && (value !== "other" || wordy(other, 3));
   return (
     <div data-step="feel">
       <p className="mb-3 text-center text-[0.92rem] text-snow/75">{c.pickOne[lang]}</p>
@@ -178,9 +181,9 @@ export function FeelStep({
         label={c.feelOtherLabel}
         placeholder={c.feelOtherPlaceholder}
         maxLength={40}
-        onEnter={nav.onNext}
+        onEnter={() => ready && nav.onNext()}
       />
-      <StepNav ready {...nav} />
+      <StepNav ready={ready} {...nav} />
     </div>
   );
 }
@@ -200,6 +203,7 @@ export function TasksStep({
 }: StepProps & { value: string[]; onChange: (v: string[]) => void; other: string; setOther: (v: string) => void }) {
   const { lang } = useLang();
   const options = taskOptions;
+  const ready = value.length > 0 && (!value.includes("other") || wordy(other, 3));
   return (
     <div data-step="tasks">
       <p className="mb-3 text-center text-[0.92rem] text-snow/75">{c.pickAny[lang]}</p>
@@ -212,9 +216,9 @@ export function TasksStep({
         label={c.taskOtherLabel}
         placeholder={c.taskOtherPlaceholder}
         maxLength={200}
-        onEnter={nav.onNext}
+        onEnter={() => ready && nav.onNext()}
       />
-      <StepNav ready {...nav} />
+      <StepNav ready={ready} {...nav} />
     </div>
   );
 }
@@ -234,7 +238,7 @@ export function NeedsStep({
   ...nav
 }: StepProps & { value: NeedId[]; onChange: (v: NeedId[]) => void; other: string; setOther: (v: string) => void }) {
   const { lang } = useLang();
-  const ready = value.some((n) => n !== "other") || (value.includes("other") && other.trim() !== "");
+  const ready = value.some((n) => n !== "other") || (value.includes("other") && wordy(other, 3));
   return (
     <div data-step="need">
       <p className="mb-3 text-center text-[0.92rem] text-snow/75">{goalCopy.hint[lang]}</p>

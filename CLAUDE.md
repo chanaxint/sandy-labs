@@ -249,9 +249,17 @@ Rules:
   answers come back; in the start screen's look, `SetupFlow dream`: the yacht video behind, glass box, answer
   cards coming in one after another, a chosen tick popping, `.setup-dream` overrides in globals.css). What the start
   screen already told us (`fromStart`: brand name, industry) is greeted on the first screen ("Let's set up X's bots.",
-  "we already know…") and skipped (`known`), the business questions sit under the name. No review screen in the set flow (owner's brief; `SetupFlow review={false}`): the last answer saves it. Typed answers are checked (`lib/bots/setup/validate.ts`, `check` on text/list questions: phone, e-mail, url, tax no, IBAN with mod-97, NACE, place, prefix; prices in price lists): letters are dropped from number fields as typed, a wrong answer keeps its question with a message under it (`data-setup-error`), empty optional answers pass. The end (`lib/bots/setup/handoff.ts`): each bot's
+  "we already know…") and skipped (`known`), the business questions sit under the name. No review screen in the set flow (owner's brief; `SetupFlow review={false}`): the last answer saves it. Typed answers are checked (`lib/bots/setup/validate.ts`, `check` on text/list questions: phone, e-mail, url, tax no, IBAN with mod-97, NACE, place, prefix; prices in price lists): letters are dropped from number fields as typed, a wrong answer keeps its question with a message under it (`data-setup-error`); a text answer with no check still needs 2+ letters/digits, the address a full one. Continue needs an answer: an optional question left empty is passed only with its Skip (its own words, `skip`: "I only work online", "I don't have one"). The start screen too (`lib/text/wordy.ts`): brand name 2+ letters, "Other" fields 3+, the brief 10+ (`data-brief-short` hint), audience/feel/work need a pick. The end (`lib/bots/setup/handoff.ts`): each bot's
   answers saved on the device under its own key (`lib/bots/setup/store.ts`, for the account import), the
-  honest "not connected yet" note, and "Send to Sandy Labs" (/contact with a short note). No file uploads yet
+  honest "not connected yet" note, and "Send to Sandy Labs" (/contact with a short note); with accounts connected,
+  `SaveBots` instead (sign in, pick the brand or a new one, `POST /api/workspaces/{id}/bots`: `lib/bots/setup/check.ts`
+  re-checks on the server, `save_bot_install` in `db/migrations/0004_business_bots.sql`, `lib/data/bots.ts`). The
+  workspace's Bots tab (`/workspace/{id}/bots`, `components/bots/WorkspaceBots.tsx`): each bot's four steps as they
+  stand (setup → ready → testing → live/paused; only the bot engine's answer, `confirm_bot_engine`, moves a bot past
+  ready), Edit setup (`/bots/setup?bots=x&to={id}` with the saved answers), more bots, device setups offered. The bot
+  engine (`lib/bots/engine.ts`, `BOT_ENGINE_URL` + `BOT_ENGINE_SECRET`, signed 60 s tokens `engineToken.ts`) is not
+  connected: every complete setup waits as `ready` and the page says so. Customer path: the doc's "How a customer gets
+  a bot". SQL tests: `scripts/db/bots-test.sql` (run by test-rls.sh). No file uploads yet
   (price lists, documents: once the workspace opens). Single-bot preview at `/studio/bots/<bot>` (Studio lock).
   Unit tests: `tests/unit/bot-setup.spec.ts`; e2e walks a set's setup.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`

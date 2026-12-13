@@ -32,11 +32,12 @@ export const sharedQuestions: Question[] = [
   },
   {
     id: "address",
+    check: "address",
     kind: "text",
     title: { en: "Where can customers find you?", tr: "Müşteriler sizi nerede bulur?" },
     placeholder: { en: "Street, number, district / city", tr: "Cadde, numara, ilçe / il" },
-    help: { en: "Leave it empty if you only work online.", tr: "Sadece internetten çalışıyorsanız boş bırakın." },
     optional: true,
+    skip: { en: "I only work online", tr: "Sadece internetten çalışıyorum" },
   },
   {
     id: "phone",
@@ -54,6 +55,7 @@ export const sharedQuestions: Question[] = [
     title: { en: "Do you have a website?", tr: "Bir web siteniz var mı?" },
     placeholder: { en: "yourbusiness.com", tr: "isletmeniz.com" },
     optional: true,
+    skip: { en: "I don't have one", tr: "Web sitem yok" },
   },
 ];
 

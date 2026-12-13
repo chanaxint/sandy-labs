@@ -80,6 +80,8 @@ export const createCopy = {
     { en: "You describe it, we take care of the rest.", tr: "Siz anlatın, gerisini biz düşünelim." },
   ],
   dreamLabel: { en: "About your brand", tr: "Markanız hakkında" },
+  /** Under the brief while it is too short to go on (lib/text/wordy.ts `briefMin`). */
+  briefShort: { en: "A sentence or two, please.", tr: "Bir iki cümle yazın lütfen." },
   dreamPlaceholder: {
     en: "What you do, who it's for, your goals, brands you like… e.g. “Handmade ceramics for young homes. Calm and warm, like Aesop. I want our first online orders this spring.”",
     tr: "Ne yaptığınız, kime seslendiğiniz, hedefleriniz, beğendiğiniz markalar… Örn: “Genç evler için el yapımı seramikler. Aesop gibi sakin ve sıcak. Bu bahar ilk online siparişlerimizi almak istiyoruz.”",

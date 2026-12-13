@@ -177,7 +177,9 @@ export function SetupFlow({
     if (screen.kind !== "q") return;
     goTo(index > 0 ? { kind: "q", id: visible[index - 1].id } : { kind: "intro" }, -1);
   };
-  const canGo = question ? question.optional || answered(question, value(question.id)) : true;
+  // Continue needs an answer; an optional question left empty is passed with Skip alone, so an
+  // empty field is never taken as an answer.
+  const canGo = question ? answered(question, value(question.id)) : true;
   const wrong = question ? problem(question, answers[question.id]) : null;
 
   const total = visible.length;
@@ -307,10 +309,11 @@ export function SetupFlow({
                 {question.optional && !answered(question, value(question.id)) ? (
                   <button
                     type="button"
+                    data-setup-skip
                     onClick={next}
                     className={`rounded-full px-5 py-4 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${dream ? "text-snow/75 hover:text-snow" : "text-stone hover:text-ink"}`}
                   >
-                    {t.skip[lang]}
+                    {question.skip?.[lang] ?? t.skip[lang]}
                   </button>
                 ) : null}
                 <button

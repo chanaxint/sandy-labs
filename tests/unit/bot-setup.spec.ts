@@ -5,6 +5,8 @@ import { combineSetups, join, split } from "@/lib/bots/setup/combine";
 import { businessBots } from "@/lib/ecosystem/bots";
 import { answered, days, problem, type Hours } from "@/lib/bots/setup/types";
 import { checkValue, clean } from "@/lib/bots/setup/validate";
+import { checkSetup } from "@/lib/bots/setup/check";
+import { signEngineToken, verifyEngineToken } from "@/lib/bots/engineToken";
 
 const hours = Object.fromEntries(days.map((d) => [d, { open: d !== "sun", from: "10:00", to: d === "sat" ? "18:00" : "20:00" }])) as Hours;
 
@@ -130,4 +132,54 @@ test("typed answers are checked: a phone number, an IBAN, a tax number, an e-mai
   expect(checks["invoices.taxNo"]).toBe("taxNo");
   expect(checks["reports.to"]).toBe("email");
   expect(problem(botSetups.reports.questions.find((q) => q.id === "to")!, ["boss@tidewater.com", "nope"])).not.toBeNull();
+});
+
+test("an answer that says nothing is no answer: a dot, one letter, a half address", () => {
+  const shared = botSetups.assistant.questions;
+  const address = shared.find((q) => q.id === "address")!;
+  const name = shared.find((q) => q.id === "name")!;
+  expect(problem(address, "a")).not.toBeNull();
+  expect(problem(address, "Moda Cd. 12, Kadıköy / İstanbul")).toBeNull();
+  expect(problem(address, "")).toBeNull();
+  expect(problem(name, ".")).not.toBeNull();
+  expect(problem(name, "Tidewater")).toBeNull();
+  expect(address.skip?.tr).toBe("Sadece internetten çalışıyorum");
+});
+
+test("the server's check of a setup: only the bot's own questions, in their shape; complete only when nothing is missing or wrong", () => {
+  const half = checkSetup("collections", { name: "Tidewater", phone: "call me", junk: "x", term: 9999 }, "en");
+  expect(half.answers).toEqual({ name: "Tidewater", phone: "call me" });
+  expect(half.complete).toBe(false);
+  expect(half.wrong).toContain("phone");
+  expect(half.missing).toContain("iban");
+  const each = split(["collections"], {
+    name: "Tidewater",
+    sector: "food",
+    phone: "0216 555 12 34",
+    "collections.title": "Tidewater Ltd",
+    "collections.iban": "TR33 0006 1005 1978 6457 8413 26",
+    "collections.term": 30,
+    "collections.signer": "Ada Sea",
+    "collections.toneFirst": "gentle",
+    "collections.toneSecond": "plain",
+    "collections.toneFinal": "plain",
+    "collections.source": ["excel"],
+  });
+  const full = checkSetup("collections", each.collections, "tr");
+  expect({ missing: full.missing, wrong: full.wrong }).toEqual({ missing: [], wrong: [] });
+  expect(full.complete).toBe(true);
+  // A choice outside its options is dropped (and so missing again).
+  expect(checkSetup("collections", { ...each.collections, toneFirst: "rude" }, "en").missing).toContain("toneFirst");
+});
+
+test("the bot engine's token: signed, short-lived, and refused when changed", () => {
+  const secret = "s".repeat(40);
+  const now = Date.UTC(2026, 11, 13, 12);
+  const token = signEngineToken({ ws: "w1", bot: "invoices", install: "i1", rev: 3, act: "settings" }, secret, now);
+  expect(verifyEngineToken(token, secret, now)).toMatchObject({ ws: "w1", bot: "invoices", install: "i1", rev: 3, act: "settings" });
+  expect(verifyEngineToken(token, "t".repeat(40), now)).toBeNull();
+  expect(verifyEngineToken(token, secret, now + 61_000)).toBeNull();
+  const [payload, sig] = token.split(".");
+  const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(payload, "base64url").toString()), ws: "w2" })).toString("base64url");
+  expect(verifyEngineToken(`${forged}.${sig}`, secret, now)).toBeNull();
 });

@@ -5,8 +5,9 @@
  * fixed (components/bots/SetupFlow.tsx).
  */
 import type { Localized } from "@/lib/i18n/types";
+import { wordy } from "@/lib/text/wordy";
 
-export type Check = "phone" | "email" | "url" | "taxNo" | "iban" | "nace" | "place" | "prefix" | "price";
+export type Check = "phone" | "email" | "url" | "taxNo" | "iban" | "nace" | "place" | "prefix" | "price" | "address";
 
 /** Phone and tax number fields take only what such a number can hold. */
 export const allowed: Partial<Record<Check, RegExp>> = {
@@ -17,6 +18,11 @@ export const allowed: Partial<Record<Check, RegExp>> = {
 };
 
 const digits = (s: string) => s.replace(/\D/g, "");
+
+export { wordy };
+
+/** A typed answer with no check of its own still has to say something. */
+export const tooShort: Localized = { en: "Please write a real answer here.", tr: "Lütfen buraya gerçek bir cevap yazın." };
 
 /** A Turkish IBAN: TR, 24 digits, and its check digits right (ISO 13616, mod 97). */
 function ibanOk(raw: string): boolean {
@@ -38,6 +44,7 @@ const tests: Record<Check, (s: string) => boolean> = {
   nace: (s) => /^\d{2}(\.\d{1,2}){0,2}$/.test(s),
   place: (s) => /^[\p{L}\s.'’-]+$/u.test(s),
   prefix: (s) => /^[A-Za-z0-9-]{1,8}$/.test(s),
+  address: (s) => wordy(s, 8) && /\p{L}{2,}/u.test(s) && s.trim().split(/\s+/).length >= 2,
   price: (s) => /^\d[\d.,\s]*(-\s*\d[\d.,\s]*)?$/.test(s),
 };
 
@@ -49,6 +56,7 @@ export const checkMessage: Record<Check, Localized> = {
   iban: { en: "This IBAN isn't right: TR followed by 24 digits.", tr: "Bu IBAN doğru değil: TR ve ardından 24 rakam olmalı." },
   nace: { en: "A NACE code looks like 96.02.02.", tr: "NACE kodu 96.02.02 gibi olmalı." },
   place: { en: "Write the place's name in letters.", tr: "Yerin adını harflerle yazın." },
+  address: { en: "Write the full address: street, number, district and city.", tr: "Adresin tamamını yazın: cadde, numara, ilçe ve il." },
   price: { en: "Write the price in digits, e.g. 450 or 400-600.", tr: "Fiyatı rakamla yazın, ör. 450 veya 400-600." },
   prefix: { en: "Up to 8 letters or digits, no spaces (e.g. TKF).", tr: "Boşluksuz en fazla 8 harf veya rakam (ör. TKF)." },
 };

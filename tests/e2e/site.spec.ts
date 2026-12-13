@@ -285,7 +285,9 @@ test("'A website' in plain words brings the website steps; the end shows their s
   await page.locator("[data-pick='need:website']").click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#start h1")).toHaveText("Who is Tidewater for?");
+  await page.locator("[data-pick='audience:young']").click();
   await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("[data-pick='feel:calm']").click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#start h1")).toHaveText("What kind of website should Tidewater open with?");
   await page.locator('#start label:has(input[name="site"])').first().click();
@@ -319,6 +321,7 @@ test("'Other' everywhere: their own words for a wish, the feel, the website's ki
   await page.locator("[data-pick='need:website']").click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#start h1")).toHaveText("Who is Tidewater for?");
+  await page.locator("[data-pick='audience:young']").click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("[data-pick='feel:other']").click();
   await page.locator("#feel-other").fill("Honest, a little nostalgic");
@@ -356,7 +359,9 @@ test("several needs at once: every one comes back in the package, nothing droppe
   await page.locator("#need-other").fill("A shop window display");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#start h1")).toHaveText("Who is Tidewater for?");
+  await page.locator("[data-pick='audience:young']").click();
   await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("[data-pick='feel:calm']").click();
   await page.getByRole("button", { name: "Continue" }).click();
   // The website's kind and look, then the work that takes their time.
   await page.locator('#start label:has(input[name="site"])').first().click();
@@ -423,4 +428,63 @@ test("a setup left unfinished before the start screen's answers were known: the 
   await expect(page.locator("[data-setup-group]")).toHaveText("Sandy");
   await expect(page.locator("h1")).toHaveText("Where can customers find you?");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-bot-setup:set:assistant")!).answers)).toMatchObject({ name: "Sandy", sector: "food" });
+});
+
+test("the start screen takes no empty or one-letter answers", async ({ page }) => {
+  await openHome(page, "en");
+  const go = page.getByRole("button", { name: "Continue" });
+  await page.locator("#brand-name").fill(".");
+  await page.locator('#start label:has(input[name="sector"])').first().click();
+  await expect(go).toBeDisabled();
+  await page.locator("#brand-name").fill("Tidewater");
+  await go.click();
+  await page.locator("[data-pick='need:website']").click();
+  await go.click();
+  // Who it is for and how it should feel: one pick at least; "Other" needs their words.
+  await expect(go).toBeDisabled();
+  await page.locator("[data-pick='audience:other']").click();
+  await page.locator("#audience-other").fill("a");
+  await expect(go).toBeDisabled();
+  await page.locator("#audience-other").fill("Surfers");
+  await go.click();
+  await expect(go).toBeDisabled();
+  await page.locator("[data-pick='feel:calm']").click();
+  await go.click();
+  // Their own kind of website needs words too.
+  await page.locator("[data-own='site']").click();
+  await expect(go).toBeDisabled();
+  await page.locator("#site-other").fill("A menu with online orders");
+  await go.click();
+  await page.locator('#start label:has(input[name="style"])').first().click();
+  await go.click();
+  // The brief: a sentence or two.
+  await page.locator("#dream-field").fill("ok");
+  await expect(page.locator("[data-brief-short]")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await page.locator("#dream-field").fill("Linen for slow summers.");
+  await expect(page.locator("[data-brief-short]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+});
+
+test("a bot's setup: an optional question left empty is passed only with its own skip; a half answer is refused", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.clear();
+    localStorage.setItem("sandy-lang", "en");
+    localStorage.setItem("sandy-start-draft", JSON.stringify({ v: 1, savedAt: "", brand: { name: "Tidewater", needsName: false }, sector: "food", sectorOther: "", finished: true }));
+  });
+  await page.goto("/bots/setup?bots=invoices");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.locator("h1")).toHaveText("Where can customers find you?");
+  const go = page.getByRole("button", { name: "Continue" });
+  await expect(go).toBeDisabled();
+  await expect(page.locator("[data-setup-skip]")).toHaveText("I only work online");
+  await page.locator("input[data-autofocus]").fill("a");
+  await go.click();
+  await expect(page.locator("[data-setup-error]")).toContainText("full address");
+  await expect(page.locator("h1")).toHaveText("Where can customers find you?");
+  await page.locator("input[data-autofocus]").fill("Moda Cd. 12, Kadıköy / İstanbul");
+  await go.click();
+  await expect(page.locator("h1")).toHaveText("Which number should customers call?");
 });

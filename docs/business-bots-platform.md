@@ -42,7 +42,7 @@ Visitor's browser on a customer's website ──> Bot engine /chat (public, per-
 - **Long jobs** (a batch of 50 invoices, a grant guide) run as engine background jobs; the page
   polls the job. Requests never wait longer than the host allows.
 
-### New tables (migration `0004_business_bots.sql`, draft)
+### New tables (migration `0004_business_bots.sql`: `bot_installs` built; the rest still a draft)
 
 | Table | Holds |
 | --- | --- |
@@ -68,6 +68,51 @@ All with row-level security by membership, as in `0001_foundation.sql`.
 6. **Go live.** The bot's page becomes the place they use it.
 7. **"Set it up with us"**: a paid option at checkout and on every bot card; books a call and
    gives the Sandy Labs team access to that workspace's setup.
+
+## How a customer gets a bot (decided and built, December 2026)
+
+The path as the site runs it now. Steps that need an outside service say so on screen until
+that service is connected; nothing is shown as working before it works.
+
+1. **Choose.** On `/bots` a ready set or their own set ("Build your own set"), or one bot from
+   a brand's workspace (Bots → More bots → Set up).
+2. **Set up** at `/bots/setup?bots=…` (one question per screen, the start screen's look). What
+   the start screen already told us is greeted, not asked. Every typed answer is checked as it is
+   typed and again on the server (`lib/bots/setup/validate.ts`, `check.ts`). No account is needed
+   for this step: answers are kept on the device.
+3. **Keep it in an account** (the setup's last screen, `components/bots/SaveBots.tsx`):
+   - accounts not connected: the honest note and "Send to Sandy Labs" (the contact page);
+   - signed out: create an account or sign in, then this page comes back with the answers;
+   - signed in: pick the brand (theirs, or a new one with the business's name), and each bot's
+     answers go to that brand's workspace: `POST /api/workspaces/{id}/bots` → `checkSetup`
+     (only the bot's own questions, in their shape, the form's own rules) → `save_bot_install`
+     (a new revision; `setup` while answers are missing, `ready` once complete).
+   Setups made on a device before signing in are offered again on the workspace's Bots page.
+4. **The workspace's Bots page** (`/workspace/{id}/bots`): each bot with its four steps
+   (Set up → Connect → Try → Live) as they really stand, "Finish setup"/"Edit setup" (opens the
+   flow with the brand's saved answers, `&to={workspace}`), the ways to connect it, and the
+   other bots to add.
+5. **To the bot engine.** A complete setup is sent to the engine at once when it is connected
+   (`lib/bots/engine.ts`, `BOT_ENGINE_URL` + `BOT_ENGINE_SECRET`): a signed, 60-second token
+   (`lib/bots/engineToken.ts`) naming the workspace, bot, install, revision and action. Only the
+   engine's answer for the current revision (`confirm_bot_engine`) moves a bot to `testing`,
+   `live` or `paused`; a newer save waits for its own answer ("Your latest changes wait for the
+   engine"). Without the engine every complete setup stays `ready` and the page says so.
+6. **Connect, try, go live**: built on the engine's side next (uploads, the forwarding address,
+   the website chat line, then the one-click connections); the subscription (iyzico) will gate
+   going live.
+
+The engine's first call, its contract:
+
+```
+POST {BOT_ENGINE_URL}/v1/installs/{install id}/settings
+Authorization: Bearer <payload>.<signature>    (HMAC-SHA256, base64url; claims ws, bot, install, rev, act, iat, exp)
+{ "workspace_id", "bot", "revision", "lang", "settings" }
+→ 200 { "status": "testing" | "live" | "paused", "note"? }
+```
+
+The engine verifies the token exactly as `verifyEngineToken` does, checks that the claims match
+the path and body, and keeps the settings per install and revision.
 
 ## The setup flow ("one question per screen")
 
@@ -126,8 +171,10 @@ website, phone. Bot-specific questions follow.
 3. **Setup flow UI** with the question data for all eight bots, saving to `bot_installs`.
    Can be built and tested before the engine exists (answers are just saved). Built (December
    2026): all eight bots, a set as one flow at `/bots/setup`, answers on the device per bot until
-   accounts are connected, then a note to Sandy Labs; file uploads and `bot_installs` follow with step 2.
-4. **Bot engine**: the existing bot code behind FastAPI, reading settings from the database,
+   accounts are connected, then a note to Sandy Labs. With accounts connected the setup is saved
+   to the brand's workspace (`bot_installs`, 0004) and shown on its Bots page; file uploads next.
+4. **Bot engine**: the site's side is built (signed calls, `confirm_bot_engine`, honest
+   states); on the engine's side, the existing bot code behind FastAPI, reading settings from the database,
    signed calls only, deployed on the VPS. Customer assistant (website chat) and invoice reader
    first, then the rest.
 5. **Bot pages in the workspace** (upload, results, downloads, the assistant's inbox).

@@ -17,6 +17,7 @@ const accountPages = [
   "/auth/update-password",
   "/dashboard",
   "/workspace/x",
+  `${ws}/bots`,
   `${ws}/approvals`,
   `${ws}/deliverables`,
   `${ws}/tasks`,
@@ -76,6 +77,13 @@ test("the account API answers not_configured without Supabase", async ({ request
   expect(await retry.json()).toEqual({ error: "not_configured" });
   const step = await request.post("/api/workspaces/00000000-0000-4000-8000-000000000000/steps/00000000-0000-4000-8000-000000000002", { data: { approve: true } });
   expect(step.status()).toBe(503);
+  // Business bots: saving a setup, reading it back, the brands to save it to.
+  const bots = await request.post("/api/workspaces/00000000-0000-4000-8000-000000000000/bots", { data: { setups: [{ bot: "invoices", answers: {} }], lang: "en" } });
+  expect(bots.status()).toBe(503);
+  expect(await bots.json()).toEqual({ error: "not_configured" });
+  expect((await request.get("/api/workspaces/00000000-0000-4000-8000-000000000000/bots")).status()).toBe(503);
+  expect((await request.get("/api/account/workspaces")).status()).toBe(503);
+  expect((await request.post("/api/account/workspaces", { data: { brandName: "X", needsName: false, sector: null } })).status()).toBe(503);
 });
 
 test("no sign-in links while accounts aren't connected", async ({ page }) => {
@@ -115,7 +123,9 @@ test("the start flow's end is honest about saving to an account", async ({ page 
   await page.locator("[data-pick='need:other']").click();
   await page.locator("#need-other").fill("More customers from Instagram");
   await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("[data-pick='audience:young']").click();
   await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("[data-pick='feel:calm']").click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#dream-field").fill("A calm coastal brand for travellers.");
   await page.getByRole("button", { name: "Continue" }).click();

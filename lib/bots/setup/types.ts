@@ -5,7 +5,7 @@
  * into the bot engine's settings by the bot's `toSettings`.
  */
 import type { Localized } from "@/lib/i18n/types";
-import { checkValue, type Check } from "@/lib/bots/setup/validate";
+import { checkValue, tooShort, wordy, type Check } from "@/lib/bots/setup/validate";
 
 export type Option = {
   id: string;
@@ -36,6 +36,8 @@ type Base = {
   help?: Localized;
   /** Can be left empty (the screen offers "Skip"). */
   optional?: boolean;
+  /** The skip button's own words, when "Skip" says too little ("I only work online"). */
+  skip?: Localized;
   /** Asked only when this returns true (an earlier answer makes it relevant). */
   showIf?: (a: Answers) => boolean;
   /** A small label over the question: whose question it is (a set's flow names the bot). */
@@ -83,7 +85,14 @@ export function answered(q: Question, a: Answer | undefined): boolean {
 
 /** What is wrong with a typed answer (lib/bots/setup/validate.ts), or null. */
 export function problem(q: Question, a: Answer | undefined): Localized | null {
-  if (q.kind === "text" && typeof a === "string") return checkValue(q.check, a);
+  if (q.kind === "text" && typeof a === "string") {
+    if (q.check) return checkValue(q.check, a);
+    return a.trim() && !wordy(a, 2) ? tooShort : null;
+  }
+  if (q.kind === "longText" && typeof a === "string") return a.trim() && !wordy(a, 3) ? tooShort : null;
+  if (q.kind === "choice" && typeof a === "string" && q.other && !q.options.some((o) => o.id === a)) {
+    return a.trim() && !wordy(a, 2) ? tooShort : null;
+  }
   if (q.kind === "list" && Array.isArray(a)) {
     for (const row of a as string[]) {
       const m = checkValue(q.check, String(row));
