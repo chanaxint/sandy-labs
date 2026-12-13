@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { SitePreview } from "@/components/site/SitePreview";
 import type { SiteType } from "@/lib/site/create";
 import type { HookAnswers } from "@/lib/site/hooks";
-import { audiences, bookStyle, feels, identityCopy as c, packageFor, type BrandStory } from "@/lib/site/identity";
+import { audienceLabels, bookStyle, feels, identityCopy as c, packageFor, type BrandStory } from "@/lib/site/identity";
 import { defaultStyle, industryOf, themes } from "@/lib/site/preview";
 import type { StartDraft } from "@/lib/site/start";
 
@@ -42,7 +42,7 @@ export function BrandBook({
   const t = themes[style];
   const head = t.serif ? "font-serif font-normal" : "font-sans font-semibold tracking-[-0.02em]";
   const feel = feels.find((f) => f.id === draft.feel);
-  const aud = audiences.filter((a) => draft.audience?.includes(a.id));
+  const aud = audienceLabels(draft, lang);
   const tagline = story.kind === "ok" ? story.story.tagline : fallbackTagline;
   const items = packageFor(draft, wishes, lang);
   const line = `color-mix(in srgb, ${t.ink} 12%, transparent)`;
@@ -119,7 +119,7 @@ export function BrandBook({
           ) : null}
           {aud.length ? (
             <Block label={c.speaksTo[lang]} muted={t.muted}>
-              <Chips items={aud.map((a) => a.label[lang])} line={line} />
+              <Chips items={aud} line={line} />
             </Block>
           ) : null}
           {feel ? (

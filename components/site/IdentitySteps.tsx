@@ -13,6 +13,7 @@ import {
   Leaf,
   MapPin,
   MessageCircle,
+  PenLine,
   Receipt,
   Shield,
   Smile,
@@ -23,7 +24,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { StepNav } from "@/components/site/CreateFlow";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
@@ -50,14 +51,16 @@ const icons: Record<string, LucideIcon> = {
   book: BookOpen,
   tag: Tag,
   landmark: Landmark,
+  pen: PenLine,
 };
 
 type Option = { id: string; icon: string; label: Localized; note?: Localized };
 
 /**
  * Cards to pick from (the start screen's identity questions, lib/site/identity.ts): each an
- * icon and a few words; the cards come in one after another and a chosen card's icon keeps
- * moving gently (CSS: `.pick-in`, `.pick-bob`, still with reduced motion). Several or one,
+ * icon and a few words; the cards come in one after another, each icon plays its own small
+ * motion as it arrives, on hover, and keeps playing while chosen (CSS: `.pick-in`, `.pick-ico`
+ * with `data-ico`, `.pick-dot`; still with reduced motion). Several or one,
  * as `multi` says; "Continue" never waits on a choice.
  */
 function PickCards({
@@ -93,16 +96,16 @@ function PickCards({
             aria-checked={on}
             data-pick={`${name}:${o.id}`}
             onClick={() => toggle(o.id)}
-            className={`pick-in select-dark flex items-center gap-3 rounded-[1.1rem] border px-3 py-3 text-left transition-colors md:flex-col md:items-start md:gap-2.5 md:px-4 md:py-4 ${
+            className={`pick-in pick-card select-dark flex items-center gap-2.5 rounded-[1.1rem] border px-2.5 py-3 text-left transition-[color,background-color,border-color,transform] active:scale-[0.97] md:flex-col md:items-start md:gap-2.5 md:px-4 md:py-4 ${
               on ? "border-[#f2c18d] bg-[#f2c18d]/12" : "border-snow/18 bg-snow/[0.04] hover:border-snow/40"
             }`}
             style={{ "--i": i } as CSSProperties}
           >
-            <span className={`grid size-9 shrink-0 place-items-center rounded-full transition-colors ${on ? "bg-[#f2c18d] text-[#1a140c]" : "bg-snow/10 text-snow/85"}`}>
-              <Icon aria-hidden className={`size-[18px] ${on ? "pick-bob" : ""}`} strokeWidth={1.8} />
+            <span className={`pick-dot grid size-8 shrink-0 md:size-9 place-items-center rounded-full transition-colors ${on ? "bg-[#f2c18d] text-[#1a140c]" : "bg-snow/10 text-snow/85"}`}>
+              <Icon aria-hidden data-ico={o.icon} className="pick-ico size-[18px]" strokeWidth={1.8} />
             </span>
-            <span className="leading-tight">
-              <span className="block text-[0.95rem] text-snow">{o.label[lang]}</span>
+            <span className="min-w-0 leading-tight hyphens-auto [overflow-wrap:break-word]">
+              <span className="block text-[0.9rem] text-snow md:text-[0.95rem]">{o.label[lang]}</span>
               {o.note ? <span className="mt-0.5 block text-[0.8rem] text-snow/60">{o.note[lang]}</span> : null}
             </span>
           </button>
@@ -114,12 +117,43 @@ function PickCards({
 
 type StepProps = { onBack: () => void; onNext: () => void };
 
-export function AudienceStep({ value, onChange, ...nav }: StepProps & { value: string[]; onChange: (v: string[]) => void }) {
+export function AudienceStep({
+  value,
+  onChange,
+  other,
+  setOther,
+  ...nav
+}: StepProps & { value: string[]; onChange: (v: string[]) => void; other: string; setOther: (v: string) => void }) {
   const { lang } = useLang();
+  const otherOn = value.includes("other");
+  const field = useRef<HTMLInputElement>(null);
+  const opened = useRef(otherOn);
+  // Picking "Other" opens the field and puts the cursor in it (not when it was already open).
+  useEffect(() => {
+    if (otherOn && !opened.current) field.current?.focus();
+    opened.current = otherOn;
+  }, [otherOn]);
   return (
     <div data-step="audience">
       <p className="mb-3 text-center text-[0.92rem] text-snow/75">{c.pickAny[lang]}</p>
       <PickCards name="audience" options={audiences} picked={value} multi onPick={onChange} cols="grid-cols-2 md:grid-cols-3" />
+      {otherOn ? (
+        <div className="pick-in mt-4">
+          <label htmlFor="audience-other" className="mb-2 block text-[0.88rem] text-snow/80">
+            {c.audienceOtherLabel[lang]}
+          </label>
+          <input
+            id="audience-other"
+            ref={field}
+            value={other}
+            maxLength={60}
+            onChange={(e) => setOther(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && nav.onNext()}
+            placeholder={c.audienceOtherPlaceholder[lang]}
+            className="min-h-[3.4rem] w-full rounded-2xl border border-snow/30 bg-transparent px-4 text-[1rem] text-snow placeholder:text-snow/60 hover:border-snow/60 focus:border-snow focus:outline-none"
+          />
+        </div>
+      ) : null}
       <StepNav ready {...nav} />
     </div>
   );

@@ -237,7 +237,7 @@ export function StartHero() {
                             onNext={afterNeed}
                           />
                         ) : step === "audience" ? (
-                          <AudienceStep value={draft.audience ?? []} onChange={(audience) => set({ audience })} onBack={go(-1)} onNext={go(1)} />
+                          <AudienceStep value={draft.audience ?? []} onChange={(audience) => set({ audience })} other={draft.audienceOther ?? ""} setOther={(audienceOther) => set({ audienceOther })} onBack={go(-1)} onNext={go(1)} />
                         ) : step === "feel" ? (
                           <FeelStep value={draft.feel ?? null} onChange={(feel) => set({ feel })} onBack={go(-1)} onNext={go(1)} />
                         ) : step === "tasks" ? (

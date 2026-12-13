@@ -82,7 +82,9 @@ test("the start flow: brand, their own need, brief, then the brand put together;
   // Who it is for, how it should feel.
   await expect(page.locator("#start h1")).toHaveText("Who is Tidewater for?");
   await page.locator("[data-pick='audience:young']").click();
-  await page.locator("[data-pick='audience:quality']").click();
+  await page.locator("[data-pick='audience:other']").click();
+  await expect(page.locator("#audience-other")).toBeFocused();
+  await page.locator("#audience-other").fill("Surfers");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#start h1")).toHaveText("How should Tidewater feel?");
   await page.locator("[data-pick='feel:calm']").click();
@@ -99,8 +101,8 @@ test("the start flow: brand, their own need, brief, then the brand put together;
   // The brand book: the story (their own words while the assistant isn't connected) and their package.
   await expect(page.locator("[data-brand-book] [data-story-state='ok']")).toContainText("Born on the coast.");
   await expect(page.locator("[data-brand-book]")).toContainText("A quiet stay for every traveller.");
-  expect(asked).toMatchObject({ name: "Tidewater", feel: "Calm", brief: "A calm coastal brand for travellers.", audience: ["Young people", "People who value quality"] });
-  await expect(page.locator("[data-brand-book]")).toContainText("People who value quality");
+  expect(asked).toMatchObject({ name: "Tidewater", feel: "Calm", brief: "A calm coastal brand for travellers.", audience: ["Young people", "Surfers"] });
+  await expect(page.locator("[data-brand-book]")).toContainText("Surfers");
   await expect(page.locator("[data-brand-package]")).toBeVisible();
   // Only "Edit answers" stays under it.
   await expect(page.getByRole("button", { name: "Edit answers" })).toBeVisible();

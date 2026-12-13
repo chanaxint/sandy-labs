@@ -94,6 +94,8 @@ export type StartDraft = {
   needOther?: string;
   /** Who the brand speaks to (lib/site/identity.ts `audiences`). */
   audience?: string[];
+  /** "Other" audience, in their words. */
+  audienceOther?: string;
   /** How it should feel (`feels`). */
   feel?: string | null;
   /** "Lower my costs": the work that eats their time, by bot id (`tasks`). */

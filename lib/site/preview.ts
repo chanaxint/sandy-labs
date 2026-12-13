@@ -8,7 +8,7 @@
 import type { Localized } from "@/lib/i18n/types";
 import { designStyles, sectors, siteTypes, type DesignStyle, type SiteType } from "@/lib/site/create";
 import { needGoals } from "@/lib/site/goals";
-import { audiences, feels } from "@/lib/site/identity";
+import { audienceLabels, feels } from "@/lib/site/identity";
 import { goalsOf, type HookAnswers } from "@/lib/site/hooks";
 import { chosenServices, type StartDraft } from "@/lib/site/start";
 
@@ -40,7 +40,7 @@ export function revealLines(draft: StartDraft, hookAnswers: HookAnswers, lang: L
   else if (goal?.id === "other" && draft.needOther?.trim()) lines.push(`“${draft.needOther.trim()}”`);
   const industry = industryOf(draft, lang);
   if (industry) lines.push(industry);
-  const aud = audiences.filter((a) => draft.audience?.includes(a.id)).map((a) => a.label[lang].toLocaleLowerCase(lang));
+  const aud = audienceLabels(draft, lang).map((a) => a.toLocaleLowerCase(lang));
   if (aud.length) lines.push(lang === "tr" ? `${listOf(aud, lang)} için düşünülüyor…` : `Thinking of ${listOf(aud, lang)}…`);
   const feel = feels.find((f) => f.id === draft.feel);
   if (feel) lines.push(lang === "tr" ? `${feel.label.tr} bir duruş veriliyor…` : `Giving it a ${feel.label.en.toLowerCase()} presence…`);

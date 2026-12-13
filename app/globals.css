@@ -1214,7 +1214,7 @@ html.create-mode [data-shooting-stars] {
 
 /* The start screen's pick cards (IdentitySteps): in one after another; a chosen card's icon bobs. */
 .pick-in {
-  animation: pick-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pick-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(var(--i, 0) * 55ms);
 }
 @keyframes pick-in {
@@ -1223,17 +1223,136 @@ html.create-mode [data-shooting-stars] {
     transform: translateY(10px);
   }
 }
-.pick-bob {
-  animation: pick-bob 1.6s ease-in-out infinite;
+
+/* Each card's icon has its own small motion (`data-ico`): once as the card arrives, again on
+   hover, and on a loop while the card is chosen. */
+.pick-ico {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: var(--ico, none) 0.9s ease-in-out backwards;
+  animation-delay: calc(var(--i, 0) * 55ms + 0.3s);
 }
-@keyframes pick-bob {
-  50% {
-    transform: translateY(-2px) rotate(-6deg);
+.pick-card:hover .pick-ico {
+  animation: var(--ico, none) 1.1s ease-in-out infinite;
+}
+.pick-card[aria-checked="true"] .pick-ico {
+  animation: var(--ico, none) 1.6s ease-in-out infinite;
+}
+.pick-card[aria-checked="true"] .pick-dot {
+  animation:
+    pick-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    pick-ring 0.8s ease-out;
+}
+@keyframes pick-pop {
+  40% {
+    transform: scale(1.18);
   }
+}
+@keyframes pick-ring {
+  from {
+    box-shadow: 0 0 0 0 rgb(242 193 141 / 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 12px rgb(242 193 141 / 0);
+  }
+}
+[data-ico="sparkles"] { --ico: ico-twinkle; }
+[data-ico="home"] { --ico: ico-hop; }
+[data-ico="briefcase"] { --ico: ico-swing; transform-origin: 50% 15%; }
+[data-ico="building"] { --ico: ico-rise; transform-origin: 50% 100%; }
+[data-ico="map"] { --ico: ico-drop; }
+[data-ico="pen"] { --ico: ico-write; transform-origin: 10% 90%; }
+[data-ico="sun"] { --ico: ico-spin; }
+[data-ico="shield"] { --ico: ico-pulse; }
+[data-ico="gem"] { --ico: ico-pulse; }
+[data-ico="zap"] { --ico: ico-flicker; }
+[data-ico="leaf"] { --ico: ico-sway; transform-origin: 10% 90%; }
+[data-ico="crown"] { --ico: ico-tilt; }
+[data-ico="smile"] { --ico: ico-wobble; }
+[data-ico="receipt"] { --ico: ico-print; }
+[data-ico="file"] { --ico: ico-print; }
+[data-ico="wallet"] { --ico: ico-shake; }
+[data-ico="chart"] { --ico: ico-grow; transform-origin: 50% 100%; }
+[data-ico="message"] { --ico: ico-chat; transform-origin: 20% 90%; }
+[data-ico="book"] { --ico: ico-flip; }
+[data-ico="tag"] { --ico: ico-swing; transform-origin: 85% 15%; }
+[data-ico="landmark"] { --ico: ico-rise; transform-origin: 50% 100%; }
+@keyframes ico-twinkle {
+  50% { transform: scale(1.25) rotate(18deg); }
+}
+@keyframes ico-hop {
+  30% { transform: translateY(-4px); }
+  55% { transform: translateY(0) scale(1.1, 0.9); }
+  75% { transform: scale(1); }
+}
+@keyframes ico-swing {
+  25% { transform: rotate(12deg); }
+  60% { transform: rotate(-9deg); }
+  85% { transform: rotate(3deg); }
+}
+@keyframes ico-rise {
+  40% { transform: scaleY(1.18); }
+  70% { transform: scaleY(0.95); }
+}
+@keyframes ico-drop {
+  0% { transform: translateY(-6px); opacity: 0.4; }
+  45% { transform: translateY(0); opacity: 1; }
+  65% { transform: translateY(-2px); }
+  80% { transform: translateY(0); }
+}
+@keyframes ico-write {
+  25% { transform: translate(1px, -1px) rotate(-10deg); }
+  50% { transform: translate(3px, 0) rotate(4deg); }
+  75% { transform: translate(5px, -1px) rotate(-8deg); }
+}
+@keyframes ico-spin {
+  to { transform: rotate(90deg); }
+}
+@keyframes ico-pulse {
+  50% { transform: scale(1.2); }
+}
+@keyframes ico-flicker {
+  20%, 60% { opacity: 0.35; transform: skewX(-8deg); }
+  40%, 80% { opacity: 1; transform: skewX(0) scale(1.12); }
+}
+@keyframes ico-sway {
+  30% { transform: rotate(-14deg); }
+  70% { transform: rotate(10deg); }
+}
+@keyframes ico-tilt {
+  40% { transform: translateY(-3px) rotate(-10deg); }
+  70% { transform: translateY(0) rotate(4deg); }
+}
+@keyframes ico-wobble {
+  25% { transform: rotate(-12deg) scale(1.08); }
+  50% { transform: rotate(10deg) scale(1.08); }
+  75% { transform: rotate(-5deg); }
+}
+@keyframes ico-print {
+  0% { transform: translateY(4px); opacity: 0.3; }
+  60% { transform: translateY(-1px); opacity: 1; }
+}
+@keyframes ico-shake {
+  20%, 60% { transform: translateX(-2px); }
+  40%, 80% { transform: translateX(2px); }
+}
+@keyframes ico-grow {
+  0% { transform: scaleY(0.5); }
+  60% { transform: scaleY(1.1); }
+}
+@keyframes ico-chat {
+  35% { transform: scale(1.15) rotate(-8deg); }
+  65% { transform: scale(0.97) rotate(3deg); }
+}
+@keyframes ico-flip {
+  50% { transform: scaleX(0.6); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pick-in,
-  .pick-bob {
+  .pick-ico,
+  .pick-card:hover .pick-ico,
+  .pick-card[aria-checked="true"] .pick-ico,
+  .pick-card[aria-checked="true"] .pick-dot {
     animation: none;
   }
 }

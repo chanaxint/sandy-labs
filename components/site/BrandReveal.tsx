@@ -8,7 +8,7 @@ import { useLang } from "@/lib/i18n/lang";
 import { getLenis, prefersReducedMotion } from "@/lib/scroll/engine";
 import type { HookAnswers } from "@/lib/site/hooks";
 import { defaultSite, hasSite, industryOf, revealCopy, revealLines, taglineOf } from "@/lib/site/preview";
-import { audiences, feels, type BrandStory } from "@/lib/site/identity";
+import { audienceLabels, feels, type BrandStory } from "@/lib/site/identity";
 import { hooks } from "@/lib/site/hooks";
 import { needGoals } from "@/lib/site/goals";
 import { sitesFor } from "@/lib/site/create";
@@ -67,7 +67,7 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
       industry: industryOf(draft, lang),
       need: draft.needGoal === "other" ? (draft.needOther ?? "") : (needGoals.find((g) => g.id === draft.needGoal)?.label[lang] ?? ""),
       wishes,
-      audience: audiences.filter((a) => draft.audience?.includes(a.id)).map((a) => a.label[lang]),
+      audience: audienceLabels(draft, lang),
       feel: feels.find((f) => f.id === draft.feel)?.label[lang] ?? "",
       brief: draft.brief,
     };

@@ -139,8 +139,8 @@ Rules:
   the chosen style, the industry's words, their name and first sentence; no photos, no prices); with no
   website asked for, a brand board (mark, name, colours, type). Then it stands alone, scrollable, with
   only "Edit answers" under it (owner's brief: nothing else on screen); a click on it (or its "Full screen" button) opens it over the whole screen, closed with X or Escape. e2e `openHome` goes past the wishes unless `{ hooks: true }`.
-  Identity (owner's brief, December 2026; `lib/site/identity.ts`, cards in `components/site/IdentitySteps.tsx`):
-  a brand is asked who it is for (`audience`, any) and how it should feel (`feel`, one; it sets the brand
+  Identity (owner's brief, December 2026; `lib/site/identity.ts`, cards in `components/site/IdentitySteps.tsx`, each icon with its own small CSS motion on arrival, hover and while chosen, `.pick-ico` / `data-ico` in globals.css):
+  a brand is asked who it is for (`audience`, any; "Other" opens a field for their own words, `audienceOther`, read through `audienceLabels`) and how it should feel (`feel`, one; it sets the brand
   book's look when no website style was chosen); "Lower my costs" is asked instead which work takes their
   time (`tasks`, each a bot) and goes straight to /bots, those bots first with "You picked this"
   (`stepsFor(choice, needsName, goal)`). The reveal's frame holds the brand book (`BrandBook.tsx`: logo

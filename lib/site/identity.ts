@@ -21,9 +21,19 @@ export const audiences = [
   { id: "families", icon: "home", label: { en: "Families", tr: "Aileler" } },
   { id: "professionals", icon: "briefcase", label: { en: "Working professionals", tr: "Çalışan profesyoneller" } },
   { id: "businesses", icon: "building", label: { en: "Other businesses", tr: "Diğer işletmeler" } },
-  { id: "quality", icon: "gem", label: { en: "People who value quality", tr: "Kaliteye önem verenler" } },
   { id: "local", icon: "map", label: { en: "The neighbourhood", tr: "Mahalle ve çevre" } },
+  // "Other": in their own words (`StartDraft.audienceOther`).
+  { id: "other", icon: "pen", label: { en: "Other", tr: "Diğer" } },
 ] as const satisfies readonly { id: string; icon: string; label: Localized }[];
+
+/** Who the brand speaks to, in words: the cards they picked, and "Other" as they wrote it. */
+export function audienceLabels(draft: StartDraft, lang: Lang): string[] {
+  const picked = draft.audience ?? [];
+  const labels: string[] = audiences.filter((a) => a.id !== "other" && picked.includes(a.id)).map((a) => a.label[lang]);
+  const own = draft.audienceOther?.trim();
+  if (picked.includes("other") && own) labels.push(own);
+  return labels;
+}
 
 /** How the brand should feel (pick one): it also sets the brand book's look when no website style was chosen. */
 export const feels = [
@@ -54,6 +64,8 @@ export const identityCopy = {
   feelTitleNamed: { en: "How should {name} feel?", tr: "{name} nasıl hissettirsin?" },
   tasksTitle: { en: "Which work takes most of your time?", tr: "En çok hangi işler vaktinizi alıyor?" },
   pickAny: { en: "Pick any that fit.", tr: "Uyanların hepsini seçin." },
+  audienceOtherLabel: { en: "Who else? In your own words", tr: "Başka kimler? Kendi cümlelerinizle" },
+  audienceOtherPlaceholder: { en: "e.g. students, pet owners, tourists", tr: "ör. öğrenciler, evcil hayvan sahipleri, turistler" },
   pickOne: { en: "Pick the one closest to it.", tr: "En yakın olanı seçin." },
   goOn: { en: "Continue", tr: "Devam et" },
   back: { en: "Back", tr: "Geri" },
