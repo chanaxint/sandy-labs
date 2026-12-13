@@ -87,11 +87,26 @@ export function SetupFlow({
   // Read the saved answers once on the client (the server can't know them).
   useEffect(() => {
     const d = loadSetup(setup.bot);
-    const fresh = !d.at && !d.done && Object.keys(d.answers).length === 0;
+    // What we already know (`seed`) fills every answer the saved draft left empty, also in a draft
+    // saved before it was known (an older visit).
+    const kept = Object.fromEntries(Object.entries(d.answers).filter(([, v]) => !(typeof v === "string" && v.trim() === "")));
+    const merged: Answers = seed ? { ...seed(), ...kept } : d.answers;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAnswers(fresh && seed ? seed() : d.answers);
+    setAnswers(merged);
+    const atKnown = (id: string) => {
+      const q = setup.questions.find((x) => x.id === id);
+      return known.includes(id) && !!q && answered(q, merged[id]);
+    };
     if (d.done) setScreen({ kind: "done" });
-    else if (d.at) setScreen(d.at === "review" ? { kind: "review" } : { kind: "q", id: d.at });
+    else if (d.at === "review") setScreen({ kind: "review" });
+    else if (d.at && !atKnown(d.at)) setScreen({ kind: "q", id: d.at });
+    else if (d.at) {
+      // Left on a question we now know the answer to: on from the next one.
+      const shown = setup.questions.filter((q) => (!q.showIf || q.showIf(merged)) && !atKnown(q.id));
+      const from = setup.questions.findIndex((q) => q.id === d.at);
+      const after = shown.find((q) => setup.questions.indexOf(q) > from);
+      setScreen(after ? { kind: "q", id: after.id } : { kind: "review" });
+    }
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per flow
   }, [setup.bot]);

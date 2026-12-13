@@ -394,3 +394,19 @@ test("the home opens with the loading screen, then the logo over the clouds; sta
   await expect(page.locator("[data-home-opening]")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("a setup left unfinished before the start screen's answers were known: the known ones still aren't asked", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.clear();
+    localStorage.setItem("sandy-lang", "en");
+    localStorage.setItem("sandy-start-draft", JSON.stringify({ v: 1, savedAt: "", brand: { name: "Sandy", needsName: false }, sector: "food", sectorOther: "", finished: true }));
+    // Saved by an older visit: stopped on the name, nothing filled in.
+    localStorage.setItem("sandy-bot-setup:set:assistant", JSON.stringify({ v: 1, answers: { name: "" }, at: "name", done: false, savedAt: "" }));
+  });
+  await page.goto("/bots/setup?bots=assistant");
+  await expect(page.locator("[data-setup-group]")).toHaveText("Sandy");
+  await expect(page.locator("h1")).toHaveText("Where can customers find you?");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("sandy-bot-setup:set:assistant")!).answers)).toMatchObject({ name: "Sandy", sector: "food" });
+});
