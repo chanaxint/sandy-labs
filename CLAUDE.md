@@ -87,12 +87,13 @@ Rules:
 - **The home page opens** (owner's brief, December 2026) with the loading screen (`LoadingScreen.tsx`), then
   `HomeOpening` (`components/site/HomeOpening.tsx`, media in `lib/site/opening.ts`): the logo over the clouds
   (the first frame of the owner's video, `design/opening/clouds-to-building-source.mp4`) and the start button;
-  pressed, the mark flies to the header and the video goes down through the clouds onto the building (6 s,
-  `public/media/opening`, built by `scripts/opening/build-clouds.sh`: scaled up, its last 0.25 s
+  pressed, the mark flies to the header and the video goes down through the clouds onto the building (4.8 s,
+  1.25x the source's speed; `public/media/opening`, 2160p for large or high-density screens, 1080p, 720p on phones;
+  built by `scripts/opening/build-clouds.sh`: every frame upscaled to 4K with Real-ESRGAN (`upscale.py`), its last 0.25 s
   dissolving into the start video's frame 0). StartHero's video (`data-start-video`) is held at frame 1 meanwhile
   and carries straight on from there (the cut is frame for frame); the start screen's words fade in after it and
   it stays inert until then. Every load of `/` starts with it; a hash skips it. e2e `openHome` presses start
-  (`passOpening`) unless `{ opening: true }`. The source is 1280×720, 24 fps; the start video is 1080p, so a 1080p export is the useful upgrade (not 4K).
+  (`passOpening`) unless `{ opening: true }`. The source is 1280×720, 24 fps; a sharper export (1080p+) would still improve it.
 - **The home page now starts on `StartHero`** (owner's brief, December 2026, `components/site/StartHero.tsx`):
   the yacht video (`dreamVideo` in `lib/site/create.ts`, 1080p/720p 60 fps, AV1 + H.264) loops silently
   behind, the current step's question stands large over it and its answers sit in the glass box below
