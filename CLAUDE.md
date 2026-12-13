@@ -113,7 +113,8 @@ Rules:
   emotional headline over the plain facts, beside a small picture of its input turning into its output),
   and a closing question answered by the packages under it (`BotPackages.tsx`, `lib/site/botPackages.ts`: sets by
   the work they take off, "Money matters", "Customers & team", "Sales & growth", "All eight", each led by a
-  feeling; the set holding the work picked on the start screen stands out; a wide card for a bot built for them,
+  feeling; the set holding the work picked on the start screen stands out; "Build your own set" (`BotBuilder.tsx`: every bot as a
+  toggle, their picks already in, a count, "Start with my set"); a wide card for a bot built for them,
   priced separately; prices "announced at launch"; "Let's start with this set" opens /contact with `?topic=flow&about=`
   written into the form, or shown under the not-connected notice; the automatic setup of
   docs/business-bots-platform.md replaces that once accounts and the bot engine exist); every scene is driven by one `--p` (0→1) written by a scrubbed scroll scene and
@@ -136,7 +137,8 @@ Rules:
   and "Get started" comes up.
   Before the form, one screen: "What matters for your brand?" (owner's brief: speak to the visitor's
   hopes; `lib/site/hooks.ts`, `WishesScreen` in `components/site/StartHooks.tsx`): three wish cards (lower
-  costs + visibility, rising sales, answers while they sleep), each with its small Motion-drawn picture,
+  costs + visibility, rising sales, "my work goes on even while I sleep"), each with its small Motion-drawn picture
+  (drawn again when the opening leaves #start and on each hover),
   picked one, several, all or none (role="checkbox"), then "Continue". No "no" to press and no forced
   "yes" (chosen by the owner after research on confirmshaming); no promised numbers; the picked wishes
   come back as lines of their brand; answers in localStorage "sandy-start-hooks".

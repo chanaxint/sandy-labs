@@ -50,6 +50,15 @@ export const botPackagesCopy = {
   },
   customYours: { en: "You wrote", tr: "Yazdığınız" },
   customStart: { en: "Tell us the work", tr: "İşi anlatın" },
+  build: { en: "Build your own set", tr: "Kendi setinizi kurun" },
+  buildFeeling: { en: "Only the bots your work needs.", tr: "Sadece işinizin ihtiyacı olan botlar." },
+  buildHint: {
+    en: "Tap the bots you want; the ones you picked on the start screen are already in.",
+    tr: "İstediğiniz botlara dokunun; başlangıçta seçtikleriniz zaten içinde.",
+  },
+  buildCount: { en: "bots in your set", tr: "bot setinizde" },
+  buildEmpty: { en: "Pick at least one bot", tr: "En az bir bot seçin" },
+  buildStart: { en: "Start with my set", tr: "Setimle başlayalım" },
   setup: {
     en: "Set up together with your own documents, and tried on them before you start.",
     tr: "Sizin belgelerinizle birlikte kurulur, başlamadan önce onlarla denenir.",
@@ -67,6 +76,14 @@ export function setMessage(p: BotPackage, lang: "en" | "tr"): string {
   return lang === "tr"
     ? `"${p.name.tr}" setiyle başlamak istiyorum: ${names.join(", ")}.`
     : `I'd like to start with the "${p.name.en}" set: ${names.join(", ")}.`;
+}
+
+/** What the contact message says for a set they put together themselves. */
+export function ownSetMessage(ids: string[], lang: "en" | "tr"): string {
+  const names = businessBots.filter((b) => ids.includes(b.id)).map((b) => b.name[lang]);
+  return lang === "tr"
+    ? `Kendi setimle başlamak istiyorum: ${names.join(", ")}.`
+    : `I'd like to start with my own set: ${names.join(", ")}.`;
 }
 
 /** What the contact message says for a bot built for them. */

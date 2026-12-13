@@ -23,8 +23,8 @@ export const hooks: { id: HookId; wish: Localized; goal: Localized }[] = [
   },
   {
     id: "night",
-    wish: { en: "Customers answered even while I sleep", tr: "Ben uyurken de müşterilerime cevap verilsin" },
-    goal: { en: "Customers answered around the clock", tr: "Müşterilere gece gündüz cevap" },
+    wish: { en: "My work goes on even while I sleep", tr: "Ben uyurken de işlerim devam etsin" },
+    goal: { en: "Work that goes on around the clock", tr: "Gece gündüz devam eden işler" },
   },
 ];
 

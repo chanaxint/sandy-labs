@@ -51,12 +51,22 @@ test("the bots page's packages: the set that fits their picks stands out; starti
   });
   await page.goto("/bots");
   const packs = page.locator("[data-bot-packages]");
-  await expect(packs.locator("[data-bot-package]")).toHaveCount(5);
+  await expect(packs.locator("[data-bot-package]")).toHaveCount(6);
   // Invoices and collections both sit in "Money matters": that set fits.
   await expect(packs.locator("[data-fits]")).toHaveAttribute("data-bot-package", "money");
   await expect(packs.locator("[data-bot-package='money']")).toContainText("Pricing announced at launch");
   // Their own work: a bot built for it, priced separately.
   await expect(packs.locator("[data-own-work]")).toContainText("Matching bank payments to orders");
+  // Their own set: the picked bots are already in; one more is added, one taken out.
+  const own = packs.locator("[data-bot-package='own']");
+  await expect(own.locator("[aria-checked=true]")).toHaveCount(2);
+  await own.locator("[data-build-bot='invoices']").click();
+  await own.locator("[data-build-bot='assistant']").click();
+  await expect(own.locator("[data-build-count]")).toHaveText("2");
+  await expect(own.locator("a[data-start-package='own']")).toHaveAttribute("href", /Collections\+tracker%2C\+Customer\+assistant/);
+  await own.locator("[data-build-bot='collections']").click();
+  await own.locator("[data-build-bot='assistant']").click();
+  await expect(own.locator("a[data-start-package='own']")).toHaveCount(0);
   await packs.locator("[data-start-package='money']").click();
   await expect(page).toHaveURL(/\/contact\?topic=flow&about=/);
   await expect(page.locator("[data-contact-request]")).toContainText('I\'d like to start with the "Money matters" set: Invoice reader, Collections tracker');

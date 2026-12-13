@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { BotBuilder } from "@/components/bots-page/BotBuilder";
 import { businessBots } from "@/lib/ecosystem/bots";
 import { pricePending } from "@/lib/ecosystem/plans";
 import { bestFit, botPackages, botPackagesCopy as c, customMessage, setMessage, startHref } from "@/lib/site/botPackages";
@@ -12,7 +13,8 @@ const sun = "#f2c18d";
  * set, its feeling large, the bots it holds (theirs marked), "Pricing announced at launch", and
  * "Let's start with this set" to the contact page with the set written in. The set that fits
  * the work they picked on the start screen stands out. Last, a wide card for a bot built for
- * them (their own words if they wrote some), priced separately. Hover lifts a card (CSS).
+ * them (their own words if they wrote some), priced separately. Between them, their own set
+ * from the ready-made bots (BotBuilder). Hover lifts a card (CSS).
  */
 export function BotPackages({ picked, ownWork, lang }: { picked: string[]; ownWork: string; lang: Lang }) {
   const fit = bestFit(picked);
@@ -65,11 +67,14 @@ export function BotPackages({ picked, ownWork, lang }: { picked: string[]; ownWo
         );
       })}
 
-      {/* A bot built for them: wide, under the sets. */}
+      {/* Their own set from the ready-made bots: wide, under the sets. */}
+      <BotBuilder picked={picked} lang={lang} index={botPackages.length} />
+
+      {/* A bot built for them: wide, last. */}
       <article
         data-bot-package="custom"
         className="bot-package flex flex-col gap-6 rounded-[1.75rem] border border-dashed border-snow/25 p-6 md:col-span-2 md:flex-row md:items-center md:justify-between lg:col-span-4"
-        style={{ "--i": botPackages.length } as CSSProperties}
+        style={{ "--i": botPackages.length + 1 } as CSSProperties}
       >
         <div className="max-w-[40rem]">
           <p className="text-[0.78rem] tracking-[0.16em] text-snow/60 uppercase">{c.custom[lang]}</p>

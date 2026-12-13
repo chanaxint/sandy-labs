@@ -2,7 +2,7 @@
 
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { PenLine } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OwnWords } from "@/components/site/OwnWords";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
@@ -16,12 +16,30 @@ const sun = "#f2c18d";
  * "What matters for your brand?" before the form (lib/site/hooks.ts), in the start screen's
  * glass box: three wish cards, each with its small moving picture, picked or left as they
  * like, then "Continue". The title stands large above the box (StartHero). Motion draws the
- * pictures; with reduced motion they stand finished.
+ * pictures, drawn again when the opening leaves and whenever the pointer comes over a card;
+ * with reduced motion they stand finished.
  */
 export function WishesScreen({ initial, onDone }: { initial: HookAnswers; onDone: (answers: HookAnswers) => void }) {
   const { lang } = useLang();
   const [picked, setPicked] = useState<HookAnswers>(initial);
   const toggle = (id: HookId) => setPicked((p) => ({ ...p, [id]: !p[id] }));
+  /** Each picture's play count: a new count draws it again from the start. */
+  const [plays, setPlays] = useState<Record<string, number>>({});
+  const replay = (id?: HookId) => setPlays((p) => Object.fromEntries(hooks.map((h) => [h.id, (p[h.id] ?? 0) + (!id || id === h.id ? 1 : 0)])));
+
+  // Behind the opening (#start is inert there) the pictures would play unseen: draw them
+  // again the moment the start screen opens up.
+  useEffect(() => {
+    const start = document.getElementById("start");
+    if (!start?.hasAttribute("inert")) return;
+    const watch = new MutationObserver(() => {
+      if (start.hasAttribute("inert")) return;
+      watch.disconnect();
+      replay();
+    });
+    watch.observe(start, { attributes: true, attributeFilter: ["inert"] });
+    return () => watch.disconnect();
+  }, []);
 
   return (
     <div data-wishes>
@@ -39,6 +57,7 @@ export function WishesScreen({ initial, onDone }: { initial: HookAnswers; onDone
               aria-checked={on}
               aria-label={h.wish[lang]}
               onClick={() => toggle(h.id)}
+              onMouseEnter={() => replay(h.id)}
               onKeyDown={(e) => {
                 if (e.key === " " || e.key === "Enter") {
                   e.preventDefault();
@@ -50,8 +69,17 @@ export function WishesScreen({ initial, onDone }: { initial: HookAnswers; onDone
               }`}
             >
               <span className="block h-[5.5rem] w-[8.5rem] shrink-0 md:h-[8.5rem] md:w-full">
-                {/* Its own presence, so the picture plays on the screen's first view too. */}
-                <AnimatePresence>{h.id === "costs" ? <CostsArt key="costs" /> : h.id === "sales" ? <SalesArt key="sales" /> : <NightArt key="night" compact />}</AnimatePresence>
+                {/* Its own presence, so the picture plays on the screen's first view too; a new
+                    key (the opening gone, the pointer over the card) draws it again. */}
+                <AnimatePresence mode="wait">
+                  {h.id === "costs" ? (
+                    <CostsArt key={`costs-${plays.costs ?? 0}`} />
+                  ) : h.id === "sales" ? (
+                    <SalesArt key={`sales-${plays.sales ?? 0}`} />
+                  ) : (
+                    <NightArt key={`night-${plays.night ?? 0}`} compact />
+                  )}
+                </AnimatePresence>
               </span>
               <span className="flex flex-1 items-start gap-2.5 md:px-1 md:pb-1">
                 <span className="text-[0.98rem] leading-snug text-snow md:text-[1rem]">{h.wish[lang]}</span>
