@@ -65,6 +65,7 @@ export function BotSetupPage({ bots }: { bots: string[] }) {
   return (
     <SetupFlow
       dream
+      review={false}
       known={known}
       greeting={(a) => <Greeting answers={a} known={known} />}
       setup={setup}

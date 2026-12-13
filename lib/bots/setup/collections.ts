@@ -50,6 +50,7 @@ export const collectionsSetup: BotSetup = {
     },
     {
       id: "iban",
+      check: "iban",
       kind: "text",
       title: { en: "Which IBAN should customers pay into?", tr: "Müşteriler hangi IBAN'a ödesin?" },
       placeholder: { en: "TR00 0000 0000 0000 0000 0000 00", tr: "TR00 0000 0000 0000 0000 0000 00" },

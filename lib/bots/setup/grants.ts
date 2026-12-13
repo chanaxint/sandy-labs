@@ -32,6 +32,7 @@ export const grantsSetup: BotSetup = {
     },
     {
       id: "nace",
+      check: "nace",
       kind: "text",
       title: { en: "Your NACE code?", tr: "NACE kodunuz?" },
       help: { en: "On your tax certificate. Skip it if you don't know.", tr: "Vergi levhanızda yazar. Bilmiyorsanız geçin." },
@@ -40,6 +41,7 @@ export const grantsSetup: BotSetup = {
     },
     {
       id: "city",
+      check: "place",
       kind: "text",
       title: { en: "Which city is the company registered in?", tr: "Şirket hangi ilde kayıtlı?" },
       placeholder: { en: "e.g. İstanbul", tr: "ör. İstanbul" },

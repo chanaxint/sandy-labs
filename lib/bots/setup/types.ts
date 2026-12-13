@@ -5,6 +5,7 @@
  * into the bot engine's settings by the bot's `toSettings`.
  */
 import type { Localized } from "@/lib/i18n/types";
+import { checkValue, type Check } from "@/lib/bots/setup/validate";
 
 export type Option = {
   id: string;
@@ -43,7 +44,7 @@ type Base = {
 
 export type Question = Base &
   (
-    | { kind: "text"; placeholder?: Localized; input?: "text" | "tel" | "url" | "email"; example?: Localized }
+    | { kind: "text"; placeholder?: Localized; input?: "text" | "tel" | "url" | "email"; example?: Localized; /** What the answer must look like. */ check?: Check }
     | { kind: "longText"; placeholder?: Localized }
     | { kind: "choice"; options: Option[]; other?: boolean }
     | { kind: "multi"; options: Option[]; defaults?: string[] }
@@ -51,7 +52,7 @@ export type Question = Base &
     | { kind: "hours" }
     | { kind: "priceList"; /** The middle column's name (default: duration). */ middle?: Localized }
     | { kind: "faq"; suggest: (a: Answers) => Localized[] }
-    | { kind: "list"; placeholder: Localized; example?: Localized }
+    | { kind: "list"; placeholder: Localized; example?: Localized; check?: Check }
   );
 
 export type BotSetup = {
@@ -78,4 +79,22 @@ export function answered(q: Question, a: Answer | undefined): boolean {
   }
   if (q.kind === "hours") return days.some((d) => (a as Hours)[d]?.open);
   return true;
+}
+
+/** What is wrong with a typed answer (lib/bots/setup/validate.ts), or null. */
+export function problem(q: Question, a: Answer | undefined): Localized | null {
+  if (q.kind === "text" && typeof a === "string") return checkValue(q.check, a);
+  if (q.kind === "list" && Array.isArray(a)) {
+    for (const row of a as string[]) {
+      const m = checkValue(q.check, String(row));
+      if (m) return m;
+    }
+  }
+  if (q.kind === "priceList" && Array.isArray(a)) {
+    for (const row of a as PriceRow[]) {
+      const m = checkValue("price", row.price ?? "");
+      if (m) return m;
+    }
+  }
+  return null;
 }

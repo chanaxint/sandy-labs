@@ -53,6 +53,7 @@ export const reportsSetup: BotSetup = {
     },
     {
       id: "to",
+      check: "email",
       kind: "list",
       title: { en: "Which e-mail addresses should get it?", tr: "Hangi e-posta adreslerine gitsin?" },
       placeholder: { en: "name@yourbusiness.com", tr: "ad@isletmeniz.com" },

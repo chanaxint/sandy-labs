@@ -33,6 +33,7 @@ export const invoicesSetup: BotSetup = {
     },
     {
       id: "taxNo",
+      check: "taxNo",
       kind: "text",
       input: "tel",
       title: { en: "Your tax number?", tr: "Vergi numaranız?" },

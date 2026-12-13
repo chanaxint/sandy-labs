@@ -1739,3 +1739,8 @@ textarea.field {
 .setup-dream .setup-done-mark {
   color: #1a140c;
 }
+
+/* A wrong typed answer in the bot setup (components/bots/SetupFlow.tsx), readable over the video. */
+.setup-dream .setup-error {
+  color: #ffb38a;
+}

@@ -44,6 +44,7 @@ export const quotesSetup: BotSetup = {
     },
     {
       id: "iban",
+      check: "iban",
       kind: "text",
       title: { en: "IBAN for payments?", tr: "Ödeme için IBAN?" },
       placeholder: { en: "TR00 0000 0000 0000 0000 0000 00", tr: "TR00 0000 0000 0000 0000 0000 00" },
@@ -57,6 +58,7 @@ export const quotesSetup: BotSetup = {
     },
     {
       id: "prefix",
+      check: "prefix",
       kind: "text",
       title: { en: "How should quote numbers start?", tr: "Teklif numaraları nasıl başlasın?" },
       help: { en: "e.g. TKF → TKF-2026-0001", tr: "ör. TKF → TKF-2026-0001" },

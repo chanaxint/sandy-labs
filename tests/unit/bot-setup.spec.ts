@@ -3,7 +3,8 @@ import { assistantSetup } from "@/lib/bots/setup/assistant";
 import { botSetups } from "@/lib/bots/setup";
 import { combineSetups, join, split } from "@/lib/bots/setup/combine";
 import { businessBots } from "@/lib/ecosystem/bots";
-import { answered, days, type Hours } from "@/lib/bots/setup/types";
+import { answered, days, problem, type Hours } from "@/lib/bots/setup/types";
+import { checkValue, clean } from "@/lib/bots/setup/validate";
 
 const hours = Object.fromEntries(days.map((d) => [d, { open: d !== "sun", from: "10:00", to: d === "sat" ? "18:00" : "20:00" }])) as Hours;
 
@@ -99,4 +100,34 @@ test("a branch: a monthly report is never asked for a weekday", () => {
   expect(day.showIf!({ "reports.every": "weekly" })).toBe(true);
   const s = set.toSettings({ "reports.every": "monthly", "reports.to": ["a@b.co", " "] }, "tr") as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   expect(s.reports).toMatchObject({ siklik: "aylik", gun: "ayin_ilk_is_gunu", alicilar: ["a@b.co"] });
+});
+
+test("typed answers are checked: a phone number, an IBAN, a tax number, an e-mail, a price", () => {
+  expect(checkValue("phone", "0216 555 12 34")).toBeNull();
+  expect(checkValue("phone", "+90 (532) 000 00 00")).toBeNull();
+  expect(checkValue("phone", "call me")).not.toBeNull();
+  expect(checkValue("phone", "12345")).not.toBeNull();
+  expect(clean("phone", "abc 0216-555")).toBe("0216-555");
+  expect(checkValue("iban", "TR33 0006 1005 1978 6457 8413 26")).toBeNull();
+  expect(checkValue("iban", "TR34 0006 1005 1978 6457 8413 26")).not.toBeNull();
+  expect(checkValue("taxNo", "1234567890")).toBeNull();
+  expect(checkValue("taxNo", "12345")).not.toBeNull();
+  expect(checkValue("email", "owner@tidewater.com")).toBeNull();
+  expect(checkValue("email", "owner")).not.toBeNull();
+  expect(checkValue("url", "tidewater.com")).toBeNull();
+  expect(checkValue("url", "my site")).not.toBeNull();
+  expect(checkValue("nace", "96.02.02")).toBeNull();
+  expect(checkValue("price", "400-600")).toBeNull();
+  expect(checkValue("price", "cheap")).not.toBeNull();
+  // An empty answer is never wrong (optional questions).
+  expect(checkValue("phone", "  ")).toBeNull();
+  // Every typed question that holds a number, an address or an account names its check.
+  const checks = Object.fromEntries(
+    Object.values(botSetups).flatMap((s) => s.questions.filter((q) => q.kind === "text" || q.kind === "list").map((q) => [`${s.bot}.${q.id}`, "check" in q ? q.check : undefined])),
+  );
+  expect(checks["invoices.phone"]).toBe("phone");
+  expect(checks["collections.iban"]).toBe("iban");
+  expect(checks["invoices.taxNo"]).toBe("taxNo");
+  expect(checks["reports.to"]).toBe("email");
+  expect(problem(botSetups.reports.questions.find((q) => q.id === "to")!, ["boss@tidewater.com", "nope"])).not.toBeNull();
 });

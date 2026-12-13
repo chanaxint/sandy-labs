@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
 import { days, type Answer, type Answers, type Day, type FaqRow, type Hours, type Option, type PriceRow, type Question } from "@/lib/bots/setup/types";
+import { clean, inputModeFor } from "@/lib/bots/setup/validate";
 
 /** The inputs of the setup flow, one per question kind (components/bots/SetupFlow.tsx). */
 
@@ -100,12 +101,12 @@ function TextField({ q, value, onChange, onEnter }: FieldProps) {
       data-autofocus
       aria-labelledby="setup-question"
       type={q.input ?? "text"}
-      inputMode={q.input === "tel" ? "tel" : q.input === "url" ? "url" : undefined}
+      inputMode={inputModeFor(q.check) ?? (q.input === "tel" ? "tel" : q.input === "url" ? "url" : undefined)}
       autoComplete="off"
       className={`${field} py-4 text-[1.2rem]`}
       placeholder={q.placeholder?.[lang]}
       value={typeof value === "string" ? value : ""}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => onChange(clean(q.check, e.target.value))}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
@@ -405,8 +406,9 @@ function PriceList({ q, value, onChange }: FieldProps) {
               aria-label={`${t.price[lang]} ${i + 1}`}
               className="min-w-0 rounded-xl px-2 py-2 text-[1.02rem] placeholder:text-stone/55 focus:bg-ivory focus:outline-none sm:order-3"
               placeholder={lang === "tr" ? "Fiyat" : "Price"}
+              inputMode="decimal"
               value={r.price}
-              onChange={(e) => set(i, { price: e.target.value })}
+              onChange={(e) => set(i, { price: clean("price", e.target.value) })}
             />
           </div>
           <span className="order-2 sm:order-4">
@@ -485,8 +487,9 @@ function List({ q, value, onChange }: FieldProps) {
             aria-label={`${q.title[lang]} ${i + 1}`}
             className={field}
             placeholder={q.placeholder[lang]}
+            inputMode={inputModeFor(q.check)}
             value={r}
-            onChange={(e) => onChange(rows.map((x, j) => (j === i ? e.target.value : x)))}
+            onChange={(e) => onChange(rows.map((x, j) => (j === i ? clean(q.check, e.target.value) : x)))}
           />
           {rows.length > 1 ? <RemoveButton label={t.remove[lang]} onClick={() => onChange(rows.filter((_, j) => j !== i))} /> : null}
         </div>

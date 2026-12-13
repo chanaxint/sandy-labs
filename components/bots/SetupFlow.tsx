@@ -6,7 +6,7 @@ import { AnimatePresence, domMax, LazyMotion, m, MotionConfig } from "motion/rea
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { initialAnswer, SetupField, summary } from "@/components/bots/SetupFields";
 import { clearSetup, loadSetup, saveSetup } from "@/lib/bots/setup/store";
-import { answered, type Answer, type Answers, type BotSetup } from "@/lib/bots/setup/types";
+import { answered, problem, type Answer, type Answers, type BotSetup } from "@/lib/bots/setup/types";
 import { useLang } from "@/lib/i18n/lang";
 import { dreamVideo } from "@/lib/site/create";
 import type { Localized } from "@/lib/i18n/types";
@@ -50,6 +50,7 @@ export function SetupFlow({
   known = [],
   greeting,
   dream = false,
+  review = true,
   exitHref,
   seed,
   onFinish,
@@ -72,12 +73,16 @@ export function SetupFlow({
   greeting?: (answers: Answers) => ReactNode;
   /** The start screen's look: its video behind, the answers in a glass box (owner's brief). */
   dream?: boolean;
+  /** A review screen before the end; without it the last answer saves the setup (owner's brief). */
+  review?: boolean;
 }) {
   const { lang } = useLang();
   const [answers, setAnswers] = useState<Answers>({});
   const [screen, setScreen] = useState<Screen>({ kind: "intro" });
   const [dir, setDir] = useState<1 | -1>(1);
   const [loaded, setLoaded] = useState(false);
+  /** Continue was pressed on a wrong answer: its message shows (until the screen changes). */
+  const [tried, setTried] = useState(false);
   /** The latest answers and screen, for a move that runs a moment after a tap (onPicked). */
   const now = useRef({ answers, screen });
   useEffect(() => {
@@ -98,7 +103,10 @@ export function SetupFlow({
       return known.includes(id) && !!q && answered(q, merged[id]);
     };
     if (d.done) setScreen({ kind: "done" });
-    else if (d.at === "review") setScreen({ kind: "review" });
+    else if (d.at === "review") {
+      const last = setup.questions.filter((q) => (!q.showIf || q.showIf(merged)) && !atKnown(q.id)).at(-1);
+      setScreen(review || !last ? { kind: "review" } : { kind: "q", id: last.id });
+    }
     else if (d.at && !atKnown(d.at)) setScreen({ kind: "q", id: d.at });
     else if (d.at) {
       // Left on a question we now know the answer to: on from the next one.
@@ -135,6 +143,7 @@ export function SetupFlow({
   const setValue = (id: string, v: Answer) => setAnswers((a) => ({ ...a, [id]: v }));
 
   const goTo = (s: Screen, d: 1 | -1) => {
+    setTried(false);
     setDir(d);
     setScreen(s);
     if (typeof window !== "undefined") window.scrollTo({ top: 0 });
@@ -145,14 +154,23 @@ export function SetupFlow({
     if (s.kind === "intro") return goTo(shown[0] ? { kind: "q", id: shown[0].id } : { kind: "review" }, 1);
     if (s.kind !== "q") return;
     const at = shown.findIndex((q) => q.id === s.id);
-    // Keep the shown default (e.g. the preset multi choice) as an answer once passed.
     const q = shown[at];
+    // A wrong answer (letters in a phone number) stays here, its message shown.
+    if (q && problem(q, a[q.id])) return setTried(true);
+    // Keep the shown default (e.g. the preset multi choice) as an answer once passed.
+    let final = a;
     if (q && !(q.id in a)) {
       const v = initialAnswer(q);
-      if (v !== undefined) setValue(q.id, v);
+      if (v !== undefined) {
+        setValue(q.id, v);
+        final = { ...a, [q.id]: v };
+      }
     }
     const after = shown[at + 1];
-    goTo(after ? { kind: "q", id: after.id } : { kind: "review" }, 1);
+    if (after) return goTo({ kind: "q", id: after.id }, 1);
+    if (review) return goTo({ kind: "review" }, 1);
+    onFinish?.(final);
+    goTo({ kind: "done" }, 1);
   };
   const back = () => {
     if (screen.kind === "review") return goTo({ kind: "q", id: visible[visible.length - 1].id }, -1);
@@ -160,6 +178,7 @@ export function SetupFlow({
     goTo(index > 0 ? { kind: "q", id: visible[index - 1].id } : { kind: "intro" }, -1);
   };
   const canGo = question ? question.optional || answered(question, value(question.id)) : true;
+  const wrong = question ? problem(question, answers[question.id]) : null;
 
   const total = visible.length;
   const progress = screen.kind === "intro" ? 0 : screen.kind === "q" ? (index + 1) / (total + 1) : 1;
@@ -247,6 +266,7 @@ export function SetupFlow({
                       onNext={next}
                       canGo={canGo}
                       dream={dream}
+                      error={tried && wrong ? wrong[lang] : null}
                     />
                   ) : screen.kind === "review" ? (
                     <Review
@@ -347,8 +367,11 @@ function QuestionScreen({
   onNext,
   canGo,
   dream = false,
+  error,
 }: {
   dream?: boolean;
+  /** What is wrong with the typed answer, once Continue was pressed. */
+  error?: string | null;
   q: BotSetup["questions"][number];
   answers: Answers;
   value: Answer | undefined;
@@ -394,6 +417,11 @@ function QuestionScreen({
           onEnter={() => canGo && onNext()}
         />
       </div>
+      {error ? (
+        <p data-setup-error role="alert" className="setup-error mt-3 text-[1rem] text-[#c2410c]">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -115,6 +115,7 @@ export const assistantSetup: BotSetup = {
     },
     {
       id: "privacy",
+      check: "url",
       kind: "text",
       input: "url",
       title: { en: "Where is your privacy notice?", tr: "Aydınlatma metniniz nerede?" },

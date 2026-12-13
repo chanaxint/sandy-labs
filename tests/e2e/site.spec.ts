@@ -94,10 +94,25 @@ test("a set's setup: what the start screen told us isn't asked again, the busine
     const h1 = page.locator("h1");
     await expect(h1).toBeVisible();
     const title = (await h1.textContent()) ?? "";
-    if (/Here's what your bots will know/.test(title)) break;
+    if (await page.locator("[data-setup-handoff]").count()) break;
     seen.push(`${(await page.locator("[data-setup-group]").textContent()) ?? ""}: ${title}`);
     const text = page.locator("input[data-autofocus]:not([type=number])");
-    if ((await text.count()) && !(await text.inputValue())) await text.fill(title.includes("tax") ? "1234567890" : "Tidewater Ltd");
+    if (title.includes("number should customers call")) {
+      // A phone number takes no letters.
+      await text.fill("call me 0216 555 12 34");
+      await expect(text).toHaveValue("0216 555 12 34");
+    }
+    if (title.includes("IBAN")) {
+      // A wrong IBAN stays on its question, saying what is wrong.
+      await text.fill("TR12 3456");
+      await page.getByRole("button", { name: "Continue" }).click();
+      await expect(page.locator("[data-setup-error]")).toContainText("This IBAN isn't right");
+      await expect(h1).toHaveText(title);
+      await text.fill("TR33 0006 1005 1978 6457 8413 26");
+      await expect(page.locator("[data-setup-error]")).toHaveCount(0);
+    }
+    const fill = title.includes("tax") ? "1234567890" : title.includes("website") ? "tidewater.com" : "Tidewater Ltd";
+    if ((await text.count()) && !(await text.inputValue())) await text.fill(fill);
     const radios = page.locator("[role=radiogroup] label");
     if ((await radios.count()) && !(await page.locator("[role=radiogroup] input:checked").count())) {
       await radios.first().click();
@@ -105,16 +120,15 @@ test("a set's setup: what the start screen told us isn't asked again, the busine
       continue;
     }
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect(h1).not.toHaveText(title);
+    await expect(page.locator("h1, [data-setup-handoff]").first()).not.toHaveText(title);
   }
   // Each question once: the business first, then the invoice reader's, then the collections tracker's.
   expect(seen.filter((q) => q.startsWith("Tidewater:")).length).toBe(4);
   expect(seen.some((q) => q.startsWith("Invoice reader: Which accounting software"))).toBe(true);
   expect(seen.some((q) => q.startsWith("Collections tracker: Which IBAN"))).toBe(true);
   expect(new Set(seen).size).toBe(seen.length);
-  // The name is still in the review, with Edit.
-  await expect(page.locator("dl")).toContainText("What's your business called?");
-  await page.getByRole("button", { name: "Save setup" }).click();
+  // No review screen: the last answer saves the setup (owner's brief).
+  await expect(page.locator("dl")).toHaveCount(0);
   await expect(page.locator("[data-setup-handoff]")).toContainText("Accounts and the bot engine aren't connected yet");
   // Each bot's answers under its own key, the business's included.
   const saved = await page.evaluate(() => ({
@@ -122,7 +136,7 @@ test("a set's setup: what the start screen told us isn't asked again, the busine
     col: JSON.parse(localStorage.getItem("sandy-bot-setup:collections") ?? "null"),
   }));
   expect(saved.inv).toMatchObject({ done: true, answers: { name: "Tidewater", software: "parasut", vat: ["20", "10"] } });
-  expect(saved.col).toMatchObject({ done: true, answers: { name: "Tidewater", term: 30, toneFirst: "gentle" } });
+  expect(saved.col).toMatchObject({ done: true, answers: { name: "Tidewater", phone: "0216 555 12 34", iban: "TR33 0006 1005 1978 6457 8413 26", term: 30, toneFirst: "gentle" } });
   await page.locator("[data-setup-send]").click();
   await expect(page).toHaveURL(/\/contact\?topic=flow&about=/);
   await expect(page.locator("[data-contact-request]")).toContainText("I've set up my bots: Invoice reader, Collections tracker. Business: Tidewater");

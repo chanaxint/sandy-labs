@@ -249,7 +249,7 @@ Rules:
   answers come back; in the start screen's look, `SetupFlow dream`: the yacht video behind, glass box, answer
   cards coming in one after another, a chosen tick popping, `.setup-dream` overrides in globals.css). What the start
   screen already told us (`fromStart`: brand name, industry) is greeted on the first screen ("Let's set up X's bots.",
-  "we already know…") and skipped (`known`), still listed in the review with Edit; the business questions sit under the name. The end (`lib/bots/setup/handoff.ts`): each bot's
+  "we already know…") and skipped (`known`), the business questions sit under the name. No review screen in the set flow (owner's brief; `SetupFlow review={false}`): the last answer saves it. Typed answers are checked (`lib/bots/setup/validate.ts`, `check` on text/list questions: phone, e-mail, url, tax no, IBAN with mod-97, NACE, place, prefix; prices in price lists): letters are dropped from number fields as typed, a wrong answer keeps its question with a message under it (`data-setup-error`), empty optional answers pass. The end (`lib/bots/setup/handoff.ts`): each bot's
   answers saved on the device under its own key (`lib/bots/setup/store.ts`, for the account import), the
   honest "not connected yet" note, and "Send to Sandy Labs" (/contact with a short note). No file uploads yet
   (price lists, documents: once the workspace opens). Single-bot preview at `/studio/bots/<bot>` (Studio lock).

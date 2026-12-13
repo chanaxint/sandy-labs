@@ -40,6 +40,7 @@ export const sharedQuestions: Question[] = [
   },
   {
     id: "phone",
+    check: "phone",
     kind: "text",
     input: "tel",
     title: { en: "Which number should customers call?", tr: "Müşteriler hangi numarayı arasın?" },
@@ -47,6 +48,7 @@ export const sharedQuestions: Question[] = [
   },
   {
     id: "web",
+    check: "url",
     kind: "text",
     input: "url",
     title: { en: "Do you have a website?", tr: "Bir web siteniz var mı?" },
