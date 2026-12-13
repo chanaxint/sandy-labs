@@ -15,11 +15,11 @@ const startUi = () => Array.from(document.querySelectorAll<HTMLElement>("#start 
 
 /**
  * The home page's opening (owner's brief, December 2026): after the loading screen, the full
- * logo over the clouds (the first frame of the owner's video) and the start button. Starting
- * fades the wordmark and the button, carries the mark up to its place in the header, and the
- * video goes down through the clouds onto the building; it ends on the start screen video's own
- * frames (lib/site/opening.ts), so that video (StartHero, held at the next frame meanwhile)
- * carries straight on, and the start screen's words come in over it. The start screen stays
+ * logo over the clouds (the first frame of the owner's video) and "Get started". Pressed, the
+ * wordmark and the button fade, the mark goes up to its place in the header, and the camera
+ * dives through the clouds onto the building, ending on the start screen video's first frame
+ * (lib/site/opening.ts); that video (StartHero, held on that frame meanwhile) carries
+ * straight on as the same shot, and the start screen's words come in over it. The start screen stays
  * inert until then. Every load of the page starts with it; a link to a place on the page (a
  * hash) skips it. Reduced motion: a plain fade.
  */
@@ -179,7 +179,7 @@ export function HomeOpening() {
         </div>
         <div className="absolute bottom-[max(10vh,4.5rem)] left-1/2 -translate-x-1/2">
           <button ref={buttonRef} type="button" onClick={begin} className="intro-start pointer-events-auto whitespace-nowrap">
-            {copy.start[lang]}
+            {copy.getStarted[lang]}
           </button>
         </div>
       </div>
