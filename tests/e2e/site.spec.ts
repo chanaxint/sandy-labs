@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { collectErrors, openHome } from "./helpers";
+import { collectErrors, openHome, passOpening } from "./helpers";
 
 test("security headers are sent", async ({ request }) => {
   const res = await request.get("/");
@@ -187,6 +187,7 @@ test("every visit starts from the first question again, with earlier answers fil
   await page.locator("[data-wishes-continue]").click();
   await page.locator("#brand-name").fill("Tidewater");
   await page.reload();
+  await passOpening(page);
   await expect(page.locator("[data-wishes]")).toBeVisible();
   // The wish picked before is still picked.
   await expect(page.locator("[data-wish='night']")).toHaveAttribute("aria-checked", "true");
@@ -221,4 +222,24 @@ test("'A website' in plain words brings the website steps; the end shows their s
   await expect(page.locator("[data-reveal-full]")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator("[data-reveal-full]")).toHaveCount(0);
+});
+
+test("the home opens with the loading screen, then the logo over the clouds; start goes down onto the start screen", async ({ page }) => {
+  const errors = collectErrors(page);
+  await openHome(page, "en", "", { opening: true });
+  await expect(page.getByRole("status", { name: "Loading" })).toBeAttached();
+  await expect(page.locator(".intro-start")).toBeVisible({ timeout: 15_000 });
+  // The start screen waits behind it, out of reach.
+  await expect(page.locator("#start")).toHaveAttribute("inert", "");
+  await passOpening(page);
+  await expect(page.locator("#start")).not.toHaveAttribute("inert", "");
+  await expect(page.locator("[data-wishes]")).toBeVisible();
+  await expect(page.locator("[data-header-mark]")).toBeVisible();
+  // A reload starts with it again; a link to a place on the page skips it.
+  await page.reload();
+  await expect(page.locator(".intro-start")).toBeVisible({ timeout: 15_000 });
+  await page.goto("/contact");
+  await page.goto("/?debug#start");
+  await expect(page.locator("[data-home-opening]")).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { mark } from "@/lib/brand/logo";
 import { filmStatus } from "@/lib/journey/film";
+import { openingStatus } from "@/lib/site/opening";
 import { gsap } from "@/lib/scroll/engine";
 
 /** Shown at least this long (s), so it never just flashes. */
@@ -16,7 +17,8 @@ const linePx = 1.1;
 /**
  * The first thing on screen: white, with the island mark small at the centre, its lines
  * drawn round and round, chasing each other. It fades once the film has drawn its first
- * frame (rendered on the server, so it is there before anything loads). Not in the Studio.
+ * frame, or the home opening's picture and clip are ready (rendered on the server, so it
+ * is there before anything loads). Not in the Studio.
  */
 export function LoadingScreen() {
   const [phase, setPhase] = useState<"on" | "leaving" | "off">("on");
@@ -26,7 +28,7 @@ export function LoadingScreen() {
     const start = performance.now();
     const check = () => {
       const t = (performance.now() - start) / 1000;
-      if (!studio && (t < minSeconds || (filmStatus.mode === "poster" && t < maxSeconds))) return;
+      if (!studio && (t < minSeconds || (filmStatus.mode === "poster" && !openingStatus.ready && t < maxSeconds))) return;
       gsap.ticker.remove(check);
       setPhase(studio ? "off" : "leaving");
     };

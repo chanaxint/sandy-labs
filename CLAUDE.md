@@ -84,6 +84,12 @@ Rules:
 - `scripts/intro/` is the pipeline that built the old intro videos. Playwright's Chromium
   cannot play H.264, so browser tests exercise AV1 files.
 - No backend exists yet (no API routes, database, auth or env vars). Never fake them.
+- **The home page opens** (owner's brief, December 2026) with the loading screen (`LoadingScreen.tsx`), then
+  `HomeOpening` (`components/site/HomeOpening.tsx`, media in `lib/site/opening.ts`): the logo over the clouds
+  (the film's first frame, `IntroClouds` drifting) and the start button; pressed, the mark flies to the header and
+  the camera goes down into the clouds (a 2.4 s clip of the film's frames 0–365, `public/media/opening`, built by
+  `scripts/opening/build-descent.sh`), which open onto `StartHero` (inert until then). Every load of `/` starts
+  with it; a hash skips it. e2e `openHome` presses start (`passOpening`) unless `{ opening: true }`.
 - **The home page now starts on `StartHero`** (owner's brief, December 2026, `components/site/StartHero.tsx`):
   the yacht video (`dreamVideo` in `lib/site/create.ts`, 1080p/720p 60 fps, AV1 + H.264) loops silently
   behind, the current step's question stands large over it and its answers sit in the glass box below
@@ -101,8 +107,8 @@ Rules:
   and a closing question; every scene is driven by one `--p` (0→1) written by a scrubbed scroll scene and
   read in CSS (`ramp`), finished at once with reduced motion; the footer black; a first version, to be
   designed next), and "Lower my costs" ends the start screen there instead of the brand reveal. The
-  menu: Home, Build your brand, Business bots, Contact; `homeHref` sends removed sections to `/`. The journey film, its opening (IntroGate, clouds), the question
-  stops, the loading screen, the progress line, CreateFlow's night-to-morning overlay and the Story
+  menu: Home, Build your brand, Business bots, Contact; `homeHref` sends removed sections to `/`. The journey film, its IntroGate, the question
+  stops, the progress line, CreateFlow's night-to-morning overlay and the Story
   Studio bridge are **off the page**; their code and all media stay in the repo for later use (the
   state before the change is the commit before "Home: start on the looping video"). `introStore`
   starts at "done"; the menu's Home and Build Your Brand go to `#start` (`lib/site/sections.ts`).
