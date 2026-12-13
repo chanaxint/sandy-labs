@@ -119,11 +119,16 @@ Rules:
   Studio bridge are **off the page**; their code and all media stay in the repo for later use (the
   state before the change is the commit before "Home: start on the looping video"). `introStore`
   starts at "done"; the menu's Home and Build Your Brand go to `#start` (`lib/site/sections.ts`).
-  "I need a name": after the brief, `NameStep` (components/site/NameStep.tsx) shows brand names found
-  from the answers (industry + brief) one at a time ("I like this name" / "Show another" / "I'll write
-  my own"), from `POST /api/name-ideas` (app/api/name-ideas, structured output, Haiku 5.5 on Anthropic,
-  limits per IP and per day; copy and schema in `lib/site/names.ts`). Without an AI key the route answers
-  `not_configured` and the step says so (own name or continue without one); no name is ever made up.
+  "I need a name" (NameStep, /api/name-ideas) was removed by the owner (December 2026): the brand
+  step asks for a name; `brand.needsName` stays in the draft type (the account import reads it), always false.
+  "Other" in their own words (owner's brief, December 2026; one field, `OwnWords.tsx`): the wishes
+  (`otherOn`/`other` in the hooks answers), who it is for (`audienceOther`), the feel (`feel` "other",
+  `feelOther`), the website's kind and look (`siteOwn`/`siteOther`, `styleOwn`/`styleOther`, then `site`/
+  `style` null; the preview uses the closest template and says so). Every one of them reaches the reveal's
+  lines and the brand book.
+  The loading screen's mark grows into the opening's mark over the clouds (`fly` in LoadingScreen,
+  `[data-opening-mark]`, `markLanded` in `lib/site/opening.ts`); then "Sandy Labs" is written in under it
+  and "Get started" comes up.
   Before the form, one screen: "What matters for your brand?" (owner's brief: speak to the visitor's
   hopes; `lib/site/hooks.ts`, `WishesScreen` in `components/site/StartHooks.tsx`): three wish cards (lower
   costs + visibility, rising sales, answers while they sleep), each with its small Motion-drawn picture,

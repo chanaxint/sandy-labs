@@ -1,7 +1,9 @@
 "use client";
 
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { PenLine } from "lucide-react";
 import { useState } from "react";
+import { OwnWords } from "@/components/site/OwnWords";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
 import { hookCopy, hooks, type HookAnswers, type HookId } from "@/lib/site/hooks";
@@ -66,11 +68,47 @@ export function WishesScreen({ initial, onDone }: { initial: HookAnswers; onDone
           );
         })}
       </div>
+      {/* "Something else": a slim card across the row, and their own words under it. */}
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={!!picked.otherOn}
+        data-wish="other"
+        onClick={() => setPicked((p) => ({ ...p, otherOn: !p.otherOn }))}
+        className={`pick-card select-dark mt-2.5 flex w-full items-center gap-3 rounded-[1.25rem] border px-3.5 py-3 text-left transition-[color,background-color,border-color,transform] active:scale-[0.99] ${
+          picked.otherOn ? "border-[#f2c18d] bg-[#f2c18d]/12" : "border-snow/18 bg-snow/[0.04] hover:border-snow/40"
+        }`}
+      >
+        <span className={`pick-dot grid size-8 shrink-0 place-items-center rounded-full transition-colors ${picked.otherOn ? "bg-[#f2c18d] text-[#1a140c]" : "bg-snow/10 text-snow/85"}`}>
+          <PenLine aria-hidden data-ico="pen" className="pick-ico size-4" strokeWidth={1.8} />
+        </span>
+        <span className="leading-tight">
+          <span className="block text-[0.98rem] text-snow">{hookCopy.other[lang]}</span>
+          <span className="mt-0.5 block text-[0.8rem] text-snow/60">{hookCopy.otherNote[lang]}</span>
+        </span>
+        <span
+          aria-hidden
+          className={`ml-auto grid size-5 shrink-0 place-items-center rounded-full border text-[0.7rem] transition-colors ${
+            picked.otherOn ? "border-[#f2c18d] bg-[#f2c18d] text-[#1a140c]" : "border-snow/40 text-transparent"
+          }`}
+        >
+          ✓
+        </span>
+      </button>
+      <OwnWords
+        id="wish-other"
+        open={!!picked.otherOn}
+        value={picked.other ?? ""}
+        setValue={(other) => setPicked((p) => ({ ...p, other }))}
+        label={hookCopy.otherLabel}
+        placeholder={hookCopy.otherPlaceholder}
+        maxLength={80}
+      />
       <button
         type="button"
         data-autofocus
         data-wishes-continue
-        onClick={() => onDone({ costs: !!picked.costs, sales: !!picked.sales, night: !!picked.night })}
+        onClick={() => onDone({ costs: !!picked.costs, sales: !!picked.sales, night: !!picked.night, otherOn: !!picked.otherOn, other: picked.other ?? "" })}
         className="mt-4 w-full rounded-full bg-snow py-3.5 text-[1.02rem] font-medium text-ink transition-colors hover:bg-white"
       >
         {hookCopy.goOn[lang]}

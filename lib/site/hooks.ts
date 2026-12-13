@@ -33,9 +33,14 @@ export const hookCopy = {
   hint: { en: "Pick one, a few or all of them.", tr: "Birini, birkaçını ya da hepsini seçin." },
   goOn: { en: "Continue", tr: "Devam et" },
   goalsRow: { en: "What you want", tr: "İstedikleriniz" },
+  other: { en: "Something else", tr: "Başka bir şey" },
+  otherNote: { en: "In your own words", tr: "Kendi cümlelerinizle" },
+  otherLabel: { en: "What matters to you? In your own words", tr: "Sizin için ne önemli? Kendi cümlelerinizle" },
+  otherPlaceholder: { en: "e.g. a name people remember", tr: "ör. akılda kalan bir isim" },
 } satisfies Record<string, Localized>;
 
-export type HookAnswers = Partial<Record<HookId, boolean>>;
+/** The wishes picked, and "Something else" (`otherOn`) in their own words (`other`). */
+export type HookAnswers = Partial<Record<HookId, boolean>> & { otherOn?: boolean; other?: string };
 const key = "sandy-start-hooks";
 
 export function loadHooks(): HookAnswers {
@@ -65,5 +70,12 @@ export function clearHooks() {
 
 /** The wishes they picked, in their language. */
 export function goalsOf(a: HookAnswers, lang: "en" | "tr"): string[] {
-  return hooks.filter((h) => a[h.id]).map((h) => h.goal[lang]);
+  const own = a.otherOn ? a.other?.trim() : "";
+  return [...hooks.filter((h) => a[h.id]).map((h) => h.goal[lang]), ...(own ? [own] : [])];
+}
+
+/** The wishes they picked, as they were put to them, and their own words. */
+export function wishesOf(a: HookAnswers, lang: "en" | "tr"): string[] {
+  const own = a.otherOn ? a.other?.trim() : "";
+  return [...hooks.filter((h) => a[h.id]).map((h) => h.wish[lang]), ...(own ? [own.slice(0, 80)] : [])];
 }

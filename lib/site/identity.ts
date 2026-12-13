@@ -45,6 +45,15 @@ export const feels = [
   { id: "playful", icon: "smile", label: { en: "Playful", tr: "Eğlenceli" }, note: { en: "Light, colourful", tr: "Neşeli, renkli" }, style: "playful" },
 ] as const satisfies readonly { id: string; icon: string; label: Localized; note: Localized; style: DesignStyle }[];
 
+/** "Other" for the feel: in their own words (`StartDraft.feelOther`); the look then follows the default. */
+export const feelOther = { id: "other", icon: "pen", label: { en: "Other", tr: "Diğer" }, note: { en: "In your own words", tr: "Kendi cümlelerinizle" } };
+
+/** How the brand should feel, in words: the card they picked, or "Other" as they wrote it. */
+export function feelLabel(draft: StartDraft, lang: Lang): string {
+  if (draft.feel === "other") return draft.feelOther?.trim() ?? "";
+  return feels.find((f) => f.id === draft.feel)?.label[lang] ?? "";
+}
+
 /** The work that eats their time ("Lower my costs"), each the job of one ready-made bot. */
 export const tasks = [
   { bot: "invoices", icon: "receipt", label: { en: "Typing in invoices", tr: "Fatura girmek" } },
@@ -66,6 +75,8 @@ export const identityCopy = {
   pickAny: { en: "Pick any that fit.", tr: "Uyanların hepsini seçin." },
   audienceOtherLabel: { en: "Who else? In your own words", tr: "Başka kimler? Kendi cümlelerinizle" },
   audienceOtherPlaceholder: { en: "e.g. students, pet owners, tourists", tr: "ör. öğrenciler, evcil hayvan sahipleri, turistler" },
+  feelOtherLabel: { en: "How should it feel? In your own words", tr: "Nasıl hissettirsin? Kendi cümlelerinizle" },
+  feelOtherPlaceholder: { en: "e.g. honest and a little nostalgic", tr: "ör. dürüst ve biraz nostaljik" },
   pickOne: { en: "Pick the one closest to it.", tr: "En yakın olanı seçin." },
   goOn: { en: "Continue", tr: "Devam et" },
   back: { en: "Back", tr: "Geri" },
@@ -80,6 +91,13 @@ export const identityCopy = {
   speaksTo: { en: "Speaks to", tr: "Hitap ettiği" },
   feelsLike: { en: "Feels", tr: "Hissi" },
   website: { en: "Website", tr: "Web sitesi" },
+  wants: { en: "What you want", tr: "İstedikleriniz" },
+  ownSite: { en: "Your kind of site", tr: "İstediğiniz site" },
+  ownStyle: { en: "Your look", tr: "İstediğiniz görünüm" },
+  ownSiteNote: {
+    en: "Shown here on the closest template; the site itself will be built to your words.",
+    tr: "Burada en yakın şablonda gösteriliyor; sitenin kendisi sizin tarifinize göre kurulacak.",
+  },
   writing: { en: "Your story is being written…", tr: "Hikâyeniz yazılıyor…" },
   ownWords: { en: "In your own words", tr: "Kendi cümlelerinizle" },
   aiOff: {

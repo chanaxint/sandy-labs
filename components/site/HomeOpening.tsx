@@ -5,7 +5,7 @@ import { SandyMark, SandyWordmark } from "@/components/brand/SandyLogo";
 import { useLang } from "@/lib/i18n/lang";
 import { copy } from "@/lib/site/copy";
 import { holdScroll, introStore, releaseScroll } from "@/lib/site/intro";
-import { openingMedia, openingStatus } from "@/lib/site/opening";
+import { markLanded, openingMedia, openingStatus } from "@/lib/site/opening";
 import { getLenis, gsap, prefersReducedMotion } from "@/lib/scroll/engine";
 
 /** The start screen's video (StartHero), which the clip runs into. */
@@ -15,7 +15,9 @@ const startUi = () => Array.from(document.querySelectorAll<HTMLElement>("#start 
 
 /**
  * The home page's opening (owner's brief, December 2026): after the loading screen, the full
- * logo over the clouds (the first frame of the owner's video) and "Get started". Pressed, the
+ * logo over the clouds (the first frame of the owner's video) and "Get started": the loading
+ * screen's mark grows into the logo's mark, then "Sandy Labs" is written in under it and the
+ * button comes up (`markLanded`). Pressed, the
  * wordmark and the button fade, the mark goes up to its place in the header, and the camera
  * dives through the clouds onto the building, ending on the start screen video's first frame
  * (lib/site/opening.ts); that video (StartHero, held on that frame meanwhile) carries
@@ -78,7 +80,32 @@ export function HomeOpening() {
     video?.addEventListener("error", onClip);
     check();
 
+    // The loading screen's mark grows into this one; then "Sandy Labs" is written under it
+    // and "Get started" comes up. Hidden until then (under the loading screen).
+    const mark = markRef.current;
+    const word = wordRef.current;
+    const button = buttonRef.current;
+    gsap.set([mark, word, button], { autoAlpha: 0 });
+    let reveal: gsap.core.Timeline | undefined;
+    const off = markLanded.on(() => {
+      if (prefersReducedMotion()) return void gsap.set([mark, word, button], { autoAlpha: 1 });
+      reveal = gsap.timeline();
+      reveal.to(mark, { autoAlpha: 1, duration: 0.35, ease: "none" }, 0);
+      reveal.fromTo(
+        word,
+        { autoAlpha: 0, y: 14, filter: "blur(10px)", clipPath: "inset(0 100% 0 0)" },
+        { autoAlpha: 1, y: 0, filter: "blur(0px)", clipPath: "inset(0 0% 0 0)", duration: 1.2, ease: "power3.out", clearProps: "filter,clipPath" },
+        0.3,
+      );
+      reveal.fromTo(button, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: "power2.out", clearProps: "transform" }, 1.1);
+    });
+    // Never wait on a loading screen that didn't come (the opening shows as it is).
+    const late = window.setTimeout(() => markLanded.land(), 12000);
+
     return () => {
+      off();
+      window.clearTimeout(late);
+      reveal?.kill();
       gsap.ticker.remove(hold);
       video?.removeEventListener("canplaythrough", onClip);
       video?.removeEventListener("error", onClip);
@@ -170,7 +197,7 @@ export function HomeOpening() {
       </video>
       <div className="pointer-events-none absolute inset-0 [--mh:clamp(92px,15vh,150px)]">
         <div className="absolute top-[33vh] left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
-          <div ref={markRef} className="brand-shadow">
+          <div ref={markRef} data-opening-mark className="brand-shadow">
             <SandyMark className="block h-(--mh) w-auto" />
           </div>
           <div ref={wordRef} className="brand-shadow mt-[calc(var(--mh)*0.13)]">

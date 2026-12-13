@@ -1235,6 +1235,10 @@ html.create-mode [data-shooting-stars] {
 .pick-card:hover .pick-ico {
   animation: var(--ico, none) 1.1s ease-in-out infinite;
 }
+.create-style:hover .pick-ico {
+  animation: var(--ico, none) 1.1s ease-in-out infinite;
+}
+.create-style:has(:checked) .pick-ico,
 .pick-card[aria-checked="true"] .pick-ico {
   animation: var(--ico, none) 1.6s ease-in-out infinite;
 }
@@ -1352,6 +1356,8 @@ html.create-mode [data-shooting-stars] {
   .pick-ico,
   .pick-card:hover .pick-ico,
   .pick-card[aria-checked="true"] .pick-ico,
+  .create-style:hover .pick-ico,
+  .create-style:has(:checked) .pick-ico,
   .pick-card[aria-checked="true"] .pick-dot {
     animation: none;
   }

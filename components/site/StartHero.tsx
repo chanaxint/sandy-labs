@@ -7,17 +7,15 @@ import { useEffect, useRef, useState } from "react";
 import { BrandStep, SiteStep, StyleStep, TitleOutside } from "@/components/site/CreateFlow";
 import { BrandReveal } from "@/components/site/BrandReveal";
 import { GoalStep } from "@/components/site/GoalStep";
-import { NameStep } from "@/components/site/NameStep";
 import { WishesScreen } from "@/components/site/StartHooks";
 import { AudienceStep, FeelStep, TasksStep } from "@/components/site/IdentitySteps";
 import { useLang } from "@/lib/i18n/lang";
 import { prefersReducedMotion } from "@/lib/scroll/engine";
-import { createCopy, dreamVideo, sectors } from "@/lib/site/create";
+import { createCopy, dreamVideo } from "@/lib/site/create";
 import { hookCopy, loadHooks, saveHooks, type HookAnswers } from "@/lib/site/hooks";
 import { needGoals } from "@/lib/site/goals";
 import { identityCopy } from "@/lib/site/identity";
 import { botsHref } from "@/lib/site/nav";
-import { nameCopy } from "@/lib/site/names";
 import {
   emptyDraft,
   loadDraft,
@@ -39,8 +37,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
  * one. Each step's question
  * stands large over the video and its answers sit in the glass box below, where the
  * writing field used to be: 1. the brand and its industry, 2. what it needs, 3–4. the
- * website's kind and style (only with SandySites), 5. the brand in their own words, 6. for
- * "I need a name", names found from those answers (NameStep), then BrandReveal: the brand
+ * website's kind and style (only with SandySites), 5. the brand in their own words, then BrandReveal: the brand
  * put together before their eyes, its website preview behind the percentage ("Lower my costs"
  * leads to the bots page instead, /bots). The steps are CreateFlow's own; the answers are its draft on this device
  * (lib/site/start.ts). Motion owns the title's and the box's change between steps.
@@ -60,7 +57,8 @@ export function StartHero() {
     const d = loadDraft();
     const h = loadHooks();
     /* eslint-disable react-hooks/set-state-in-effect */
-    setDraft(d);
+    // "I need a name" is gone: an older draft's wish for one no longer applies.
+    setDraft({ ...d, brand: { ...d.brand, needsName: false } });
     setHookAnswers(h);
     // Every visit starts from the first screen again; earlier answers come back filled in.
     setWishing(true);
@@ -90,12 +88,10 @@ export function StartHero() {
   /** On from "need" by the answers as they are now (a website adds its two steps). */
   const afterNeed = () => {
     const d = latest.current;
-    const o = stepsFor(d.choice, d.brand.needsName || wantedName, d.needGoal);
+    const o = stepsFor(d.choice, d.needGoal);
     setStep(o[o.indexOf("need") + 1]);
   };
-  // "I need a name": a name is found from all the answers, after the brief.
-  const [wantedName, setWantedName] = useState(false);
-  const order = stepsFor(draft.choice, draft.brand.needsName || wantedName, draft.needGoal);
+  const order = stepsFor(draft.choice, draft.needGoal);
   const at = order.indexOf(step);
   const go = (delta: 1 | -1) => () => {
     const next = order[at + delta];
@@ -121,7 +117,6 @@ export function StartHero() {
         site: lang === "tr" ? `${named} nasıl bir web sitesiyle açılsın?` : `What kind of website should ${named} open with?`,
         style: lang === "tr" ? `${named} nasıl görünsün?` : `How should ${named} look?`,
         brief: lang === "tr" ? `Bize ${named} hakkında anlatın.` : `Tell us about ${named}.`,
-        name: nameCopy.title[lang],
         summary: lang === "tr" ? `${named}, birkaç satırda.` : `${named}, in a few lines.`,
       }
     : {
@@ -133,7 +128,6 @@ export function StartHero() {
         site: createCopy.siteTitle[lang],
         style: createCopy.styleTitle[lang],
         brief: createCopy.dreamTitle[lang],
-        name: nameCopy.title[lang],
         summary: startCopy.summaryTitle[lang],
       };
   const counted = order.length - 1;
@@ -219,10 +213,8 @@ export function StartHero() {
                           <BrandStep
                             brandName={draft.brand.name}
                             setBrandName={(name) => set({ brand: { ...draft.brand, name } })}
-                            needsName={draft.brand.needsName}
-                            setNeedsName={(needsName) => set({ brand: { ...draft.brand, needsName } })}
                             sector={draft.sector}
-                            setSector={(id) => set(id !== draft.sector ? { sector: id, site: null } : { sector: id })}
+                            setSector={(id) => set(id !== draft.sector ? { sector: id, site: null, siteOwn: false } : { sector: id })}
                             other={draft.sectorOther}
                             setOther={(sectorOther) => set({ sectorOther })}
                             onNext={go(1)}
@@ -239,28 +231,28 @@ export function StartHero() {
                         ) : step === "audience" ? (
                           <AudienceStep value={draft.audience ?? []} onChange={(audience) => set({ audience })} other={draft.audienceOther ?? ""} setOther={(audienceOther) => set({ audienceOther })} onBack={go(-1)} onNext={go(1)} />
                         ) : step === "feel" ? (
-                          <FeelStep value={draft.feel ?? null} onChange={(feel) => set({ feel })} onBack={go(-1)} onNext={go(1)} />
+                          <FeelStep value={draft.feel ?? null} onChange={(feel) => set({ feel })} other={draft.feelOther ?? ""} setOther={(feelOther) => set({ feelOther })} onBack={go(-1)} onNext={go(1)} />
                         ) : step === "tasks" ? (
                           <TasksStep value={draft.tasks ?? []} onChange={(tasks) => set({ tasks })} onBack={go(-1)} onNext={go(1)} />
                         ) : step === "site" ? (
-                          <SiteStep sector={draft.sector ?? "other"} site={draft.site} setSite={(site) => set({ site })} onBack={go(-1)} onNext={go(1)} />
+                          <SiteStep
+                            sector={draft.sector ?? "other"}
+                            site={draft.site}
+                            setSite={(site) => set({ site, siteOwn: false })}
+                            own={{ on: !!draft.siteOwn, text: draft.siteOther ?? "", pick: () => set({ site: null, siteOwn: true }), setText: (siteOther) => set({ siteOther }) }}
+                            onBack={go(-1)}
+                            onNext={go(1)}
+                          />
                         ) : step === "style" ? (
-                          <StyleStep style={draft.style} setStyle={(style) => set({ style })} onBack={go(-1)} onNext={go(1)} />
+                          <StyleStep
+                            style={draft.style}
+                            setStyle={(style) => set({ style, styleOwn: false })}
+                            own={{ on: !!draft.styleOwn, text: draft.styleOther ?? "", pick: () => set({ style: null, styleOwn: true }), setText: (styleOther) => set({ styleOther }) }}
+                            onBack={go(-1)}
+                            onNext={go(1)}
+                          />
                         ) : step === "brief" ? (
                           <BriefField value={draft.brief} setValue={(brief) => set({ brief })} onBack={go(-1)} onNext={go(1)} />
-                        ) : step === "name" ? (
-                          <NameStep
-                            industry={draft.sector === "other" ? draft.sectorOther : (sectors.find((x) => x.id === draft.sector)?.label[lang] ?? "")}
-                            brief={draft.brief}
-                            onChoose={(name) => {
-                              // Kept: the name is theirs now; the step stays in the order for going back.
-                              setWantedName(true);
-                              set({ brand: { name, needsName: false }, finished: true });
-                              setStep("summary");
-                            }}
-                            onSkip={go(1)}
-                            onBack={go(-1)}
-                          />
                         ) : null}
                       </m.div>
                     </AnimatePresence>

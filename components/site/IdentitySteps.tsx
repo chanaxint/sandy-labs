@@ -24,11 +24,12 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
+import { OwnWords } from "@/components/site/OwnWords";
 import { StepNav } from "@/components/site/CreateFlow";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
-import { audiences, feels, identityCopy as c, tasks } from "@/lib/site/identity";
+import { audiences, feelOther, feels, identityCopy as c, tasks } from "@/lib/site/identity";
 
 const icons: Record<string, LucideIcon> = {
   sparkles: Sparkles,
@@ -54,7 +55,8 @@ const icons: Record<string, LucideIcon> = {
   pen: PenLine,
 };
 
-type Option = { id: string; icon: string; label: Localized; note?: Localized };
+/** `wide`: the card takes the whole row (an odd "Other" at the end). */
+type Option = { id: string; icon: string; label: Localized; note?: Localized; wide?: boolean };
 
 /**
  * Cards to pick from (the start screen's identity questions, lib/site/identity.ts): each an
@@ -96,7 +98,7 @@ function PickCards({
             aria-checked={on}
             data-pick={`${name}:${o.id}`}
             onClick={() => toggle(o.id)}
-            className={`pick-in pick-card select-dark flex items-center gap-2.5 rounded-[1.1rem] border px-2.5 py-3 text-left transition-[color,background-color,border-color,transform] active:scale-[0.97] md:flex-col md:items-start md:gap-2.5 md:px-4 md:py-4 ${
+            className={`pick-in pick-card select-dark flex items-center gap-2.5 rounded-[1.1rem] border px-2.5 py-3 text-left transition-[color,background-color,border-color,transform] active:scale-[0.97] md:gap-2.5 md:px-4 md:py-4 ${o.wide ? "col-span-full md:py-3" : "md:flex-col md:items-start"} ${
               on ? "border-[#f2c18d] bg-[#f2c18d]/12" : "border-snow/18 bg-snow/[0.04] hover:border-snow/40"
             }`}
             style={{ "--i": i } as CSSProperties}
@@ -125,46 +127,48 @@ export function AudienceStep({
   ...nav
 }: StepProps & { value: string[]; onChange: (v: string[]) => void; other: string; setOther: (v: string) => void }) {
   const { lang } = useLang();
-  const otherOn = value.includes("other");
-  const field = useRef<HTMLInputElement>(null);
-  const opened = useRef(otherOn);
-  // Picking "Other" opens the field and puts the cursor in it (not when it was already open).
-  useEffect(() => {
-    if (otherOn && !opened.current) field.current?.focus();
-    opened.current = otherOn;
-  }, [otherOn]);
   return (
     <div data-step="audience">
       <p className="mb-3 text-center text-[0.92rem] text-snow/75">{c.pickAny[lang]}</p>
       <PickCards name="audience" options={audiences} picked={value} multi onPick={onChange} cols="grid-cols-2 md:grid-cols-3" />
-      {otherOn ? (
-        <div className="pick-in mt-4">
-          <label htmlFor="audience-other" className="mb-2 block text-[0.88rem] text-snow/80">
-            {c.audienceOtherLabel[lang]}
-          </label>
-          <input
-            id="audience-other"
-            ref={field}
-            value={other}
-            maxLength={60}
-            onChange={(e) => setOther(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && nav.onNext()}
-            placeholder={c.audienceOtherPlaceholder[lang]}
-            className="min-h-[3.4rem] w-full rounded-2xl border border-snow/30 bg-transparent px-4 text-[1rem] text-snow placeholder:text-snow/60 hover:border-snow/60 focus:border-snow focus:outline-none"
-          />
-        </div>
-      ) : null}
+      <OwnWords
+        id="audience-other"
+        open={value.includes("other")}
+        value={other}
+        setValue={setOther}
+        label={c.audienceOtherLabel}
+        placeholder={c.audienceOtherPlaceholder}
+        onEnter={nav.onNext}
+      />
       <StepNav ready {...nav} />
     </div>
   );
 }
 
-export function FeelStep({ value, onChange, ...nav }: StepProps & { value: string | null; onChange: (v: string | null) => void }) {
+const feelOptions: Option[] = [...feels, { ...feelOther, wide: true }];
+
+export function FeelStep({
+  value,
+  onChange,
+  other,
+  setOther,
+  ...nav
+}: StepProps & { value: string | null; onChange: (v: string | null) => void; other: string; setOther: (v: string) => void }) {
   const { lang } = useLang();
   return (
     <div data-step="feel">
       <p className="mb-3 text-center text-[0.92rem] text-snow/75">{c.pickOne[lang]}</p>
-      <PickCards name="feel" options={feels} picked={value ? [value] : []} multi={false} onPick={(ids) => onChange(ids[0] ?? null)} cols="grid-cols-2 md:grid-cols-3" />
+      <PickCards name="feel" options={feelOptions} picked={value ? [value] : []} multi={false} onPick={(ids) => onChange(ids[0] ?? null)} cols="grid-cols-2 md:grid-cols-3" />
+      <OwnWords
+        id="feel-other"
+        open={value === "other"}
+        value={other}
+        setValue={setOther}
+        label={c.feelOtherLabel}
+        placeholder={c.feelOtherPlaceholder}
+        maxLength={40}
+        onEnter={nav.onNext}
+      />
       <StepNav ready {...nav} />
     </div>
   );

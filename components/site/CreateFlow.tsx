@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, PenLine } from "lucide-react";
 import { AnimatePresence, domMax, LazyMotion, m, MotionConfig } from "motion/react";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLang } from "@/lib/i18n/lang";
 import { filmStatus } from "@/lib/journey/film";
 import { goToFrame } from "@/lib/journey/navigate";
 import { MorningSky } from "@/components/site/MorningSky";
+import { OwnWords } from "@/components/site/OwnWords";
 import { StylePreview } from "@/components/site/StylePreview";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { getService, type ServiceId } from "@/lib/ecosystem/services";
@@ -127,7 +128,8 @@ function CreateSteps() {
   // Read once, as the steps open (client only: they open after the morning run).
   const [draft] = useState(loadDraft);
   const [brandName, setBrandName] = useState(draft.brand.name);
-  const [needsName, setNeedsName] = useState(draft.brand.needsName);
+  /** "I need a name" is no longer offered (owner's brief, December 2026). */
+  const needsName = false;
   const [sector, setSector] = useState<string | null>(draft.sector);
   /** The industry written in when none of the list fits ("other"). */
   const [other, setOther] = useState(draft.sectorOther);
@@ -158,7 +160,6 @@ function CreateSteps() {
   const reset = () => {
     clearDraft();
     setBrandName("");
-    setNeedsName(false);
     setSector(null);
     setOther("");
     setChoice(null);
@@ -205,8 +206,6 @@ function CreateSteps() {
                   <BrandStep
                     brandName={brandName}
                     setBrandName={setBrandName}
-                    needsName={needsName}
-                    setNeedsName={setNeedsName}
                     sector={sector}
                     setSector={(id) => {
                       if (id !== sector) setSite(null);
@@ -282,12 +281,10 @@ function useStepFocus() {
 export const continueClass =
   "select-dark flex w-full items-center justify-center gap-2 rounded-full bg-snow py-3.5 font-medium text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40";
 
-/** 1. The brand: its name (or a wish for one), and its industry. */
+/** 1. The brand: its name and its industry. */
 export function BrandStep({
   brandName,
   setBrandName,
-  needsName,
-  setNeedsName,
   sector,
   setSector,
   other,
@@ -296,8 +293,6 @@ export function BrandStep({
 }: {
   brandName: string;
   setBrandName: (v: string) => void;
-  needsName: boolean;
-  setNeedsName: (v: boolean) => void;
   sector: string | null;
   setSector: (id: string) => void;
   other: string;
@@ -322,7 +317,7 @@ export function BrandStep({
   }, [sector]);
 
   const t = createCopy;
-  const named = needsName || brandName.trim() !== "";
+  const named = brandName.trim() !== "";
   const ready = named && sector !== null && (sector !== "other" || other.trim() !== "");
   return (
     <div ref={box}>
@@ -332,7 +327,7 @@ export function BrandStep({
         <label htmlFor="brand-name" className="mb-2.5 block text-[1.02rem] text-snow/90">
           {startCopy.brandLabel[lang]}
         </label>
-        <div className="grid gap-2 sm:grid-cols-[1fr_auto] md:gap-2.5">
+        <div className="grid gap-2 md:gap-2.5">
           <input
             id="brand-name"
             data-autofocus
@@ -340,17 +335,11 @@ export function BrandStep({
             name="brand-name"
             value={brandName}
             onChange={(e) => setBrandName(e.target.value)}
-            disabled={needsName}
             placeholder={startCopy.brandPlaceholder[lang]}
             maxLength={60}
             autoComplete="organization"
-            className="min-h-[3.4rem] rounded-2xl border border-snow/30 bg-transparent px-4 text-[1rem] text-snow transition-[border-color,opacity] placeholder:text-snow/60 hover:border-snow/60 focus:border-snow focus:outline-none disabled:opacity-40 md:min-h-[3.6rem]"
+            className="min-h-[3.4rem] rounded-2xl border border-snow/30 bg-transparent px-4 text-[1rem] text-snow transition-[border-color,opacity] placeholder:text-snow/60 hover:border-snow/60 focus:border-snow focus:outline-none md:min-h-[3.6rem]"
           />
-          <label className="create-option sm:max-w-[17rem]">
-            <input type="checkbox" checked={needsName} onChange={(e) => setNeedsName(e.target.checked)} className="peer sr-only" />
-            <span className="text-[0.88rem]">{startCopy.needName[lang]}</span>
-            <CircleCheck aria-hidden className="size-[18px] shrink-0 opacity-0 transition-opacity peer-checked:opacity-100" strokeWidth={1.6} />
-          </label>
         </div>
       </div>
 
@@ -507,12 +496,15 @@ export function SiteStep({
   sector,
   site,
   setSite,
+  own,
   onBack,
   onNext,
 }: {
   sector: string;
   site: SiteType | null;
   setSite: (t: SiteType) => void;
+  /** "Other", in their own words (the start screen only). */
+  own?: OwnChoice;
   onBack?: () => void;
   onNext: () => void;
 }) {
@@ -552,13 +544,32 @@ export function SiteStep({
               <CircleCheck aria-hidden className="size-[18px] shrink-0 self-start opacity-0 transition-opacity peer-checked:opacity-100" strokeWidth={1.6} />
             </label>
           ))}
+          {own ? (
+            <label className="create-option create-type" data-own="site">
+              <input type="radio" name="site" value="other" checked={own.on} onChange={own.pick} className="peer sr-only" />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2">
+                  <PenLine aria-hidden className="size-4 shrink-0" strokeWidth={1.8} />
+                  {t.other[lang]}
+                </span>
+                <span className="mt-1 block text-[0.84rem] font-normal text-snow/75">{t.siteOtherAbout[lang]}</span>
+              </span>
+              <CircleCheck aria-hidden className="size-[18px] shrink-0 self-start opacity-0 transition-opacity peer-checked:opacity-100" strokeWidth={1.6} />
+            </label>
+          ) : null}
         </div>
       </fieldset>
+      {own ? (
+        <OwnWords id="site-other" open={own.on} value={own.text} setValue={own.setText} label={t.siteOtherLabel} placeholder={t.siteOtherPlaceholder} onEnter={onNext} />
+      ) : null}
 
-      <StepNav onBack={onBack} onNext={onNext} ready={site !== null} />
+      <StepNav onBack={onBack} onNext={onNext} ready={site !== null || !!own?.on} />
     </div>
   );
 }
+
+/** "Other" as a choice: picked or not, and their words for it. */
+export type OwnChoice = { on: boolean; text: string; pick: () => void; setText: (v: string) => void };
 
 /** Back and Continue at the foot of a later step. */
 export function StepNav({ onBack, onNext, ready }: { onBack?: () => void; onNext?: () => void; ready: boolean }) {
@@ -586,11 +597,14 @@ export function StepNav({ onBack, onNext, ready }: { onBack?: () => void; onNext
 export function StyleStep({
   style,
   setStyle,
+  own,
   onBack,
   onNext,
 }: {
   style: DesignStyle | null;
   setStyle: (s: DesignStyle) => void;
+  /** "Other", in their own words (the start screen only). */
+  own?: OwnChoice;
   onBack?: () => void;
   onNext: () => void;
 }) {
@@ -603,7 +617,7 @@ export function StyleStep({
 
       <fieldset className="mt-5">
         <legend className="sr-only">{t.styleTitle[lang]}</legend>
-        <div className="create-styles grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5 lg:grid-cols-5">
+        <div className={`create-styles grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-2.5 ${own ? "" : "lg:grid-cols-5"}`}>
           {designStyles.map((d) => (
             <label key={d.id} className="create-option create-style">
               <input
@@ -625,10 +639,25 @@ export function StyleStep({
               </span>
             </label>
           ))}
+          {own ? (
+            <label className="create-option create-style" data-own="style">
+              <input type="radio" name="style" value="other" checked={own.on} onChange={own.pick} className="peer sr-only" />
+              <span aria-hidden className="grid aspect-[16/10] w-full place-items-center rounded-[0.7rem] border border-dashed border-snow/35 bg-snow/[0.04]">
+                <PenLine className="pick-ico size-6 text-snow/80" data-ico="pen" strokeWidth={1.6} />
+              </span>
+              <span className="flex items-center justify-between gap-2 px-1">
+                <span>{t.other[lang]}</span>
+                <CircleCheck aria-hidden className={`size-[17px] shrink-0 transition-opacity ${own.on ? "opacity-100" : "opacity-0"}`} strokeWidth={1.6} />
+              </span>
+            </label>
+          ) : null}
         </div>
       </fieldset>
+      {own ? (
+        <OwnWords id="style-other" open={own.on} value={own.text} setValue={own.setText} label={t.styleOtherLabel} placeholder={t.styleOtherPlaceholder} onEnter={onNext} />
+      ) : null}
 
-      <StepNav onBack={onBack} onNext={onNext} ready={style !== null} />
+      <StepNav onBack={onBack} onNext={onNext} ready={style !== null || !!own?.on} />
     </div>
   );
 }

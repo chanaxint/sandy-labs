@@ -16,10 +16,9 @@ import type { DesignStyle, SiteType } from "@/lib/site/create";
 
 /**
  * The steps, in order. The website steps ("site", "style") are only there when the choice
- * includes SandySites; "brief" is the wide writing field over the video; "name" (only for
- * "I need a name") suggests names from all the answers; "summary" ends.
+ * includes SandySites; "brief" is the wide writing field over the video; "summary" ends.
  */
-export type StartStep = "brand" | "need" | "audience" | "feel" | "tasks" | "site" | "style" | "brief" | "name" | "summary";
+export type StartStep = "brand" | "need" | "audience" | "feel" | "tasks" | "site" | "style" | "brief" | "summary";
 
 /** What the visitor chose: a bundle, or one service on its own. */
 export type StartChoice = { kind: "bundle"; id: PlanId } | { kind: "single"; id: ServiceId };
@@ -35,16 +34,15 @@ export function chosenServices(choice: StartChoice | null): ServiceId[] {
  * ends on the bots page; a brand asks who it is for and how it should feel (owner's brief).
  * Without a goal (the older start flow) neither is asked.
  */
-export function stepsFor(choice: StartChoice | null, needsName = false, goal?: StartDraft["needGoal"]): StartStep[] {
+export function stepsFor(choice: StartChoice | null, goal?: StartDraft["needGoal"]): StartStep[] {
   const site = chosenServices(choice).includes("sites");
-  if (goal === "costs") return ["brand", "need", "tasks", ...(needsName ? (["name"] as const) : []), "summary"];
+  if (goal === "costs") return ["brand", "need", "tasks", "summary"];
   return [
     "brand",
     "need",
     ...(goal ? (["audience", "feel"] as const) : []),
     ...(site ? (["site", "style"] as const) : []),
     "brief",
-    ...(needsName ? (["name"] as const) : []),
     "summary",
   ];
 }
@@ -98,6 +96,13 @@ export type StartDraft = {
   audienceOther?: string;
   /** How it should feel (`feels`). */
   feel?: string | null;
+  /** "Other" website kind / look picked (then `site` / `style` is null), and their words for it. */
+  siteOwn?: boolean;
+  siteOther?: string;
+  styleOwn?: boolean;
+  styleOther?: string;
+  /** "Other" feel, in their words. */
+  feelOther?: string;
   /** "Lower my costs": the work that eats their time, by bot id (`tasks`). */
   tasks?: string[];
 };
@@ -169,7 +174,6 @@ export const startCopy = {
   progress: { en: "Step {n} of {total}", tr: "Adım {n} / {total}" },
   brandLabel: { en: "Your brand's name", tr: "Markanızın adı" },
   brandPlaceholder: { en: "e.g. Olive & Clay", tr: "Örn. Zeytin & Kil" },
-  needName: { en: "I need a name: Sandy will help find one", tr: "Bir isme ihtiyacım var: Sandy bulmama yardım etsin" },
   needTitle: { en: "What does your brand need?", tr: "Markanızın neye ihtiyacı var?" },
   needLegend: { en: "Choose a bundle or a single service", tr: "Bir paket ya da tek bir hizmet seçin" },
   modeBundle: { en: "A bundle", tr: "Bir paket" },

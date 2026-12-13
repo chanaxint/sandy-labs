@@ -44,13 +44,15 @@ export function revealLines(draft: StartDraft, hookAnswers: HookAnswers, lang: L
   if (aud.length) lines.push(lang === "tr" ? `${listOf(aud, lang)} için düşünülüyor…` : `Thinking of ${listOf(aud, lang)}…`);
   const feel = feels.find((f) => f.id === draft.feel);
   if (feel) lines.push(lang === "tr" ? `${feel.label.tr} bir duruş veriliyor…` : `Giving it a ${feel.label.en.toLowerCase()} presence…`);
+  else if (draft.feel === "other" && draft.feelOther?.trim()) lines.push(`“${draft.feelOther.trim()}”`);
   lines.push(lang === "tr" ? "Logonuz çiziliyor…" : "Drawing your logo…");
   if (hasSite(draft) && draft.site) {
     const kind = siteTypes[draft.site].label[lang];
     lines.push(lang === "tr" ? `${kind} siteniz kuruluyor…` : `Setting up your ${kind.toLowerCase()} site…`);
-  }
+  } else if (hasSite(draft) && draft.siteOwn && draft.siteOther?.trim()) lines.push(`“${draft.siteOther.trim()}”`);
   const style = designStyles.find((d) => d.id === draft.style);
   if (hasSite(draft) && style) lines.push(lang === "tr" ? `${style.label[lang]} bir görünüm veriliyor…` : `Giving it a ${style.label[lang].toLowerCase()} look…`);
+  else if (hasSite(draft) && draft.styleOwn && draft.styleOther?.trim()) lines.push(`“${draft.styleOther.trim()}”`);
   lines.push(revealCopy.reading[lang]);
   const name = draft.brand.name.trim();
   if (name) lines.push(lang === "tr" ? `${name} adı yerleştiriliyor…` : `Putting the name ${name} in place…`);

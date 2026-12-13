@@ -8,8 +8,8 @@ import { useLang } from "@/lib/i18n/lang";
 import { getLenis, prefersReducedMotion } from "@/lib/scroll/engine";
 import type { HookAnswers } from "@/lib/site/hooks";
 import { defaultSite, hasSite, industryOf, revealCopy, revealLines, taglineOf } from "@/lib/site/preview";
-import { audienceLabels, feels, type BrandStory } from "@/lib/site/identity";
-import { hooks } from "@/lib/site/hooks";
+import { audienceLabels, feelLabel, type BrandStory } from "@/lib/site/identity";
+import { wishesOf } from "@/lib/site/hooks";
 import { needGoals } from "@/lib/site/goals";
 import { sitesFor } from "@/lib/site/create";
 import { startCopy, type StartDraft } from "@/lib/site/start";
@@ -60,7 +60,7 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
   // words, their wishes, who it is for and how it should feel. Without the AI, their words stand.
   useEffect(() => {
     const ctrl = new AbortController();
-    const wishes = hooks.filter((h) => hookAnswers[h.id]).map((h) => h.wish[lang]);
+    const wishes = wishesOf(hookAnswers, lang);
     const body = {
       lang,
       name: draft.brand.name.trim(),
@@ -68,7 +68,7 @@ export function BrandReveal({ draft, hookAnswers, onEdit }: { draft: StartDraft;
       need: draft.needGoal === "other" ? (draft.needOther ?? "") : (needGoals.find((g) => g.id === draft.needGoal)?.label[lang] ?? ""),
       wishes,
       audience: audienceLabels(draft, lang),
-      feel: feels.find((f) => f.id === draft.feel)?.label[lang] ?? "",
+      feel: feelLabel(draft, lang),
       brief: draft.brief,
     };
     fetch("/api/brand-story", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal })

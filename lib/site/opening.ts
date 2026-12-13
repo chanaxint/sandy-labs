@@ -35,3 +35,22 @@ export const openingMedia = {
 
 /** Read by the loading screen: the opening's picture and clip can be shown. */
 export const openingStatus = { ready: false };
+
+/**
+ * The loading screen's mark has grown into the opening's (or the loading screen went
+ * without it): the opening shows its mark, then writes "Sandy Labs" under it.
+ */
+export const markLanded = {
+  done: false,
+  listeners: new Set<() => void>(),
+  land() {
+    if (this.done) return;
+    this.done = true;
+    for (const f of this.listeners) f();
+  },
+  on(f: () => void) {
+    if (this.done) f();
+    else this.listeners.add(f);
+    return () => void this.listeners.delete(f);
+  },
+};

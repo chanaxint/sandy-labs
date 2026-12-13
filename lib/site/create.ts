@@ -63,6 +63,13 @@ export const createCopy = {
   back: { en: "Back", tr: "Geri" },
   siteTitle: { en: "What kind of website does your brand need?", tr: "Markanız nasıl bir web sitesine ihtiyaç duyuyor?" },
   recommended: { en: "Recommended", tr: "Önerilen" },
+  // "Other" for the website's kind and look, in their own words (the start screen).
+  other: { en: "Other", tr: "Diğer" },
+  siteOtherAbout: { en: "Something else, in your own words.", tr: "Başka bir şey, kendi cümlelerinizle." },
+  siteOtherLabel: { en: "What kind of website? In your own words", tr: "Nasıl bir web sitesi? Kendi cümlelerinizle" },
+  siteOtherPlaceholder: { en: "e.g. a menu with online orders", tr: "ör. online sipariş alan bir menü" },
+  styleOtherLabel: { en: "How should it look? In your own words", tr: "Nasıl görünsün? Kendi cümlelerinizle" },
+  styleOtherPlaceholder: { en: "e.g. dark, with gold details", tr: "ör. koyu, altın detaylı" },
   styleTitle: { en: "What design style suits you?", tr: "Tasarım tarzınız nasıl olsun?" },
   dreamTitle: { en: "Tell us about your brand.", tr: "Bize markanızı anlatın." },
   /** After the title, these follow one another in its place (7 s each, sliding up), then it comes back. */

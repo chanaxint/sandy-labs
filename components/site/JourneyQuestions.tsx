@@ -92,8 +92,6 @@ function QuestionCard({ stop }: { stop: StopId }) {
             <BrandStep
               brandName={draft.brand.name}
               setBrandName={(name) => set({ brand: { ...draft.brand, name } })}
-              needsName={draft.brand.needsName}
-              setNeedsName={(needsName) => set({ brand: { ...draft.brand, needsName } })}
               sector={draft.sector}
               setSector={(id) => set(id !== draft.sector ? { sector: id, site: null } : { sector: id })}
               other={draft.sectorOther}

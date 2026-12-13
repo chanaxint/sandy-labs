@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { SitePreview } from "@/components/site/SitePreview";
 import type { SiteType } from "@/lib/site/create";
-import type { HookAnswers } from "@/lib/site/hooks";
+import { goalsOf, type HookAnswers } from "@/lib/site/hooks";
 import { audienceLabels, bookStyle, feels, identityCopy as c, packageFor, type BrandStory } from "@/lib/site/identity";
 import { defaultStyle, industryOf, themes } from "@/lib/site/preview";
 import type { StartDraft } from "@/lib/site/start";
@@ -42,6 +42,11 @@ export function BrandBook({
   const t = themes[style];
   const head = t.serif ? "font-serif font-normal" : "font-sans font-semibold tracking-[-0.02em]";
   const feel = feels.find((f) => f.id === draft.feel);
+  // What they want: their wishes (their own words too) and "Something else" as the need.
+  const wants = [...goalsOf(wishes, lang), ...(draft.needGoal === "other" && draft.needOther?.trim() ? [draft.needOther.trim()] : [])];
+  const ownSite = draft.siteOwn ? (draft.siteOther?.trim() ?? "") : "";
+  const ownStyle = draft.styleOwn ? (draft.styleOther?.trim() ?? "") : "";
+  const ownFeel = draft.feel === "other" ? (draft.feelOther?.trim() ?? "") : "";
   const aud = audienceLabels(draft, lang);
   const tagline = story.kind === "ok" ? story.story.tagline : fallbackTagline;
   const items = packageFor(draft, wishes, lang);
@@ -122,9 +127,14 @@ export function BrandBook({
               <Chips items={aud} line={line} />
             </Block>
           ) : null}
-          {feel ? (
+          {wants.length ? (
+            <Block label={c.wants[lang]} muted={t.muted}>
+              <Chips items={wants} line={line} />
+            </Block>
+          ) : null}
+          {feel || ownFeel ? (
             <Block label={c.feelsLike[lang]} muted={t.muted}>
-              <Chips items={[`${feel.label[lang]}, ${feel.note[lang].toLocaleLowerCase(lang)}`]} line={line} />
+              <Chips items={[feel ? `${feel.label[lang]}, ${feel.note[lang].toLocaleLowerCase(lang)}` : ownFeel]} line={line} />
             </Block>
           ) : null}
         </div>
@@ -139,6 +149,13 @@ export function BrandBook({
               <div className="mt-5 overflow-hidden border" style={{ borderColor: line, borderRadius: Math.max(t.radius, 10) }}>
                 <SitePreview site={site} style={style} sector={draft.sector ?? "other"} name={name} tagline={tagline} lang={lang} />
               </div>
+              {ownSite || ownStyle ? (
+                <p data-own-site className="mt-4 text-[14px] leading-relaxed" style={{ color: t.muted }}>
+                  {ownSite ? `${c.ownSite[lang]}: “${ownSite}”. ` : ""}
+                  {ownStyle ? `${c.ownStyle[lang]}: “${ownStyle}”. ` : ""}
+                  {c.ownSiteNote[lang]}
+                </p>
+              ) : null}
             </Block>
           </section>
         </>
