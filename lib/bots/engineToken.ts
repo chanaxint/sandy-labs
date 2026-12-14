@@ -8,10 +8,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
- * settings, document, channels, test, pause: the site calling the engine. result: the engine calling the
+ * settings, document, channels, test, pause, inbox: the site calling the engine. result: the engine calling the
  * site back with a document's result (signed with the same secret).
  */
-export type EngineAction = "settings" | "document" | "channels" | "result" | "test" | "pause";
+export type EngineAction = "settings" | "document" | "channels" | "result" | "test" | "pause" | "inbox";
 export type EngineClaims = {
   /** workspace id */
   ws: string;

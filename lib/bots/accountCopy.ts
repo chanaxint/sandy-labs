@@ -86,6 +86,7 @@ export const workspaceBotsCopy = {
     grants: { en: "Upload documents", tr: "Belgeleri yükle" },
   } satisfies Record<BusinessBotId, { en: string; tr: string }>,
   finish: { en: "Finish setup", tr: "Kurulumu tamamla" },
+  inbox: { en: "Requests", tr: "Talepler" },
   add: { en: "Set up", tr: "Kur" },
   others: { en: "More bots", tr: "Diğer botlar" },
   none: { en: "No bot is set up for this brand yet.", tr: "Bu marka için henüz kurulmuş bot yok." },

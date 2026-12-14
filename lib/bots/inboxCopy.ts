@@ -1,0 +1,37 @@
+/** Words for the customer assistant's inbox (components/bots/AssistantInbox.tsx). */
+export const inboxCopy = {
+  title: { en: "Requests from your chat", tr: "Sohbetten gelen talepler" },
+  lede: {
+    en: "What visitors asked for in your website chat (an appointment, a call back) and what the assistant handed to a person. Reach them by phone or e-mail, then mark it done.",
+    tr: "Ziyaretçilerin web sitesi sohbetinde istedikleri (randevu, geri arama) ve asistanın bir kişiye devrettikleri. Telefon ya da e-postayla ulaşın, sonra tamamlandı olarak işaretleyin.",
+  },
+  showNew: { en: "Waiting", tr: "Bekleyenler" },
+  showAll: { en: "All", tr: "Tümü" },
+  waiting: { en: "{n} waiting", tr: "{n} bekliyor" },
+  loading: { en: "Reading from the bot engine…", tr: "Bot motorundan okunuyor…" },
+  emptyNew: { en: "Nothing waiting. New requests from your chat appear here.", tr: "Bekleyen yok. Sohbetten gelen yeni talepler burada görünür." },
+  emptyAll: { en: "No requests yet.", tr: "Henüz talep yok." },
+  handover: { en: "Handed to a person", tr: "Bir kişiye devredildi" },
+  request: { en: "Request", tr: "Talep" },
+  name: { en: "Name", tr: "Ad" },
+  reach: { en: "Reach them", tr: "Ulaşın" },
+  service: { en: "About", tr: "Konu" },
+  preference: { en: "When", tr: "Ne zaman" },
+  detail: { en: "Notes", tr: "Notlar" },
+  noReach: { en: "No phone or e-mail was left.", tr: "Telefon ya da e-posta bırakılmadı." },
+  talk: { en: "The conversation", tr: "Konuşma" },
+  roles: {
+    customer: { en: "Visitor", tr: "Ziyaretçi" },
+    assistant: { en: "Assistant", tr: "Asistan" },
+    team: { en: "Your team", tr: "Ekibiniz" },
+  },
+  done: { en: "Mark done", tr: "Tamamlandı" },
+  reopen: { en: "Back to waiting", tr: "Bekleyenlere al" },
+  isDone: { en: "Done", tr: "Tamamlandı" },
+  more: { en: "Older requests", tr: "Daha eski talepler" },
+  refresh: { en: "Refresh", tr: "Yenile" },
+  privacy: {
+    en: "These are your visitors' personal details: use them only to answer what they asked.",
+    tr: "Bunlar ziyaretçilerinizin kişisel bilgileri: yalnızca istediklerine cevap vermek için kullanın.",
+  },
+} as const;

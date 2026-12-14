@@ -141,6 +141,11 @@ function InstallCard({ install, workspaceId, waiting, engine }: { install: Insta
             {c.connect[install.bot][lang]} <span aria-hidden>→</span>
           </Link>
         ) : null}
+        {engine && install.bot === "assistant" && (install.status === "testing" || install.status === "live" || install.status === "paused") ? (
+          <Link href={`/workspace/${workspaceId}/bots/assistant#inbox`} data-bot-inbox className="btn btn-quiet">
+            {c.inbox[lang]} <span aria-hidden>→</span>
+          </Link>
+        ) : null}
         <Link href={editHref(workspaceId, install.bot)} data-bot-edit={install.bot} className="btn btn-quiet">
           {install.status === "setup" ? c.finish[lang] : c.edit[lang]} <span aria-hidden>→</span>
         </Link>

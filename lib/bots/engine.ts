@@ -2,6 +2,7 @@ import "server-only";
 import type { BotInstallRow } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { signEngineToken } from "./engineToken";
+import { readInbox, type Inbox } from "./inbox";
 
 /**
  * The bot engine (docs/business-bots-platform.md): Sandy Labs' own server that runs the
@@ -190,5 +191,60 @@ export async function setEngineState(
     return !error && data === true ? want : null;
   } catch {
     return null;
+  }
+}
+
+type AssistantInstall = Pick<BotInstallRow, "id" | "workspace_id" | "bot" | "revision">;
+
+/**
+ * The customer assistant's inbox (lib/bots/inbox.ts):
+ *   GET {BOT_ENGINE_URL}/v1/installs/{install id}/inbox?show=new|all&before=<request id>
+ *   Authorization: Bearer <signed token: …, action "inbox">
+ *   → 200 { requests: [...], new: <count waiting>, more: <older ones exist> }
+ * Null when the engine isn't there or the answer isn't in that shape.
+ */
+export async function getInbox(install: AssistantInstall, show: "new" | "all", before: number | null): Promise<Inbox | null> {
+  if (!engineConfigured() || install.bot !== "assistant") return null;
+  const base = (process.env.BOT_ENGINE_URL ?? "").replace(/\/$/, "");
+  const token = signEngineToken({ ws: install.workspace_id, bot: install.bot, install: install.id, rev: install.revision, act: "inbox" }, process.env.BOT_ENGINE_SECRET ?? "");
+  const query = new URLSearchParams({ show, ...(before ? { before: String(before) } : {}) });
+  try {
+    const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/inbox?${query}`, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    return readInbox(await res.json().catch(() => null));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Marks one request done (or back to new):
+ *   POST {BOT_ENGINE_URL}/v1/installs/{install id}/inbox/{request id}
+ *   Authorization: Bearer <signed token: …, action "inbox">
+ *   { workspace_id, bot, revision, status: "new" | "done" }   → 200 { id, status }
+ * "missing" when the engine has no such request for this assistant.
+ */
+export async function markInbox(install: AssistantInstall, requestId: number, status: "new" | "done"): Promise<"ok" | "missing" | "failed"> {
+  if (!engineConfigured() || install.bot !== "assistant") return "failed";
+  const base = (process.env.BOT_ENGINE_URL ?? "").replace(/\/$/, "");
+  const token = signEngineToken({ ws: install.workspace_id, bot: install.bot, install: install.id, rev: install.revision, act: "inbox" }, process.env.BOT_ENGINE_SECRET ?? "");
+  try {
+    const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/inbox/${requestId}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ workspace_id: install.workspace_id, bot: install.bot, revision: install.revision, status }),
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+    if (res.status === 404) return "missing";
+    if (!res.ok) return "failed";
+    const body = (await res.json().catch(() => null)) as { status?: unknown } | null;
+    return body?.status === status ? "ok" : "failed";
+  } catch {
+    return "failed";
   }
 }

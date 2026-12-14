@@ -109,6 +109,14 @@ that service is connected; nothing is shown as working before it works.
    (`pauseWithoutAccess`): when the Bots tab opens, after an iyzico notification, and in a daily
    sweep (`GET /api/bots/engine/sweep`, Vercel Cron in `vercel.json`, `Authorization: Bearer
    CRON_SECRET`, 404 otherwise). A canceled subscription keeps its bots until the paid period ends.
+7. **The assistant's inbox** (`components/bots/AssistantInbox.tsx`, on the assistant's page,
+   `#inbox`; "Requests" on its card): the requests and handovers the website chat took, kept on
+   the engine and read through the site (`GET /api/workspaces/{id}/bots/assistant/inbox?show=new|all&before=`
+   → engine `GET /v1/installs/{id}/inbox`, act "inbox"), each with how to reach the visitor and the
+   end of the conversation; "Mark done" / "Back to waiting" (`POST …/inbox/{request id}` → engine
+   `POST /v1/installs/{id}/inbox/{request id}`). The engine's answer is checked before it is shown
+   (`lib/bots/inbox.ts`); the visitor's chat session id never leaves the engine. Members only; the plan
+   doesn't gate it.
 
 The engine's first call, its contract:
 

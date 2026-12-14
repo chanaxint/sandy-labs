@@ -261,7 +261,9 @@ Rules:
   connected: every complete setup waits as `ready` and the page says so. The engine itself lives in the separate private repo
   `chanaxint/sandy-labs-engine` (never in this repo). Each card's Put it to work / Pause / Resume calls the engine
   (`/api/workspaces/{id}/bots/{bot}/state`, `lib/data/botRunning.ts`, acts "test"/"pause"); bots whose plan ended are
-  paused there (`pauseWithoutAccess`: Bots tab, iyzico notification, daily sweep `/api/bots/engine/sweep` with `CRON_SECRET`, `vercel.json`). Customer path: the doc's "How a customer gets
+  paused there (`pauseWithoutAccess`: Bots tab, iyzico notification, daily sweep `/api/bots/engine/sweep` with `CRON_SECRET`, `vercel.json`). The assistant's
+  inbox (`AssistantInbox.tsx` on `/workspace/{id}/bots/assistant#inbox`, `lib/bots/inbox.ts`, `lib/data/botInbox.ts`, act "inbox")
+  reads the chat's requests and handovers from the engine and marks them done. Customer path: the doc's "How a customer gets
   a bot". The invoices desk (owner's choice: invoices are uploaded on the site; doc "The invoices desk"):
   `/workspace/{id}/bots/invoices` (`components/bots/InvoiceDesk.tsx`, copy `lib/bots/invoices/copy.ts`): drop/choose/photo,
   PDF/photo/e-Fatura XML up to 8 MB checked by type, extension and first bytes, stored under `<ws>/bots/invoices/`,

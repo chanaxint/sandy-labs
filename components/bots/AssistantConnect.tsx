@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AssistantInbox } from "@/components/bots/AssistantInbox";
 import type { DeskState } from "@/components/bots/DocumentParts";
 import { botConnections } from "@/lib/bots/connections";
 import { assistantConnectCopy as c, deskCopy } from "@/lib/bots/documents/copy";
@@ -13,9 +14,10 @@ export type Channels = { widgetSrc: string; chatUrl: string };
 /**
  * The customer assistant's connect page: the line of code for the website and the direct chat
  * link, both as the bot engine serves them for this brand's assistant. Until the engine runs it
- * neither exists, and the page says so instead of showing a code that would do nothing.
+ * neither exists, and the page says so instead of showing a code that would do nothing. Below,
+ * the inbox of what the chat took (once the engine has run the assistant).
  */
-export function AssistantConnect({ workspaceId, state, channels }: { workspaceId: string; state: DeskState; channels: Channels | null }) {
+export function AssistantConnect({ workspaceId, state, channels, inbox }: { workspaceId: string; state: DeskState; channels: Channels | null; inbox: boolean }) {
   const { lang } = useLang();
   const name = botSetups.assistant.name[lang];
   const head = (
@@ -78,6 +80,8 @@ export function AssistantConnect({ workspaceId, state, channels }: { workspaceId
           </section>
         </div>
       ) : null}
+
+      {inbox ? <AssistantInbox workspaceId={workspaceId} /> : null}
 
       {later.length ? (
         <p className="text-[0.92rem] text-stone" data-connect-later>
