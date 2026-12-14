@@ -6,7 +6,7 @@ import { isSupabaseConfigured, supabasePublishableKey, supabaseUrl } from "@/lib
 /**
  * Two jobs, by path:
  *  - /studio: the Story Studio lock (below, unchanged).
- *  - /dashboard, /workspace/*, /auth/*, /api/*: the Supabase session is refreshed (its
+ *  - /dashboard, /account, /workspace/*, /auth/*, /api/*: the Supabase session is refreshed (its
  *    cookies renewed on the response), and signed-out visitors to /dashboard and
  *    /workspace/* are sent to sign in (`next` brings them back). Only while Supabase is
  *    configured; until then the pages show their own "not connected yet" state.
@@ -71,7 +71,7 @@ async function accountSession(request: NextRequest) {
   const signedIn = Boolean(data?.claims?.sub);
 
   const path = request.nextUrl.pathname;
-  const isPrivate = path === "/dashboard" || path === "/workspace" || path.startsWith("/workspace/");
+  const isPrivate = path === "/dashboard" || path === "/account" || path === "/workspace" || path.startsWith("/workspace/");
   if (!signedIn && isPrivate) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/sign-in";
@@ -86,5 +86,5 @@ async function accountSession(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/studio", "/studio/:path*", "/dashboard", "/workspace/:path*", "/auth/:path*", "/api/:path*"],
+  matcher: ["/studio", "/studio/:path*", "/dashboard", "/account", "/workspace/:path*", "/auth/:path*", "/api/:path*"],
 };

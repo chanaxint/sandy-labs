@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import type { BotInstallRow } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { engineLimits } from "@/lib/billing/limits";
@@ -261,5 +262,94 @@ export async function markInbox(install: AssistantInstall, requestId: number, st
     return body?.status === status ? "ok" : "failed";
   } catch {
     return "failed";
+  }
+}
+
+const knowledgeAnswerSchema = z.object({
+  answer: z.string().trim().min(1).max(6000),
+  found: z.boolean(),
+  sources: z.array(z.object({ n: z.number().int().min(1).max(50), file: z.string().max(200), part: z.number().int().min(1) }).strict()).max(20),
+});
+export type KnowledgeAnswer = z.infer<typeof knowledgeAnswerSchema>;
+export type AskOutcome = { ok: true; answer: KnowledgeAnswer } | { ok: false; reason: "off" | "not_running" | "ai_off" | "over_limit" | "failed" };
+
+/**
+ * A team member's question to the knowledge assistant, answered by the engine from the
+ * business's documents only:
+ *   POST {BOT_ENGINE_URL}/v1/installs/{install id}/ask   (action "ask")
+ *   { workspace_id, bot, revision, question, lang } → { answer, found, sources: [{ n, file, part }] }
+ */
+export async function askKnowledge(install: AssistantInstall, question: string, lang: "en" | "tr"): Promise<AskOutcome> {
+  if (!engineConfigured() || install.bot !== "knowledge") return { ok: false, reason: "off" };
+  const base = (process.env.BOT_ENGINE_URL ?? "").replace(/\/$/, "");
+  const token = signEngineToken({ ws: install.workspace_id, bot: install.bot, install: install.id, rev: install.revision, act: "ask" }, process.env.BOT_ENGINE_SECRET ?? "");
+  try {
+    const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/ask`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ workspace_id: install.workspace_id, bot: install.bot, revision: install.revision, question, lang }),
+      // The answer is written by a model: up to a minute.
+      signal: AbortSignal.timeout(60_000),
+      cache: "no-store",
+    });
+    if (res.status === 409) return { ok: false, reason: "not_running" };
+    if (res.status === 503) return { ok: false, reason: "ai_off" };
+    if (res.status === 429) return { ok: false, reason: "over_limit" };
+    if (!res.ok) return { ok: false, reason: "failed" };
+    const parsed = knowledgeAnswerSchema.safeParse(await res.json().catch(() => null));
+    return parsed.success ? { ok: true, answer: parsed.data } : { ok: false, reason: "failed" };
+  } catch {
+    return { ok: false, reason: "failed" };
+  }
+}
+
+/**
+ * A document removed on the site leaves the engine too (the knowledge assistant's text):
+ *   POST {BOT_ENGINE_URL}/v1/installs/{install id}/forget   (action "forget", doc)
+ *   { workspace_id, bot, revision, document_id } → { forgotten: true }
+ */
+export async function forgetDocument(install: AssistantInstall, documentId: string): Promise<boolean> {
+  if (!engineConfigured()) return false;
+  const base = (process.env.BOT_ENGINE_URL ?? "").replace(/\/$/, "");
+  const token = signEngineToken(
+    { ws: install.workspace_id, bot: install.bot, install: install.id, rev: install.revision, act: "forget", doc: documentId },
+    process.env.BOT_ENGINE_SECRET ?? "",
+  );
+  try {
+    const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/forget`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ workspace_id: install.workspace_id, bot: install.bot, revision: install.revision, document_id: documentId }),
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The brand or its account was deleted: everything the engine kept for the install goes
+ * (settings, files' results, the assistant's conversations and requests, the knowledge text).
+ *   POST {BOT_ENGINE_URL}/v1/installs/{install id}/remove   (action "remove")
+ *   { workspace_id, bot, revision } → { removed: true }   (the same for an install it never had)
+ */
+export async function removeInstall(install: AssistantInstall): Promise<boolean> {
+  if (!engineConfigured()) return false;
+  const base = (process.env.BOT_ENGINE_URL ?? "").replace(/\/$/, "");
+  const token = signEngineToken({ ws: install.workspace_id, bot: install.bot, install: install.id, rev: install.revision, act: "remove" }, process.env.BOT_ENGINE_SECRET ?? "");
+  try {
+    const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/remove`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ workspace_id: install.workspace_id, bot: install.bot, revision: install.revision }),
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+    const body = (await res.json().catch(() => null)) as { removed?: unknown } | null;
+    return res.ok && body?.removed === true;
+  } catch {
+    return false;
   }
 }

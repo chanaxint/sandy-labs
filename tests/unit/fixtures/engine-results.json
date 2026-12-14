@@ -1,0 +1,605 @@
+[
+ {
+  "bot": "collections",
+  "result": {
+   "summary": "Alacak listesi alındı: 6 satır",
+   "rows": 6,
+   "output": {
+    "title": "14.12.2026 itibarıyla alacaklar",
+    "figures": [
+     {
+      "label": "Açık bakiye",
+      "value": "3.400,50 TL"
+     },
+     {
+      "label": "Vadesi geçmiş",
+      "value": "3.000,50 TL"
+     },
+     {
+      "label": "Vadesi gelmemiş",
+      "value": "400,00 TL"
+     },
+     {
+      "label": "1–30 gün gecikmiş",
+      "value": "1.000,00 TL"
+     },
+     {
+      "label": "31–60 gün gecikmiş",
+      "value": "2.000,50 TL"
+     },
+     {
+      "label": "Müşteri",
+      "value": "2"
+     }
+    ],
+    "table": {
+     "columns": [
+      "Müşteri",
+      "Açık",
+      "Gecikmiş",
+      "En eski (gün)",
+      "Fatura",
+      "Telefon",
+      "E-posta"
+     ],
+     "rows": [
+      [
+       "Ay Market",
+       "3.000,50",
+       "3.000,50",
+       "40",
+       "2",
+       "905321112233",
+       "ay@example.com"
+      ],
+      [
+       "Deniz Ltd",
+       "400,00",
+       "0,00",
+       "0",
+       "1",
+       "",
+       "deniz@example.com"
+      ]
+     ]
+    },
+    "drafts": [
+     {
+      "title": "Ay Market · 3.000,50 TL · 40 gün gecikme",
+      "body": "Sayın Ay Market,\nAşağıdaki faturalarınızın vadesi 40 gün önce doldu. Lütfen bu hafta içinde ödeyiniz.\n• F-2 · vade 04.11.2026 · 2.000,50 TL (40 gün gecikme)\n• F-1 · vade 04.12.2026 · 1.000,00 TL (10 gün gecikme)\nToplam: 3.000,50 TL\nÖdeme bilgisi: Örnek Bank · IBAN TR00 0000\nBize ulaşın: 0232 000 00 00\nMuhasebe",
+      "phone": "905321112233",
+      "email": "ay@example.com"
+     },
+     {
+      "title": "Deniz Ltd · 400,00 TL · vadesi yaklaşıyor",
+      "body": "Merhaba Deniz Ltd,\nKardeş Gıda olarak küçük bir hatırlatma: aşağıdaki faturalarınızın vadesi yaklaşıyor.\n• F-3 · vade 17.12.2026 · 400,00 TL\nToplam: 400,00 TL\nÖdeme bilgisi: Örnek Bank · IBAN TR00 0000\nBize ulaşın: 0232 000 00 00\nMuhasebe",
+      "email": "deniz@example.com"
+     }
+    ],
+    "notes": [
+     "1 satır atlandı: müşteri, tutar ya da tarih okunamadı.",
+     "Bakiyesi kapanmış 1 fatura listeye alınmadı."
+    ]
+   },
+   "warnings": [
+    "“Boş” sayfası boş."
+   ]
+  }
+ },
+ {
+  "bot": "reports",
+  "result": {
+   "summary": "Satış verisi alındı: 28 satır",
+   "rows": 28,
+   "output": {
+    "title": "Haftalık rapor · 07.12.2026 – 13.12.2026",
+    "figures": [
+     {
+      "label": "Dönem",
+      "value": "07.12.2026 – 13.12.2026"
+     },
+     {
+      "label": "Ciro",
+      "value": "1.050,00 TL"
+     },
+     {
+      "label": "Değişim",
+      "value": "-50,0%"
+     },
+     {
+      "label": "Günlük ortalama",
+      "value": "150,00 TL"
+     },
+     {
+      "label": "Brüt kâr",
+      "value": "140,00 TL"
+     },
+     {
+      "label": "Kâr marjı",
+      "value": "13,3%"
+     }
+    ],
+    "table": {
+     "columns": [
+      "Ürün",
+      "Bu dönem",
+      "Önceki dönem",
+      "Değişim",
+      "Pay"
+     ],
+     "rows": [
+      [
+       "Kupa",
+       "700,00",
+       "700,00",
+       "0,0%",
+       "66,7%"
+      ],
+      [
+       "Tabak",
+       "350,00",
+       "1.400,00",
+       "-75,0%",
+       "33,3%"
+      ]
+     ]
+    },
+    "drafts": [
+     {
+      "title": "Yönetici notu",
+      "body": "Ciro 1.050,00 TL oldu.\n\nDikkat:\n• Tabak maliyetin altında.\n\nÖneriler:\n• Tabak fiyatını güncelleyin."
+     }
+    ],
+    "notes": [
+     "Tabak: önceki döneme göre 1.050,00 TL düştü.",
+     "Maliyetin altında satılan: Tabak"
+    ]
+   },
+   "warnings": [
+    "“Boş” sayfası boş."
+   ]
+  }
+ },
+ {
+  "bot": "reports",
+  "result": {
+   "summary": "Satış verisi alındı: 2 satır",
+   "rows": 2,
+   "output": {
+    "title": "Aylık rapor · 01.12.2026 – 01.12.2026",
+    "figures": [
+     {
+      "label": "Dönem",
+      "value": "01.12.2026 – 01.12.2026"
+     },
+     {
+      "label": "Ciro",
+      "value": "100,00 TL"
+     },
+     {
+      "label": "Değişim",
+      "value": "+25,0%"
+     },
+     {
+      "label": "Günlük ortalama",
+      "value": "100,00 TL"
+     }
+    ],
+    "table": {
+     "columns": [
+      "Ürün",
+      "Bu dönem",
+      "Önceki dönem",
+      "Değişim",
+      "Pay"
+     ],
+     "rows": [
+      [
+       "(ürün yok)",
+       "100,00",
+       "80,00",
+       "+25,0%",
+       "100,0%"
+      ]
+     ]
+    },
+    "notes": [
+     "Yazılı yorum henüz açık değil; rakamlar eksiksiz."
+    ]
+   }
+  }
+ },
+ {
+  "bot": "products",
+  "result": {
+   "summary": "Ürün listesi alındı: 2 satır",
+   "rows": 2,
+   "output": {
+    "title": "Ürün metinleri",
+    "figures": [
+     {
+      "label": "Yazılan ürün",
+      "value": "2 / 2"
+     }
+    ],
+    "table": {
+     "columns": [
+      "No",
+      "Ürün",
+      "Başlık",
+      "Kontrol / eksik bilgi"
+     ],
+     "rows": [
+      [
+       "1",
+       "Kupa",
+       "Lale El Yapımı Seramik Kupa 350 ml Mavi",
+       "bulaşık makinesi"
+      ],
+      [
+       "2",
+       "Tabak",
+       "EN İYİ TABAK",
+       "başlık tamamen büyük harf; “en iyi” geçiyor"
+      ]
+     ]
+    },
+    "drafts": [
+     {
+      "title": "1. Kupa",
+      "body": "Lale El Yapımı Seramik Kupa 350 ml Mavi\n\nEl yapımı kupa.\n\nSabah kahveniz için.\n\n• 350 ml\n\nSevgiyle, Lale\n\nAnahtar kelimeler: seramik kupa"
+     },
+     {
+      "title": "2. Tabak",
+      "body": "EN İYİ TABAK\n\nEn iyi tabak.\n\nx\n\nSevgiyle, Lale"
+     }
+    ]
+   },
+   "warnings": [
+    "“Boş” sayfası boş."
+   ]
+  }
+ },
+ {
+  "bot": "quotes",
+  "result": {
+   "summary": "Dosya alındı: 0 satır",
+   "rows": 0,
+   "output": {
+    "title": "Teklif UK-2026-0001",
+    "figures": [
+     {
+      "label": "Teklif no",
+      "value": "UK-2026-0001"
+     },
+     {
+      "label": "Müşteri",
+      "value": "Ayşe Yılmaz"
+     },
+     {
+      "label": "Ara toplam",
+      "value": "3.750,50 TL"
+     },
+     {
+      "label": "KDV %20",
+      "value": "750,10 TL"
+     },
+     {
+      "label": "Genel toplam",
+      "value": "4.500,60 TL"
+     },
+     {
+      "label": "Geçerlilik",
+      "value": "24.12.2026"
+     }
+    ],
+    "table": {
+     "columns": [
+      "Kalem",
+      "Miktar",
+      "Birim",
+      "Birim fiyat",
+      "Tutar",
+      "Not"
+     ],
+     "rows": [
+      [
+       "Klima montajı",
+       "2",
+       "adet",
+       "1.500,00 TL",
+       "3.000,00 TL",
+       ""
+      ],
+      [
+       "Bakım",
+       "1",
+       "adet",
+       "750,50 TL",
+       "750,50 TL",
+       ""
+      ],
+      [
+       "Bakır boru",
+       "5",
+       "",
+       "fiyatlandırılacak",
+       "",
+       "listede yok"
+      ],
+      [
+       "uydurma",
+       "1",
+       "",
+       "fiyatlandırılacak",
+       "",
+       ""
+      ]
+     ]
+    },
+    "drafts": [
+     {
+      "title": "Teklif UK-2026-0001",
+      "body": "Usta Klima\n0212\n\nTeklif UK-2026-0001 · 14.12.2026\nSayın Ayşe Yılmaz\nKonu: Montaj\n\nTalebiniz için teşekkürler.\n\n• Klima montajı — 2 adet × 1.500,00 TL = 3.000,00 TL\n• Bakım — 1 adet × 750,50 TL = 750,50 TL\n• Bakır boru — 5  × fiyatlandırılacak\n• uydurma — 1  × fiyatlandırılacak\n\nAra toplam: 3.750,50 TL\nKDV %20: 750,10 TL\nGenel toplam: 4.500,60 TL\n\nBu teklif 24.12.2026 tarihine kadar geçerlidir.\n• Fiyatlara KDV dahil değildir.\nIBAN: TR11\n\nSatış"
+     },
+     {
+      "title": "Müşteriye sorulacaklar",
+      "body": "• Kat bilgisi"
+     }
+    ],
+    "notes": [
+     "Fiyat listenizde yok, bunları siz fiyatlandırın: Bakır boru, uydurma"
+    ]
+   }
+  }
+ },
+ {
+  "bot": "quotes",
+  "result": {
+   "summary": "Dosya alındı: 0 satır",
+   "rows": 0,
+   "output": {
+    "title": "Teklif UK-2026-0002",
+    "figures": [
+     {
+      "label": "Teklif no",
+      "value": "UK-2026-0002"
+     },
+     {
+      "label": "Müşteri",
+      "value": "Ayşe Yılmaz"
+     },
+     {
+      "label": "Ara toplam",
+      "value": "3.750,50 TL"
+     },
+     {
+      "label": "KDV %20",
+      "value": "750,10 TL"
+     },
+     {
+      "label": "Genel toplam",
+      "value": "4.500,60 TL"
+     },
+     {
+      "label": "Geçerlilik",
+      "value": "24.12.2026"
+     }
+    ],
+    "table": {
+     "columns": [
+      "Kalem",
+      "Miktar",
+      "Birim",
+      "Birim fiyat",
+      "Tutar",
+      "Not"
+     ],
+     "rows": [
+      [
+       "Klima montajı",
+       "2",
+       "adet",
+       "1.500,00 TL",
+       "3.000,00 TL",
+       ""
+      ],
+      [
+       "Bakım",
+       "1",
+       "adet",
+       "750,50 TL",
+       "750,50 TL",
+       ""
+      ],
+      [
+       "Bakır boru",
+       "5",
+       "",
+       "fiyatlandırılacak",
+       "",
+       "listede yok"
+      ],
+      [
+       "uydurma",
+       "1",
+       "",
+       "fiyatlandırılacak",
+       "",
+       ""
+      ]
+     ]
+    },
+    "drafts": [
+     {
+      "title": "Teklif UK-2026-0002",
+      "body": "Usta Klima\n0212\n\nTeklif UK-2026-0002 · 14.12.2026\nSayın Ayşe Yılmaz\nKonu: Montaj\n\nTalebiniz için teşekkürler.\n\n• Klima montajı — 2 adet × 1.500,00 TL = 3.000,00 TL\n• Bakım — 1 adet × 750,50 TL = 750,50 TL\n• Bakır boru — 5  × fiyatlandırılacak\n• uydurma — 1  × fiyatlandırılacak\n\nAra toplam: 3.750,50 TL\nKDV %20: 750,10 TL\nGenel toplam: 4.500,60 TL\n\nBu teklif 24.12.2026 tarihine kadar geçerlidir.\n• Fiyatlara KDV dahil değildir.\nIBAN: TR11\n\nSatış"
+     },
+     {
+      "title": "Müşteriye sorulacaklar",
+      "body": "• Kat bilgisi"
+     }
+    ],
+    "notes": [
+     "Fiyat listenizde yok, bunları siz fiyatlandırın: Bakır boru, uydurma"
+    ]
+   }
+  }
+ },
+ {
+  "bot": "quotes",
+  "result": {
+   "summary": "File taken: 0 rows",
+   "rows": 0,
+   "warnings": [
+    "Add your price list to the bot's setup first."
+   ]
+  }
+ },
+ {
+  "bot": "grants",
+  "result": {
+   "summary": "Belge alındı",
+   "output": {
+    "title": "Girişimci Destek",
+    "figures": [
+     {
+      "label": "Program",
+      "value": "Girişimci Destek"
+     },
+     {
+      "label": "Kurum",
+      "value": "KOSGEB"
+     },
+     {
+      "label": "Son başvuru",
+      "value": "rehberde yok"
+     },
+     {
+      "label": "Uygun kriter",
+      "value": "1 / 2"
+     },
+     {
+      "label": "Belirsiz",
+      "value": "1"
+     },
+     {
+      "label": "Uygun değil",
+      "value": "0"
+     }
+    ],
+    "table": {
+     "columns": [
+      "Kriter",
+      "Kaynak",
+      "Durum",
+      "Gerekçe / gereken"
+     ],
+     "rows": [
+      [
+       "En az 1 çalışan",
+       "s.2 m.4",
+       "Uygun",
+       "4 çalışan"
+      ],
+      [
+       "Ciro sınırı",
+       "s.2 m.5",
+       "Belirsiz",
+       "Ciro bilgisi gerekli"
+      ]
+     ]
+    },
+    "drafts": [
+     {
+      "title": "Ön değerlendirme",
+      "body": "Ön koşullar büyük ölçüde sağlanıyor.\n\n%60 destek (s.3)."
+     },
+     {
+      "title": "Hazırlanacak belgeler",
+      "body": "• Vergi levhası"
+     },
+     {
+      "title": "Başvurunun bölümleri",
+      "body": "• İş planı"
+     }
+    ],
+    "notes": [
+     "Rehber ve bilgilerinize göre bir ön kontrol, karar değildir: kararı kurum verir. Her kriteri kaynağında doğrulayın."
+    ]
+   }
+  }
+ },
+ {
+  "bot": "knowledge",
+  "result": {
+   "summary": "Belge alındı"
+  }
+ },
+ {
+  "bot": "collections",
+  "result": {
+   "summary": "Alacak listesi alındı: 3 satır",
+   "rows": 3,
+   "warnings": [
+    "Şu sütunlar bulunamadı: vade veya fatura tarihi.",
+    "“Boş” sayfası boş."
+   ]
+  }
+ },
+ {
+  "bot": "products",
+  "result": {
+   "summary": "Product list taken: 2 rows",
+   "rows": 2,
+   "output": {
+    "title": "Product copy",
+    "figures": [
+     {
+      "label": "Products written",
+      "value": "0 / 2"
+     }
+    ],
+    "table": {
+     "columns": [
+      "No.",
+      "Product",
+      "Title",
+      "Check / missing"
+     ],
+     "rows": [
+      [
+       "1",
+       "Kupa",
+       "",
+       "not written"
+      ],
+      [
+       "2",
+       "Tabak",
+       "",
+       "not written"
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "bot": "knowledge",
+  "result": {
+   "summary": "Belge alındı"
+  }
+ },
+ {
+  "bot": "grants",
+  "result": {
+   "summary": "Document taken: 2 pages",
+   "pages": 2,
+   "warnings": [
+    "Nothing could be made from this file.",
+    "It's a scan: there's no text in it to read yet."
+   ]
+  }
+ }
+]

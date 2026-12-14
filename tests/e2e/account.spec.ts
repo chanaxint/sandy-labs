@@ -123,6 +123,19 @@ test("the account API answers not_configured without Supabase", async ({ request
   expect(result.status()).toBe(503);
   expect(await result.json()).toEqual({ error: "not_configured" });
   expect((await request.post("/api/account/workspaces", { data: { brandName: "X", needsName: false, sector: null } })).status()).toBe(503);
+  // The person's data: export and deletion.
+  expect((await request.get("/api/account/export")).status()).toBe(503);
+  const del = await request.post("/api/account/delete", { data: { email: "a@example.com" } });
+  expect(del.status()).toBe(503);
+  expect(await del.json()).toEqual({ error: "not_configured" });
+  expect((await request.post("/api/workspaces/00000000-0000-4000-8000-000000000000/bots/knowledge/ask", { data: { question: "izin?", lang: "tr" } })).status()).toBe(503);
+});
+
+test("the account page is honest while accounts aren't connected", async ({ page }) => {
+  const res = await page.goto("/account");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator("[data-delete-account], [data-export-data]")).toHaveCount(0);
 });
 
 test("no sign-in links while accounts aren't connected", async ({ page }) => {

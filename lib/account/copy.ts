@@ -109,6 +109,41 @@ export const authCopy = {
   } satisfies Record<AuthError, Copy>,
 };
 
+/** The account page (/account): the person's data and the account's deletion (KVKK). */
+export const myAccountCopy = {
+  eyebrow: { en: "Your account", tr: "Hesabınız" },
+  title: { en: "Your data, in your hands.", tr: "Verileriniz, sizin elinizde." },
+  lede: {
+    en: "Download everything your account holds, or delete the account and the brands only you own.",
+    tr: "Hesabınızdaki her şeyi indirin ya da hesabı ve yalnızca sizin sahip olduğunuz markaları silin.",
+  },
+  exportTitle: { en: "Download your data", tr: "Verilerinizi indirin" },
+  exportText: {
+    en: "One JSON file: your profile, every brand you belong to, its memory, tasks, deliverables, bot setups and documents' results. Files are listed; download them from each workspace.",
+    tr: "Tek bir JSON dosyası: profiliniz, üyesi olduğunuz her marka, hafızası, görevleri, teslimleri, bot kurulumları ve belgelerin sonuçları. Dosyalar listelenir; her çalışma alanından indirebilirsiniz.",
+  },
+  exportButton: { en: "Download my data", tr: "Verilerimi indir" },
+  deleteTitle: { en: "Delete your account", tr: "Hesabınızı silin" },
+  deleteText: {
+    en: "This can't be undone. Brands only you own are deleted with everything in them: their bot subscriptions are cancelled, the bots' server forgets them and their files go. Brands with another owner stay with them.",
+    tr: "Bu geri alınamaz. Yalnızca sizin sahip olduğunuz markalar içindeki her şeyle silinir: bot abonelikleri iptal edilir, botların sunucusu onları unutur ve dosyaları silinir. Başka sahibi olan markalar onlarda kalır.",
+  },
+  willDelete: { en: "Deleted with it", tr: "Onunla silinecek" },
+  willLeave: { en: "You leave (another owner keeps them)", tr: "Ayrılacağınız (başka sahibi var)" },
+  blocked: { en: "Others still use these; ask us to hand them over first", tr: "Bunları başkaları kullanıyor; önce devretmek için bize yazın" },
+  unnamed: { en: "Unnamed brand", tr: "İsimsiz marka" },
+  reauthNote: {
+    en: "For your safety it needs a sign-in in the last 15 minutes.",
+    tr: "Güvenliğiniz için son 15 dakika içinde giriş yapmış olmanız gerekir.",
+  },
+  signInAgain: { en: "Sign in again", tr: "Tekrar giriş yap" },
+  confirmLabel: { en: "Type your e-mail address to confirm", tr: "Onaylamak için e-posta adresinizi yazın" },
+  deleteButton: { en: "Delete my account", tr: "Hesabımı sil" },
+  deleting: { en: "Deleting…", tr: "Siliniyor…" },
+  deleted: { en: "Your account has been deleted.", tr: "Hesabınız silindi." },
+  link: { en: "Account & data", tr: "Hesap ve veriler" },
+};
+
 export const dashboardCopy = {
   eyebrow: { en: "Your brands", tr: "Markalarınız" },
   title: { en: "Every brand, with its own team.", tr: "Her marka, kendi ekibiyle." },
@@ -176,6 +211,9 @@ export type ActionError =
   | "plan_needed"
   | "not_tried"
   | "monthly_limit"
+  | "confirm_mismatch"
+  | "reauth"
+  | "has_members"
   | "generic";
 
 /** What the browser can get back from an account API route: an ActionError, or a rate limit (429). */
@@ -234,6 +272,15 @@ export const actionErrors: Record<ClientError, Copy> = {
   monthly_limit: {
     en: "This month's limit for your plan is reached. It starts again on the 1st of next month.",
     tr: "Planınızın bu ayki sınırına ulaşıldı. Gelecek ayın 1'inde yeniden başlar.",
+  },
+  confirm_mismatch: { en: "That isn't your account's e-mail address.", tr: "Bu, hesabınızın e-posta adresi değil." },
+  reauth: {
+    en: "For your safety, sign in again, then delete the account within 15 minutes.",
+    tr: "Güvenliğiniz için tekrar giriş yapın, ardından 15 dakika içinde hesabı silin.",
+  },
+  has_members: {
+    en: "You are the only owner of a brand others still use. Ask us to hand it over first.",
+    tr: "Başkalarının hâlâ kullandığı bir markanın tek sahibisiniz. Önce devretmek için bize yazın.",
   },
   generic: { en: "Something went wrong. Please try again in a moment.", tr: "Bir şeyler ters gitti. Lütfen biraz sonra tekrar deneyin." },
 };

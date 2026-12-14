@@ -197,7 +197,25 @@ the bot; the one-click connections that come later are named under "Coming later
   The type, extension and first bytes must agree (`lib/bots/documents/files.ts`: zip for XLSX/DOCX,
   OLE for XLS/DOC, plain text with no zero bytes for CSV/TXT). The engine's result for such a file
   (`fileResultSchema`): `rows?`, `pages?`, `summary?` (one line, the customer's language),
-  `warnings?` (up to ten short lines); nothing else is stored.
+  `warnings?` (up to ten short lines) and `output?`, what the bot made from it (`botOutputSchema`):
+  `{title, figures[≤12], table{columns≤12, rows≤500}, drafts[≤300] {title, body, phone?, email?},
+  notes[≤20]}`, shown under the file (`components/bots/BotOutput.tsx`: the table as a CSV for Turkish
+  Excel with a formula guard, each draft copied or opened in WhatsApp / e-mail). Every number is the
+  engine's code, the model only matches items and writes words. Results up to 1 MB.
+- **Knowledge, asking**: once the bot runs (testing/live), the desk shows "Ask your documents"
+  (`components/bots/KnowledgeAsk.tsx`, `POST /api/workspaces/{id}/bots/knowledge/ask`, 120 an hour
+  per person, `lib/data/botKnowledge.ts`):
+
+  ```
+  POST {BOT_ENGINE_URL}/v1/installs/{install id}/ask   act "ask"
+  { workspace_id, bot, revision, question, lang }
+  → 200 { answer, found, sources: [{ n, file, part }] }   409 not running · 503 AI off · 429 limit
+  POST {BOT_ENGINE_URL}/v1/installs/{install id}/forget   act "forget" (+ doc)
+  { workspace_id, bot, revision, document_id } → 200 { forgotten: true }
+  ```
+
+  Deleting a knowledge document while the engine holds it asks `forget` first; if the engine can't
+  be reached the document stays (`engine_down`), so nothing is answered from a deleted file.
 - **Customer assistant** (`components/bots/AssistantConnect.tsx`): the line of code for the website
   and the direct chat link, both served by the engine for this install; until it runs the
   assistant, the page says the code and link appear then (no code that would do nothing):

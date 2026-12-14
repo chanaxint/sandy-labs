@@ -5,7 +5,7 @@ import { signOutAction } from "@/app/(account)/auth/actions";
 import { SandyMark } from "@/components/brand/SandyLogo";
 import { LangSwitch } from "@/components/ui/LangSwitch";
 import { SmartLink } from "@/components/ui/SmartLink";
-import { accountCopy } from "@/lib/account/copy";
+import { accountCopy, myAccountCopy } from "@/lib/account/copy";
 import { useLang } from "@/lib/i18n/lang";
 import { copy } from "@/lib/site/copy";
 
@@ -28,6 +28,9 @@ export function AccountHeader({ signedIn, configured }: { signedIn: boolean; con
             <>
               <Link href="/dashboard" className="text-link hidden py-1 sm:inline">
                 {c.brandsLink[lang]}
+              </Link>
+              <Link href="/account" className="text-link hidden py-1 sm:inline">
+                {myAccountCopy.link[lang]}
               </Link>
               <form action={signOutAction}>
                 <button type="submit" className="text-link py-1">

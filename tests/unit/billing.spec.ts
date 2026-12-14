@@ -109,3 +109,19 @@ test("limits: the trial's, the package's while paid or ending, none otherwise; m
   expect(monthStart(Date.parse("2026-11-30T22:30:00Z"))).toBe("2026-11-30T21:00:00.000Z");
   expect(monthStart(Date.parse("2026-11-30T20:30:00Z"))).toBe("2026-10-31T21:00:00.000Z");
 });
+
+test("the trial-ending e-mail says only what is true, in the owner's language", async () => {
+  const { trialEndingEmail } = await import("@/lib/billing/trialEmail");
+  const base = { brand: "Lale Çiçek", endsAt: "2026-12-15T09:00:00Z", botsUrl: "https://x.test/workspace/w/bots", contactUrl: "https://x.test/contact" };
+  const tr = trialEndingEmail({ ...base, lang: "tr", canSubscribe: true });
+  expect(tr.subject).toBe("Lale Çiçek için ücretsiz deneme yakında bitiyor");
+  expect(tr.text).toContain("15 Aralık 12:00");
+  expect(tr.text).toContain("hiçbir ücret çekilmez");
+  expect(tr.text).toContain(base.botsUrl);
+  expect(tr.text).not.toMatch(/TL|₺|\d+[.,]\d{2}/);
+  const en = trialEndingEmail({ ...base, brand: null, lang: "en", canSubscribe: false });
+  expect(en.subject).toBe("The free trial for your brand ends soon");
+  expect(en.text).toContain("Subscriptions aren't open yet");
+  expect(en.text).toContain(base.contactUrl);
+  expect(en.text).not.toContain(base.botsUrl);
+});

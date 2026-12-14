@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { guarded } from "@/lib/account/guard";
 import { engineConfigured } from "@/lib/bots/engine";
 import { pauseWithoutAccess, workspacesWithRunningBots } from "@/lib/data/botRunning";
+import { sendTrialReminders } from "@/lib/data/trialReminders";
 import { fail } from "@/lib/data/http";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -10,16 +11,21 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
  * The sweep (Vercel Cron, vercel.json): pauses at the bot engine every bot whose brand's plan
  * has ended since (a trial runs out without any event to say so). Called with
  * `Authorization: Bearer <CRON_SECRET>`; 404 without it, so it isn't there for anyone else.
- * It only ever pauses.
+ * It only ever pauses. It also sends the trial-ending e-mail, once per trial, about a day
+ * before the end (lib/data/trialReminders.ts), when e-mail is configured.
  */
 export const GET = guarded(async (request: NextRequest) => {
   const secret = process.env.CRON_SECRET ?? "";
   const given = Buffer.from(request.headers.get("authorization") ?? "");
   const want = Buffer.from(`Bearer ${secret}`);
   if (secret.length < 16 || given.length !== want.length || !timingSafeEqual(given, want)) return new NextResponse(null, { status: 404 });
-  if (!isSupabaseConfigured() || !engineConfigured()) return fail("not_configured");
+  if (!isSupabaseConfigured()) return fail("not_configured");
   let paused = 0;
-  const brands = await workspacesWithRunningBots();
-  for (const ws of brands) paused += await pauseWithoutAccess(ws);
-  return NextResponse.json({ brands: brands.length, paused }, { headers: { "cache-control": "no-store" } });
+  let brands: string[] = [];
+  if (engineConfigured()) {
+    brands = await workspacesWithRunningBots();
+    for (const ws of brands) paused += await pauseWithoutAccess(ws);
+  }
+  const reminded = await sendTrialReminders();
+  return NextResponse.json({ brands: brands.length, paused, reminded }, { headers: { "cache-control": "no-store" } });
 });

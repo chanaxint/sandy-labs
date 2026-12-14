@@ -8,6 +8,44 @@ import { z } from "zod";
 import type { BusinessBotId } from "@/lib/bots/ids";
 import { invoiceResultSchema } from "@/lib/bots/invoices/result";
 
+const line = (max: number) => z.string().trim().min(1).max(max);
+
+/**
+ * What the bot made from the file (the engine's work, never the site's): key figures, a
+ * table (the CSV download), drafts to copy or send (reminders, product copy, a quote), and
+ * notes. Every field is the engine's own words, checked for shape and size only.
+ */
+export const botOutputSchema = z
+  .object({
+    title: line(120),
+    figures: z.array(z.object({ label: line(60), value: line(80) }).strict()).max(12).optional(),
+    table: z
+      .object({
+        columns: z.array(line(60)).min(1).max(12),
+        rows: z.array(z.array(z.string().max(300)).max(12)).max(500),
+      })
+      .strict()
+      .refine((t) => t.rows.every((r) => r.length === t.columns.length), "row width")
+      .optional(),
+    drafts: z
+      .array(
+        z
+          .object({
+            title: line(160),
+            body: line(8000),
+            /** digits only, with the country code, for a WhatsApp link */
+            phone: z.string().regex(/^\d{10,15}$/).optional(),
+            email: z.email().max(200).optional(),
+          })
+          .strict(),
+      )
+      .max(300)
+      .optional(),
+    notes: z.array(line(400)).max(20).optional(),
+  })
+  .strict();
+export type BotOutput = z.infer<typeof botOutputSchema>;
+
 export const fileResultSchema = z
   .object({
     /** rows taken from a sheet */
@@ -18,6 +56,7 @@ export const fileResultSchema = z
     summary: z.string().trim().min(1).max(300).optional(),
     /** what it couldn't use, one short line each */
     warnings: z.array(z.string().trim().min(1).max(200)).max(10).optional(),
+    output: botOutputSchema.optional(),
   })
   .strict();
 export type FileResult = z.infer<typeof fileResultSchema>;

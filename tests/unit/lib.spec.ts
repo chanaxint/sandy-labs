@@ -131,3 +131,16 @@ test.describe("brand context", () => {
     expect(renderBrandContext({ ...base, brandName: null, needsName: true })).toContain("needs a name");
   });
 });
+
+test("account deletion needs a sign-in in the last 15 minutes", async () => {
+  const { signedInWithin, reauthSeconds } = await import("@/lib/account/recent");
+  const now = Date.UTC(2026, 11, 14, 12, 0, 0);
+  const at = (minutesAgo: number) => now / 1000 - minutesAgo * 60;
+  expect(signedInWithin({ amr: [{ method: "password", timestamp: at(5) }] }, reauthSeconds, now)).toBe(true);
+  expect(signedInWithin({ amr: [{ method: "password", timestamp: at(20) }] }, reauthSeconds, now)).toBe(false);
+  // The latest sign-in counts (an OTP after an old password).
+  expect(signedInWithin({ amr: [{ method: "password", timestamp: at(600) }, { method: "otp", timestamp: at(2) }] }, reauthSeconds, now)).toBe(true);
+  for (const claims of [null, {}, { amr: "x" }, { amr: [{ method: "password" }] }, { amr: [{ timestamp: at(-30) }] }]) {
+    expect(signedInWithin(claims, reauthSeconds, now)).toBe(false);
+  }
+});

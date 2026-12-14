@@ -11,6 +11,9 @@ On their brand's Bots tab (`/workspace/{id}/bots`, section `#plan`, `components/
    each with **"Try free for 7 days"**.
 2. **Free trial** (owner's decision: 7 days; no card for now, see "Open decisions"). It is given once per person and once per brand
    (`billing_trials`). The page shows "N days left, until <date>, nothing is charged".
+   About a day before it ends, the daily sweep e-mails the brand's owners once (`lib/data/trialReminders.ts`,
+   0007 `claim_trial_reminder`): the end date, that the bots pause and nothing is charged, and either
+   "subscribe on the Bots tab" (payments open) or "write to us". Needs Resend (`RESEND_API_KEY`, `EMAIL_FROM`).
 3. **Subscribe** appears on a package only when all of these hold:
    - its price is set in `catalog.ts`;
    - the iyzico keys are set;

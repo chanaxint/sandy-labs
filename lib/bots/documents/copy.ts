@@ -38,6 +38,37 @@ export const deskCopy = {
   pages: { en: "{n} pages", tr: "{n} sayfa" },
 } as const;
 
+/** Asking the knowledge assistant (components/bots/KnowledgeAsk.tsx). */
+export const askCopy = {
+  title: { en: "Ask your documents", tr: "Belgelerinize sorun" },
+  label: { en: "Your question", tr: "Sorunuz" },
+  placeholder: { en: "e.g. How many days of annual leave do we have?", tr: "ör. Yıllık izin kaç gün?" },
+  ask: { en: "Ask", tr: "Sor" },
+  asking: { en: "Looking…", tr: "Bakılıyor…" },
+  part: { en: "part", tr: "bölüm" },
+} as const;
+
+/** What a bot made from a file (components/bots/BotOutput.tsx). */
+export const outputCopy = {
+  open: { en: "Open the result", tr: "Sonucu aç" },
+  close: { en: "Close the result", tr: "Sonucu kapat" },
+  csv: { en: "Download for Excel (CSV)", tr: "Excel için indir (CSV)" },
+  more: { en: "Show all {n} rows", tr: "{n} satırın hepsini göster" },
+  drafts: { en: "Ready to send", tr: "Göndermeye hazır" },
+  copy: { en: "Copy", tr: "Kopyala" },
+  copied: { en: "Copied", tr: "Kopyalandı" },
+  whatsapp: { en: "WhatsApp", tr: "WhatsApp" },
+  email: { en: "E-mail", tr: "E-posta" },
+  sendNote: {
+    en: "Nothing is sent by itself: WhatsApp and e-mail open with the message written in, and you press send.",
+    tr: "Hiçbir şey kendiliğinden gönderilmez: WhatsApp ve e-posta mesaj yazılı açılır, gönder tuşuna siz basarsınız.",
+  },
+  check: {
+    en: "Written by the bot from your file: read it before you send or publish it.",
+    tr: "Bot dosyanızdan yazdı: göndermeden ya da yayımlamadan önce okuyun.",
+  },
+} as const;
+
 export const fileStatusCopy: Record<BotDocumentStatus, Localized> = {
   waiting: { en: "Waiting for the bot engine", tr: "Bot motorunu bekliyor" },
   queued: { en: "In line", tr: "Sırada" },

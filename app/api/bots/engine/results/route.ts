@@ -29,7 +29,8 @@ export const POST = guarded(async (request: NextRequest) => {
   const auth = request.headers.get("authorization") ?? "";
   const claims = auth.startsWith("Bearer ") ? verifyEngineToken(auth.slice(7), process.env.BOT_ENGINE_SECRET ?? "") : null;
   if (!claims || claims.act !== "result") return fail("forbidden");
-  const parsed = body.safeParse(await readJson(request));
+  // A bot's output (a table, drafts) can be larger than an ordinary request: up to 1 MB.
+  const parsed = body.safeParse(await readJson(request, 1024 * 1024));
   if (!parsed.success || parsed.data.document_id !== claims.doc) return fail("invalid");
 
   const { data: doc } = await admin

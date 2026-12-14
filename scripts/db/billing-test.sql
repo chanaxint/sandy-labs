@@ -101,6 +101,32 @@ select t.raises('record: another brand''s reference is refused',
   format('select public.record_bot_subscription(%L, ''sub-ref-1'', ''x'', ''active'', null)',
     (select id from public.billing_checkouts where token = 'tok-b')), '42501', 'billing: reference belongs to another brand');
 
+-- The trial-ending e-mail (0007) -----------------------------------------------------------------
+reset role;
+insert into public.workspaces (brand_name, created_by) values ('Reminder Co', t.id('user_a'));
+insert into t.ids select 'ws_rem', id from public.workspaces where brand_name = 'Reminder Co';
+insert into public.bot_subscriptions (workspace_id, offer, bots, status, trial_ends_at)
+  values (t.id('ws_rem'), 'bots-money', array['invoices'], 'trialing', now() + interval '1 day');
+insert into t.ids select 'sub_rem', id from public.bot_subscriptions where workspace_id = t.id('ws_rem');
+set role service_role;
+do $$
+begin
+  if not public.claim_trial_reminder(t.id('sub_rem')) then raise exception 'FAIL: first claim refused'; end if;
+  if public.claim_trial_reminder(t.id('sub_rem')) then raise exception 'FAIL: claimed twice'; end if;
+  perform t.pass('trial reminder: claimed once only');
+  perform public.release_trial_reminder(t.id('sub_rem'));
+  if not public.claim_trial_reminder(t.id('sub_rem')) then raise exception 'FAIL: not claimable after release'; end if;
+  perform t.pass('trial reminder: released when the e-mail could not go, claimed again');
+  update public.bot_subscriptions set status = 'canceled', trial_reminded_at = null where id = t.id('sub_rem');
+  if public.claim_trial_reminder(t.id('sub_rem')) then raise exception 'FAIL: claimed a subscription that is not trialing'; end if;
+  perform t.pass('trial reminder: only while trialing');
+end $$;
+reset role;
+set role authenticated;
+do $$ begin perform t.as_user('user_a'); end $$;
+select t.raises('A cannot claim a trial reminder', format('select public.claim_trial_reminder(%L)', t.id('sub_rem')), '42501');
+reset role;
+
 -- What the browser can do ------------------------------------------------------------------------
 reset role;
 set role authenticated;

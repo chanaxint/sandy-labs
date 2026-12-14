@@ -40,6 +40,9 @@ const statusFor: Record<ActionError | "forbidden", number> = {
   plan_needed: 403,
   not_tried: 409,
   monthly_limit: 429,
+  confirm_mismatch: 400,
+  reauth: 401,
+  has_members: 409,
   generic: 500,
 };
 

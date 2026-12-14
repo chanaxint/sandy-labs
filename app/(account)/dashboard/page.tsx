@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CreateWorkspaceForm } from "@/components/account/CreateWorkspaceForm";
 import { DraftImport } from "@/components/account/DraftImport";
 import { NotConnected } from "@/components/account/NotConnected";
 import { T } from "@/components/account/T";
 import { WorkspaceCard } from "@/components/account/WorkspaceCard";
-import { dashboardCopy } from "@/lib/account/copy";
+import { dashboardCopy, myAccountCopy } from "@/lib/account/copy";
 import { param, type SearchParams } from "@/lib/account/params";
 import { servicesWithAccess } from "@/lib/data/access";
 import { sessionContext } from "@/lib/data/context";
@@ -46,6 +47,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         {session.user.email ? (
           <p className="text-[0.9rem] text-stone md:col-span-4 md:text-right">
             <T c={c.signedInAs} /> <span className="text-ink">{session.user.email}</span>
+            <br />
+            <Link href="/account" className="text-link mt-2 inline-block">
+              <T c={myAccountCopy.link} />
+            </Link>
           </p>
         ) : null}
       </header>

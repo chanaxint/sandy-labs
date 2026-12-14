@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { ActionError } from "@/lib/account/copy";
 import type { BusinessBotId } from "@/lib/bots/ids";
-import { engineConfigured, sendDocument } from "@/lib/bots/engine";
+import { engineConfigured, forgetDocument, sendDocument } from "@/lib/bots/engine";
 import { fileTypeFor, looksLike, takesFiles } from "@/lib/bots/documents/files";
 import { invoicesCsv, readInvoiceResult } from "@/lib/bots/invoices/result";
 import type { BotDocumentRow, BotDocumentStatus, BotInstallRow } from "@/lib/db/types";
@@ -147,6 +147,12 @@ export async function deleteDocument(ctx: MemberContext, bot: BusinessBotId, id:
   if (!doc || !doc.storage_path.startsWith(`${ctx.workspaceId}/bots/${bot}/`)) return { ok: false, error: "invalid" };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "admin_missing" };
+  // The knowledge assistant keeps the text on the engine: it is forgotten there first, so a
+  // removed document never answers again (nothing is removed here if the engine didn't).
+  const install = await getInstall(ctx, bot);
+  if (bot === "knowledge" && install && engineConfigured() && ["testing", "live", "paused"].includes(install.status)) {
+    if (!(await forgetDocument({ ...install, workspace_id: ctx.workspaceId }, doc.id))) return { ok: false, error: "engine_down" };
+  }
   const removed = await admin.storage.from(bucket).remove([doc.storage_path]);
   if (removed.error) return { ok: false, error: "generic" };
   const del = await admin.from("bot_documents").delete().eq("id", doc.id).eq("workspace_id", ctx.workspaceId);

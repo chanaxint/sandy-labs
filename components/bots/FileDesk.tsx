@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { BotOutput } from "@/components/bots/BotOutput";
+import { KnowledgeAsk } from "@/components/bots/KnowledgeAsk";
 import { DocumentHead, DropZone, EngineNote, UploadNote, useDocuments, type DeskDocument, type DeskState } from "@/components/bots/DocumentParts";
 import { botConnections } from "@/lib/bots/connections";
 import { deskCopy, fileDeskCopy, fileStatusCopy } from "@/lib/bots/documents/copy";
@@ -59,6 +61,8 @@ export function FileDesk({ workspaceId, bot, state, documents: first }: { worksp
         <EngineNote state={state} />
       </div>
 
+      {bot === "knowledge" && state === "live" ? <KnowledgeAsk workspaceId={workspaceId} /> : null}
+
       <DropZone accept={acceptFor(bot)} busy={upload.busy} drop={c.drop} kinds={c.kinds} photo={bot === "grants"} onFiles={(f) => void send(f)} />
       <UploadNote upload={upload} wrongType={c.wrongType} />
 
@@ -109,6 +113,7 @@ function Row({ doc, onRemove }: { doc: DeskDocument; onRemove: () => void }) {
         </ul>
       ) : null}
       {doc.status === "failed" && doc.note ? <p className="text-[0.9rem] text-stone">{doc.note}</p> : null}
+      {r?.output ? <BotOutput output={r.output} /> : null}
     </li>
   );
 }

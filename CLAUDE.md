@@ -261,7 +261,9 @@ Rules:
   connected: every complete setup waits as `ready` and the page says so. The engine itself lives in the separate private repo
   `chanaxint/sandy-labs-engine` (never in this repo). Each card's Put it to work / Pause / Resume calls the engine
   (`/api/workspaces/{id}/bots/{bot}/state`, `lib/data/botRunning.ts`, acts "test"/"pause"); bots whose plan ended are
-  paused there (`pauseWithoutAccess`: Bots tab, iyzico notification, daily sweep `/api/bots/engine/sweep` with `CRON_SECRET`, `vercel.json`). The assistant's
+  paused there (`pauseWithoutAccess`: Bots tab, iyzico notification, daily sweep `/api/bots/engine/sweep` with `CRON_SECRET`, `vercel.json`); the same sweep sends the trial-ending e-mail
+  once per trial, about a day before (`lib/data/trialReminders.ts`, words `lib/billing/trialEmail.ts`, claimed first with
+  `claim_trial_reminder`, `db/migrations/0007_trial_reminder.sql`, Resend; needs `RESEND_API_KEY` + `EMAIL_FROM`). The assistant's
   inbox (`AssistantInbox.tsx` on `/workspace/{id}/bots/assistant#inbox`, `lib/bots/inbox.ts`, `lib/data/botInbox.ts`, act "inbox")
   reads the chat's requests and handovers from the engine and marks them done. Customer path: the doc's "How a customer gets
   a bot". The invoices desk (owner's choice: invoices are uploaded on the site; doc "The invoices desk"):
@@ -275,7 +277,16 @@ Rules:
   tab; the file bots (collections, reports, products, knowledge, quotes, grants) upload on the same table and calls
   (`FileDesk.tsx`, shared parts `DocumentParts.tsx`, kinds per bot `lib/bots/documents/files.ts`, results
   `lib/bots/documents/result.ts`, words `lib/bots/documents/copy.ts`); the customer assistant shows its website code
-  and chat link only once the engine serves them (`AssistantConnect.tsx`, `getChannels`, act "channels"). Single-bot preview at `/studio/bots/<bot>` (Studio lock).
+  and chat link only once the engine serves them (`AssistantConnect.tsx`, `getChannels`, act "channels"). What a file bot made from a file
+  (`output`: figures, table, drafts, notes; `botOutputSchema` in `lib/bots/documents/result.ts`, fixtures dumped by the
+  engine's tests in `tests/unit/fixtures/engine-results.json`) is shown under it (`BotOutput.tsx`: CSV, copy, WhatsApp/e-mail
+  links). The knowledge desk asks its documents once the bot runs (`KnowledgeAsk.tsx`, `/api/workspaces/{id}/bots/knowledge/ask`,
+  act "ask"); deleting a document there asks the engine to forget it first (act "forget").
+  The person's data (KVKK; `/account`, `lib/data/account.ts`): "Download my data" (`GET /api/account/export`, one JSON of
+  everything their RLS client reads) and "Delete my account" (`POST /api/account/delete`: their e-mail typed again, a
+  sign-in in the last 15 minutes from the `amr` claim, `lib/account/recent.ts`; brands they alone own are deleted after
+  their iyzico subscription is cancelled, the engine forgets each install (act "remove") and their stored files go; any
+  failed step stops it before the account goes; brands with another owner are only left). Single-bot preview at `/studio/bots/<bot>` (Studio lock).
   Bot subscriptions with iyzico (built, not connected; `docs/billing-iyzico.md`): the Bots tab's plan (`BotPlan.tsx`):
   the packages (`lib/billing/catalog.ts`: proposed prices 1,490 / 990 / 1,190 TL and monthly limits, `docs/bot-pricing.md`, shown once payments open; documents counted by the site, assistant replies and a spend stop by the engine from the `limits` sent with settings and each start, `lib/billing/limits.ts`), a 7-day free trial without a card
   (once per person and brand), "Subscribe" only with a price + iyzico keys + its pricing plan (`IYZICO_PRICING_PLANS`,

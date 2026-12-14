@@ -229,6 +229,8 @@ export type BotSubscriptionRow = {
   customer_ref: string | null;
   started_by: string | null;
   synced_at: string | null;
+  /** When the trial-ending e-mail was sent (0007); null until then. */
+  trial_reminded_at: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -323,6 +325,8 @@ export type Database = {
       /** Server only (0005). The engine's progress for a document; a read one is never overwritten (false). */
       mark_bot_document: { Args: { p_document: string; p_status: BotDocumentStatus; p_result?: Json | null; p_note?: string | null }; Returns: boolean };
       /** Server only (0006). The 7-day free trial: one per person and per brand. */
+      claim_trial_reminder: { Args: { p_subscription: string }; Returns: boolean };
+      release_trial_reminder: { Args: { p_subscription: string }; Returns: undefined };
       start_bot_trial: { Args: { p_user: string; p_workspace: string; p_offer: string; p_bots: string[]; p_days: number }; Returns: BotSubscriptionRow };
       open_billing_checkout: {
         Args: { p_user: string; p_workspace: string; p_offer: string; p_bots: string[]; p_plan_ref: string; p_token: string; p_expires_at: string };
