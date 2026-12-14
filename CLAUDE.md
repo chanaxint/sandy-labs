@@ -277,7 +277,7 @@ Rules:
   `lib/bots/documents/result.ts`, words `lib/bots/documents/copy.ts`); the customer assistant shows its website code
   and chat link only once the engine serves them (`AssistantConnect.tsx`, `getChannels`, act "channels"). Single-bot preview at `/studio/bots/<bot>` (Studio lock).
   Bot subscriptions with iyzico (built, not connected; `docs/billing-iyzico.md`): the Bots tab's plan (`BotPlan.tsx`):
-  the packages (`lib/billing/catalog.ts`, prices `null` until the owner sets them), a 7-day free trial without a card
+  the packages (`lib/billing/catalog.ts`: proposed prices 1,490 / 990 / 1,190 TL and monthly limits, `docs/bot-pricing.md`, shown once payments open; documents counted by the site, assistant replies and a spend stop by the engine from the `limits` sent with settings and each start, `lib/billing/limits.ts`), a 7-day free trial without a card
   (once per person and brand), "Subscribe" only with a price + iyzico keys + its pricing plan (`IYZICO_PRICING_PLANS`,
   made by `scripts/billing/iyzico-plans.mjs`); the subscribe page (`/workspace/{id}/bots/subscribe`, `Subscribe.tsx`):
   billing details (never stored) then iyzico's own form (CSP opened for `*.iyzipay.com` on that page only). iyzico's

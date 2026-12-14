@@ -113,9 +113,9 @@ Bots tab opened, last check over an hour ago ─▶ the same read (a missed noti
 
 1. Open an iyzico merchant account (it needs the company's details). Ask iyzico to enable
    **Subscription (Abonelik)** for the account. Sign in to the **sandbox** panel first.
-2. Decide the monthly prices. Put them in two places:
-   - `lib/billing/catalog.ts` (`prices`, for the page);
-   - a small file, e.g. `{"bots-money": 1490, "bots-people": 990, "bots-growth": 1290}`.
+2. Confirm the monthly prices (proposed in `docs/bot-pricing.md`, already in
+   `lib/billing/catalog.ts`; change them there if you decide otherwise) and write the same in a
+   small file: `{"bots-money": 1490, "bots-people": 990, "bots-growth": 1190}`.
 3. Make the packages in iyzico:
 
    ```

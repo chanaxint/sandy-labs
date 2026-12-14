@@ -1,6 +1,8 @@
 import "server-only";
 import type { BotInstallRow } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { engineLimits } from "@/lib/billing/limits";
+import { limitsAllowedFor } from "@/lib/data/billing";
 import { signEngineToken } from "./engineToken";
 import { readInbox, type Inbox } from "./inbox";
 
@@ -15,7 +17,7 @@ import { readInbox, type Inbox } from "./inbox";
  * The call (the engine's contract, to be built on its side):
  *   POST {BOT_ENGINE_URL}/v1/installs/{install id}/settings
  *   Authorization: Bearer <signed token: workspace, bot, install, revision, action "settings">
- *   { workspace_id, bot, revision, lang, settings }
+ *   { workspace_id, bot, revision, lang, settings, limits: { chat_replies, ai_usd } }   (the plan's month)
  *   → 200 { status: "testing" | "live" | "paused", note? }   (anything else: not taken)
  */
 
@@ -45,7 +47,14 @@ export async function sendSettings(install: Pick<BotInstallRow, "id" | "workspac
     const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/settings`, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ workspace_id: install.workspace_id, bot: install.bot, revision: install.revision, lang: install.lang, settings: install.settings }),
+      body: JSON.stringify({
+        workspace_id: install.workspace_id,
+        bot: install.bot,
+        revision: install.revision,
+        lang: install.lang,
+        settings: install.settings,
+        limits: engineLimits(await limitsAllowedFor(install.workspace_id)),
+      }),
       signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
     });
@@ -180,7 +189,13 @@ export async function setEngineState(
     const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/${act}`, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ workspace_id: install.workspace_id, bot: install.bot, revision: install.revision }),
+      body: JSON.stringify({
+        workspace_id: install.workspace_id,
+        bot: install.bot,
+        revision: install.revision,
+        // The plan's monthly limits go with each start, so a changed plan reaches the engine.
+        ...(act === "test" ? { limits: engineLimits(await limitsAllowedFor(install.workspace_id)) } : {}),
+      }),
       signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
     });

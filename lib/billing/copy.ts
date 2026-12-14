@@ -65,6 +65,11 @@ export const billingCopy = {
   subscribe: { en: "Subscribe", tr: "Abone ol" },
   current: { en: "Your package", tr: "Paketiniz" },
   perMonth: { en: "{price} / month", tr: "{price} / ay" },
+  /** A package's monthly limits (lib/billing/catalog.ts). */
+  limits: {
+    documents: { en: "{n} documents a month", tr: "Ayda {n} belge" },
+    chatReplies: { en: "{n} assistant replies a month", tr: "Ayda {n} asistan yanıtı" },
+  },
   notOpen: {
     en: "Paid plans open at launch; prices are announced then. Nothing is charged before you choose to subscribe.",
     tr: "Ücretli planlar lansmanda açılacak; fiyatlar o zaman açıklanacak. Siz abone olmayı seçmeden hiçbir ücret alınmaz.",

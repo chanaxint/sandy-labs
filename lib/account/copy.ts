@@ -175,6 +175,7 @@ export type ActionError =
   | "engine_down"
   | "plan_needed"
   | "not_tried"
+  | "monthly_limit"
   | "generic";
 
 /** What the browser can get back from an account API route: an ActionError, or a rate limit (429). */
@@ -229,6 +230,10 @@ export const actionErrors: Record<ClientError, Copy> = {
   not_tried: {
     en: "The bots' server hasn't taken this setup yet; save it again, then try the bot first.",
     tr: "Botların sunucusu bu kurulumu henüz almadı; kurulumu yeniden kaydedin, sonra botu önce deneyin.",
+  },
+  monthly_limit: {
+    en: "This month's limit for your plan is reached. It starts again on the 1st of next month.",
+    tr: "Planınızın bu ayki sınırına ulaşıldı. Gelecek ayın 1'inde yeniden başlar.",
   },
   generic: { en: "Something went wrong. Please try again in a moment.", tr: "Bir şeyler ters gitti. Lütfen biraz sonra tekrar deneyin." },
 };

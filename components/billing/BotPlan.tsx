@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { Limits } from "@/lib/billing/catalog";
 import { billingCopy as c } from "@/lib/billing/copy";
 import type { Standing } from "@/lib/billing/status";
 import { actionErrors, clientError } from "@/lib/account/copy";
@@ -11,7 +12,15 @@ import type { BusinessBotId } from "@/lib/bots/ids";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
 
-export type PlanOffer = { id: string; name: Localized; feeling: Localized; bots: BusinessBotId[]; price: { amount: number; currency: "TRY" } | null; forSale: boolean };
+export type PlanOffer = {
+  id: string;
+  name: Localized;
+  feeling: Localized;
+  bots: BusinessBotId[];
+  price: { amount: number; currency: "TRY" } | null;
+  limits: Limits;
+  forSale: boolean;
+};
 
 /**
  * The brand's bot plan on its Bots page: where the subscription really stands (the free trial
@@ -138,7 +147,8 @@ function OfferCard({ offer, workspaceId, current, canTrial }: { offer: PlanOffer
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const price = offer.price
+  // Shown once it can be bought: until payments open the price may still change.
+  const price = offer.price && offer.forSale
     ? c.perMonth[lang].replace("{price}", new Intl.NumberFormat(lang === "tr" ? "tr-TR" : "en-GB", { style: "currency", currency: offer.price.currency, maximumFractionDigits: 0 }).format(offer.price.amount))
     : null;
   const trial = async () => {
@@ -165,6 +175,10 @@ function OfferCard({ offer, workspaceId, current, canTrial }: { offer: PlanOffer
         <p className="mt-1 text-[0.92rem] text-ink/75">{offer.feeling[lang]}</p>
       </div>
       <p className="text-[0.9rem] text-stone">{offer.bots.map((b) => botSetups[b]?.name[lang] ?? b).join(" · ")}</p>
+      <ul className="text-[0.9rem] text-ink/75" data-offer-limits>
+        {offer.limits.documents > 0 ? <li>{c.limits.documents[lang].replace("{n}", count(offer.limits.documents, lang))}</li> : null}
+        {offer.limits.chatReplies > 0 ? <li>{c.limits.chatReplies[lang].replace("{n}", count(offer.limits.chatReplies, lang))}</li> : null}
+      </ul>
       {price ? <p className="font-medium">{price}</p> : null}
       <div className="mt-auto flex flex-wrap gap-2">
         {canTrial ? (
@@ -185,6 +199,10 @@ function OfferCard({ offer, workspaceId, current, canTrial }: { offer: PlanOffer
       ) : null}
     </li>
   );
+}
+
+function count(n: number, lang: "en" | "tr") {
+  return new Intl.NumberFormat(lang === "tr" ? "tr-TR" : "en-GB").format(n);
 }
 
 function Cancel({ workspaceId, owner }: { workspaceId: string; owner: boolean }) {

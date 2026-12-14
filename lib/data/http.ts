@@ -39,6 +39,7 @@ const statusFor: Record<ActionError | "forbidden", number> = {
   engine_down: 502,
   plan_needed: 403,
   not_tried: 409,
+  monthly_limit: 429,
   generic: 500,
 };
 

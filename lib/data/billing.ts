@@ -1,6 +1,7 @@
 import "server-only";
 import type { ActionError } from "@/lib/account/copy";
-import { offerById, trialDays } from "@/lib/billing/catalog";
+import { noLimits, offerById, trialDays, trialLimits, type Limits } from "@/lib/billing/catalog";
+import { limitsFor } from "@/lib/billing/limits";
 import { billingDetailsSchema } from "@/lib/billing/customer";
 import { cancelSubscription, iyzicoConfigured, initCardUpdate, initCheckout, planRefFor, retrieveCheckout, retrieveSubscription, type IyzicoCharge } from "@/lib/billing/iyzico";
 import { botsWithAccess, standing } from "@/lib/billing/status";
@@ -51,6 +52,25 @@ export async function trialAvailable(ctx: MemberContext): Promise<boolean> {
 export async function botsAllowed(ctx: MemberContext): Promise<BusinessBotId[]> {
   if (!iyzicoConfigured() && pendingAccess() === "preview") return [...businessBotIds];
   return botsWithAccess(await getBotSubscription(ctx));
+}
+
+/**
+ * What this brand's bots may do this month (lib/billing/limits.ts). In the preview (payments
+ * not open, every bot allowed) the trial's limits hold, so spend stays bounded.
+ */
+export async function limitsAllowed(ctx: MemberContext): Promise<Limits> {
+  if (!iyzicoConfigured() && pendingAccess() === "preview") return trialLimits;
+  return limitsFor(await getBotSubscription(ctx));
+}
+
+/** The same for a brand read by the server alone (after a membership check). */
+export async function limitsAllowedFor(workspaceId: string): Promise<Limits> {
+  if (!iyzicoConfigured() && pendingAccess() === "preview") return trialLimits;
+  const admin = createAdminClient();
+  if (!admin) return noLimits;
+  const { data } = await admin.from("bot_subscriptions").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: false }).limit(5);
+  const rows = (data ?? []) as BotSubscriptionRow[];
+  return limitsFor(rows.find((r) => (live as readonly string[]).includes(r.status)) ?? rows[0] ?? null);
 }
 
 /**

@@ -7,7 +7,8 @@ import { fileTypeFor, looksLike, takesFiles } from "@/lib/bots/documents/files";
 import { invoicesCsv, readInvoiceResult } from "@/lib/bots/invoices/result";
 import type { BotDocumentRow, BotDocumentStatus, BotInstallRow } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { botsAllowed } from "./billing";
+import { monthStart } from "@/lib/billing/limits";
+import { botsAllowed, limitsAllowed } from "./billing";
 import type { MemberContext } from "./context";
 import { bucket, safeFileName } from "./files";
 
@@ -71,6 +72,14 @@ export async function addDocument(ctx: MemberContext, bot: BusinessBotId, file: 
     .eq("sha256", sha256)
     .maybeSingle();
   if (existing) return { ok: true, document: { id: existing.id, status: existing.status, duplicate: true } };
+
+  // The plan's monthly documents (lib/billing/catalog.ts), counted over every file bot.
+  const { count } = await ctx.supabase
+    .from("bot_documents")
+    .select("id", { count: "exact", head: true })
+    .eq("workspace_id", ctx.workspaceId)
+    .gte("created_at", monthStart());
+  if ((count ?? 0) >= (await limitsAllowed(ctx)).documents) return { ok: false, error: "monthly_limit" };
 
   const name = safeFileName(file.name);
   const path = `${ctx.workspaceId}/bots/${bot}/${crypto.randomUUID()}-${name}`;

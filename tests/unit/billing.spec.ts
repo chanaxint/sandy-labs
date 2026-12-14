@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { offerById, offers, trialDays } from "@/lib/billing/catalog";
+import { noLimits, offerById, offers, trialDays, trialLimits } from "@/lib/billing/catalog";
+import { engineLimits, limitsFor, monthStart } from "@/lib/billing/limits";
 import { billingDetailsSchema, trMobile, validTckn } from "@/lib/billing/customer";
 import { iyzicoAuthorization } from "@/lib/billing/iyzicoAuth";
 import { botsWithAccess, fromIyzicoStatus, standing } from "@/lib/billing/status";
@@ -18,10 +19,17 @@ test("the iyzico signature is the one its official SDK makes (iyzipay-node 2.0.7
   expect(a).toBe(b);
 });
 
-test("the packages: three, a 7-day trial, no price made up", () => {
+test("the packages: three, a 7-day trial, prices and limits from docs/bot-pricing.md", () => {
   expect(trialDays).toBe(7);
   expect(offers.map((o) => o.id)).toEqual(["bots-money", "bots-people", "bots-growth"]);
-  expect(offers.every((o) => o.price === null)).toBe(true);
+  expect(offers.map((o) => o.price?.amount)).toEqual([1490, 990, 1190]);
+  expect(offers.every((o) => o.price?.currency === "TRY")).toBe(true);
+  // Every package can do the work of its bots: files for the file bots, replies for the assistant.
+  for (const o of offers) {
+    expect(o.limits.aiUsd).toBeGreaterThan(0);
+    if (o.bots.some((b) => b !== "assistant")) expect(o.limits.documents).toBeGreaterThan(0);
+    expect(o.limits.chatReplies > 0).toBe(o.bots.includes("assistant"));
+  }
   expect(offerById("bots-money")?.bots).toEqual(["invoices", "collections", "quotes", "reports"]);
   expect(offerById("nope")).toBeNull();
 });
@@ -83,4 +91,21 @@ test("charges are read from iyzico's orders: newest first, only known fields, ho
   expect(chargeStatus("QUEUED")).toBe("waiting");
   expect(iyzicoDate("2026-01-05 10:00:00")).toMatch(/^2026-01-05T/);
   expect(iyzicoDate("nonsense")).toBeNull();
+});
+
+test("limits: the trial's, the package's while paid or ending, none otherwise; months in Istanbul", () => {
+  const now = Date.parse("2026-12-14T12:00:00Z");
+  const sub = { offer: "bots-people", trial_ends_at: null, current_period_end: "2027-01-14T00:00:00Z" };
+  expect(limitsFor(null, now)).toEqual(noLimits);
+  expect(limitsFor({ ...sub, status: "trialing", trial_ends_at: "2026-12-20T00:00:00Z" }, now)).toEqual(trialLimits);
+  expect(limitsFor({ ...sub, status: "trialing", trial_ends_at: "2026-12-01T00:00:00Z" }, now)).toEqual(noLimits);
+  expect(limitsFor({ ...sub, status: "active" }, now)).toEqual(offerById("bots-people")!.limits);
+  expect(limitsFor({ ...sub, status: "canceled" }, now)).toEqual(offerById("bots-people")!.limits);
+  expect(limitsFor({ ...sub, status: "past_due" }, now)).toEqual(noLimits);
+  expect(limitsFor({ ...sub, offer: "gone", status: "active" }, now)).toEqual(noLimits);
+  expect(engineLimits(offerById("bots-people")!.limits)).toEqual({ chat_replies: 2000, ai_usd: 8 });
+  // 1 December 00:00 in Istanbul is 30 November 21:00 UTC.
+  expect(monthStart(now)).toBe("2026-11-30T21:00:00.000Z");
+  expect(monthStart(Date.parse("2026-11-30T22:30:00Z"))).toBe("2026-11-30T21:00:00.000Z");
+  expect(monthStart(Date.parse("2026-11-30T20:30:00Z"))).toBe("2026-10-31T21:00:00.000Z");
 });
