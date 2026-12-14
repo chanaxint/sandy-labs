@@ -13,11 +13,13 @@ test("security headers are sent", async ({ request }) => {
   expect(h["content-security-policy"]).not.toContain("iyzipay");
 });
 
-test("iyzico's checkout form is let in on the subscribe page only", async ({ request }) => {
-  const csp = (await request.get("/workspace/00000000-0000-4000-8000-000000000000/bots/subscribe")).headers()["content-security-policy"];
-  expect(csp).toContain("script-src 'self' 'unsafe-inline' https://*.iyzipay.com");
-  expect(csp).toContain("form-action 'self' https://*.iyzipay.com");
-  expect(csp).toContain("frame-ancestors 'self'");
+test("iyzico's forms are let in on the subscribe and card pages only", async ({ request }) => {
+  for (const page of ["subscribe", "card"]) {
+    const csp = (await request.get(`/workspace/00000000-0000-4000-8000-000000000000/bots/${page}`)).headers()["content-security-policy"];
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' https://*.iyzipay.com");
+    expect(csp).toContain("form-action 'self' https://*.iyzipay.com");
+    expect(csp).toContain("frame-ancestors 'self'");
+  }
   const bots = (await request.get("/workspace/00000000-0000-4000-8000-000000000000/bots")).headers()["content-security-policy"];
   expect(bots).not.toContain("iyzipay");
 });

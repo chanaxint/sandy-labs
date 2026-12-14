@@ -28,6 +28,7 @@ export function BotPlan({
   trialAvailable,
   owner,
   notice,
+  paidBefore,
 }: {
   workspaceId: string;
   standing: Standing;
@@ -35,7 +36,9 @@ export function BotPlan({
   offers: PlanOffer[];
   trialAvailable: boolean;
   owner: boolean;
-  notice: "done" | "failed" | null;
+  notice: "done" | "failed" | "card" | null;
+  /** Whether iyzico holds a subscription for this brand (its card and charges can be shown). */
+  paidBefore: boolean;
 }) {
   const { lang } = useLang();
   const current = offers.find((o) => o.id === offerId) ?? null;
@@ -87,16 +90,26 @@ export function BotPlan({
       <p className="mt-2 max-w-[46rem] leading-relaxed text-ink/80">{lede}</p>
       {notice ? (
         <p role="status" data-billing-notice={notice} className={`mt-4 max-w-[46rem] ${notice === "failed" ? "text-[#9a3b2e]" : ""}`}>
-          {notice === "done" ? c.done[lang] : c.failed[lang]}
+          {notice === "done" ? c.done[lang] : notice === "card" ? c.cardBack[lang] : c.failed[lang]}
         </p>
       ) : null}
 
+      {(standing.kind === "paid" || standing.kind === "past_due") && paidBefore ? (
+        owner ? (
+          <Link href={`/workspace/${workspaceId}/bots/card`} data-change-card className={`btn ${standing.kind === "past_due" ? "btn-solid" : "btn-quiet"} mt-5`}>
+            {c.card.change[lang]} <span aria-hidden>→</span>
+          </Link>
+        ) : standing.kind === "past_due" ? (
+          <p className="mt-4 text-[0.92rem] text-stone">{c.card.ownerOnly[lang]}</p>
+        ) : null
+      ) : null}
       {standing.kind === "paid" ? <Cancel workspaceId={workspaceId} owner={owner} /> : null}
-      {standing.kind === "past_due" || standing.kind === "suspended" ? (
+      {standing.kind === "suspended" ? (
         <Link href="/contact?topic=flow" className="btn btn-quiet mt-5">
           {c.contact[lang]} <span aria-hidden>→</span>
         </Link>
       ) : null}
+      {paidBefore ? <History workspaceId={workspaceId} /> : null}
 
       {choosing ? (
         <>
@@ -219,5 +232,63 @@ function Cancel({ workspaceId, owner }: { workspaceId: string; owner: boolean })
         </p>
       ) : null}
     </div>
+  );
+}
+
+type Charge = { from: string | null; to: string | null; amount: number | null; currency: string | null; status: "paid" | "failed" | "waiting" | "other" };
+
+/** The charges as iyzico lists them, read only when opened (nothing about them is stored here). */
+function History({ workspaceId }: { workspaceId: string }) {
+  const { lang } = useLang();
+  const [state, setState] = useState<"idle" | "loading" | "failed" | Charge[]>("idle");
+  const locale = lang === "tr" ? "tr-TR" : "en-GB";
+  const day = (iso: string | null) => (iso ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso)) : "–");
+  const money = (ch: Charge) =>
+    ch.amount === null ? "–" : ch.currency ? new Intl.NumberFormat(locale, { style: "currency", currency: ch.currency }).format(ch.amount) : String(ch.amount);
+  const label = { paid: c.history.paid, failed: c.history.failedCharge, waiting: c.history.waiting, other: c.history.other };
+  const load = async () => {
+    if (state !== "idle" && state !== "failed") return;
+    setState("loading");
+    try {
+      const res = await fetch(`/api/workspaces/${workspaceId}/billing/history`, { cache: "no-store" });
+      const body = (await res.json().catch(() => null)) as { charges?: Charge[] } | null;
+      setState(res.ok && Array.isArray(body?.charges) ? body.charges : "failed");
+    } catch {
+      setState("failed");
+    }
+  };
+  return (
+    <details data-billing-history className="mt-6 max-w-[46rem]" onToggle={(e) => (e.currentTarget.open ? void load() : undefined)}>
+      <summary className="cursor-pointer text-[0.95rem]">{c.history.title[lang]}</summary>
+      <div className="mt-3 text-[0.92rem]" aria-live="polite">
+        {state === "loading" || state === "idle" ? <p className="text-stone">{c.history.loading[lang]}</p> : null}
+        {state === "failed" ? <p className="text-[#9a3b2e]">{c.history.failed[lang]}</p> : null}
+        {Array.isArray(state) && state.length === 0 ? <p className="text-stone">{c.history.empty[lang]}</p> : null}
+        {Array.isArray(state) && state.length > 0 ? (
+          <>
+            <table className="w-full border-collapse text-left">
+              <thead className="text-stone">
+                <tr>
+                  <th scope="col" className="py-1.5 pr-3 font-normal">{c.history.period[lang]}</th>
+                  <th scope="col" className="py-1.5 pr-3 font-normal">{c.history.amount[lang]}</th>
+                  <th scope="col" className="py-1.5 font-normal">{c.history.status[lang]}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.map((ch, i) => (
+                  <tr key={i} data-charge={ch.status} className="border-t border-line">
+                    <td className="py-2 pr-3">
+                      {day(ch.from)} – {day(ch.to)}
+                    </td>
+                    <td className="py-2 pr-3 whitespace-nowrap tabular-nums">{money(ch)}</td>
+                    <td className={`py-2 whitespace-nowrap ${ch.status === "failed" ? "text-[#9a3b2e]" : ""}`}>{label[ch.status][lang]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        ) : null}
+      </div>
+    </details>
   );
 }

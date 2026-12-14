@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { actionErrors, clientError } from "@/lib/account/copy";
 import { billingCopy as c } from "@/lib/billing/copy";
 import { billingDetailsSchema } from "@/lib/billing/customer";
 import { useLang } from "@/lib/i18n/lang";
+import { IyzicoForm } from "./IyzicoForm";
 import type { Localized } from "@/lib/i18n/types";
 
 type Field = "name" | "surname" | "gsm" | "identityNumber" | "city" | "address" | "zipCode";
@@ -31,23 +32,7 @@ export function Subscribe({ workspaceId, offer, open, sandbox }: { workspaceId: 
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [content, setContent] = useState<string | null>(null);
-  const holder = useRef<HTMLDivElement>(null);
   const back = `/workspace/${workspaceId}/bots#plan`;
-
-  // iyzico's form arrives as a <script> block: run it so it draws its form in #iyzipay-checkout-form.
-  useEffect(() => {
-    if (!content || !holder.current) return;
-    const doc = new DOMParser().parseFromString(content, "text/html");
-    const added: HTMLScriptElement[] = [];
-    for (const old of doc.querySelectorAll("script")) {
-      const s = document.createElement("script");
-      if (old.src) s.src = old.src;
-      else s.text = old.text;
-      document.body.appendChild(s);
-      added.push(s);
-    }
-    return () => added.forEach((s) => s.remove());
-  }, [content]);
 
   if (!offer || !open) {
     return (
@@ -105,7 +90,7 @@ export function Subscribe({ workspaceId, offer, open, sandbox }: { workspaceId: 
       {content ? (
         <div className="grid gap-3">
           <p>{c.checkout.form[lang]}</p>
-          <div ref={holder} id="iyzipay-checkout-form" className="responsive" />
+          <IyzicoForm content={content} />
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="grid gap-5 sm:grid-cols-2">

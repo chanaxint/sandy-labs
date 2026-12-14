@@ -9,7 +9,7 @@ On their brand's Bots tab (`/workspace/{id}/bots`, section `#plan`, `components/
 
 1. **No subscription.** The three packages (`lib/billing/catalog.ts`, from `lib/site/botPackages.ts`),
    each with **"Try free for 7 days"**.
-2. **Free trial** (owner's decision: 7 days, no card). It is given once per person and once per brand
+2. **Free trial** (owner's decision: 7 days; no card for now, see "Open decisions"). It is given once per person and once per brand
    (`billing_trials`). The page shows "N days left, until <date>, nothing is charged".
 3. **Subscribe** appears on a package only when all of these hold:
    - its price is set in `catalog.ts`;
@@ -25,9 +25,20 @@ On their brand's Bots tab (`/workspace/{id}/bots`, section `#plan`, `components/
    - Then iyzico's own card form appears on the page. Its script is allowed on this page only
      (`next.config.ts`, `https://*.iyzipay.com`). Sandy Labs never sees the card.
 5. **Back from iyzico**, the page says what happened:
-   - **Paid:** "Subscribed: <package>, renews on <date>". The brand's owner can cancel.
-   - **Payment failed:** "The last payment didn't go through" (the bots pause).
+   - **Paid:** "Subscribed: <package>, renews on <date>". The brand's owner can change the card
+     or cancel.
+   - **Payment failed:** "The last payment didn't go through" (the bots pause), with "Change card"
+     first.
    - **Ended or canceled:** "Your subscription has ended", and they can subscribe again.
+6. **Change card** (owners; `/workspace/{id}/bots/card`, `components/billing/CardUpdate.tsx`):
+   "Open iyzico's card form" opens iyzico's card-update form for the subscription on the page
+   (the same CSP opening as the subscribe page, on this page only). If a charge is waiting,
+   iyzico tries it with the new card. Back from iyzico (`/api/billing/iyzico/card?w=<brand>`),
+   the subscription is read again from iyzico's API and the Bots tab says so (`?billing=card`).
+7. **Payment history** (on the plan, for a brand iyzico holds a subscription for): opened, it
+   reads the subscription's orders from iyzico (`GET /api/workspaces/{id}/billing/history`,
+   `lib/billing/charges.ts`) and lists each period, its amount and whether it was paid. Nothing
+   about them is stored here, and no card or payment id is shown.
 
 ## Which bots work
 
@@ -59,6 +70,10 @@ iyzico notification ─▶ POST /api/billing/iyzico/webhook ─▶ GET /v2/subsc
                                                          ─▶ sync_bot_subscription
 Bots tab opened, last check over an hour ago ─▶ the same read (a missed notification is caught)
 "Cancel" (owner) ─▶ POST /api/workspaces/{id}/billing/cancel ─▶ iyzico …/subscriptions/{ref}/cancel ─▶ read back
+"Change card" (owner) ─▶ /workspace/{id}/bots/card ─▶ POST /api/workspaces/{id}/billing/card
+                         ─▶ iyzico POST /v2/subscription/card-update/checkoutform/initialize/with-subscription
+                         customer enters the new card ─▶ /api/billing/iyzico/card?w=… ─▶ read back
+"Payment history" opened ─▶ GET /api/workspaces/{id}/billing/history ─▶ iyzico GET …/subscriptions/{ref}
 ```
 
 - **The webhook body is only a hint.** We could not read iyzico's documentation from this
@@ -116,7 +131,8 @@ Bots tab opened, last check over an hour ago ─▶ the same read (a missed noti
 7. Try the whole path in the sandbox:
    - a trial;
    - a subscription with iyzico's test cards;
-   - a failed card;
+   - a failed card, then "Change card" with a working one (iyzico should charge it);
+   - the payment history;
    - a cancellation.
 
    Watch the page follow each one. Only then switch to production: production keys,
@@ -128,8 +144,6 @@ Bots tab opened, last check over an hour ago ─▶ the same read (a missed noti
 - A card at the start of the trial. Today there is none. iyzico can also run the trial itself
   (`trialPeriodDays` on the pricing plan, card taken at the start); switching means opening the
   checkout at the trial's start instead.
-- A grace period after a failed charge (today none), and changing the card. iyzico has a
-  card-update form (`/v2/subscription/card-update/checkoutform/initialize/with-subscription`);
-  it is not built yet, so the page asks them to write to us.
+- A grace period after a failed charge (today none).
 - Custom bot sets ("Build your own set") are not sold yet: a pricing plan has one fixed price.
 - Invoices (e-Arşiv) for each charge: iyzico takes the payment, not the invoicing.

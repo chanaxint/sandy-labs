@@ -21,7 +21,7 @@ says, search the dashboard for the setting's name.
    can be resumed from the dashboard) and has small database and storage quotas. Check
    the current limits on Supabase's pricing page before launch.
 
-## 2. Apply the migrations (0001 → 0002 → 0003, in order)
+## 2. Apply the migrations (0001 → 0006, in order)
 
 The schema lives in `db/migrations/`:
 
@@ -30,15 +30,20 @@ The schema lives in `db/migrations/`:
 | `0001_foundation.sql` | Tables, row-level security, `create_workspace`, task limits |
 | `0002_storage.sql` | The private `brand-files` bucket and its policies |
 | `0003_launch_integration.sql` | `import_start_draft`, usage reservations, rate limits, stale tasks, contact messages |
+| `0004_business_bots.sql` | Each brand's business bots and their setups (`bot_installs`, `save_bot_install`, `confirm_bot_engine`) |
+| `0005_bot_documents.sql` | Files handed to a bot (`bot_documents`, `add_bot_document`; stored in `brand-files` under `<workspace>/bots/<bot>/`) |
+| `0006_billing.sql` | Bot subscriptions with iyzico: the free trial, checkouts, `record_bot_subscription`, `sync_bot_subscription` (docs/billing-iyzico.md) |
 
-Never run `scripts/db/supabase-stubs.sql`, `rls-test.sql` or `launch-test.sql` on the real
+Never run `scripts/db/supabase-stubs.sql`, `rls-test.sql`, `launch-test.sql`, `bots-test.sql`
+or `billing-test.sql` on the real
 project: they are for the throwaway local test database only.
 
 ### Option A: SQL editor (simplest)
 
 1. Dashboard → **SQL Editor** → New query.
-2. Paste the whole of `0001_foundation.sql`, run it. Then `0002_storage.sql`, then
-   `0003_launch_integration.sql`. Each must finish without an error before the next.
+2. Paste the whole of `0001_foundation.sql`, run it. Then `0002_storage.sql`,
+   `0003_launch_integration.sql`, `0004_business_bots.sql`, `0005_bot_documents.sql` and
+   `0006_billing.sql`, in that order. Each must finish without an error before the next.
 3. Run each file once only (they are not written to be re-run).
 
 ### Option B: Supabase CLI
@@ -52,7 +57,7 @@ mkdir -p supabase/migrations
 cp db/migrations/*.sql supabase/migrations/
 npx supabase login                     # opens the browser
 npx supabase link --project-ref <project-ref>   # the id in the project's URL; asks for the database password
-npx supabase db push                   # applies 0001, 0002, 0003 in order
+npx supabase db push                   # applies 0001 … 0006 in order
 ```
 
 `db/migrations/` stays the source of truth: when a new migration is added there, copy it
@@ -129,8 +134,10 @@ hosting provider's environment settings for production. Names are those in `.env
 | `NEXT_PUBLIC_SUPABASE_URL` | Project Settings → **Data API** (Project URL, `https://<project-ref>.supabase.co`); also under the **Connect** button | No |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Project Settings → **API Keys** → publishable key (`sb_publishable_…`) | No: public, row-level security applies |
 | `SUPABASE_SECRET_KEY` | Project Settings → **API Keys** → secret key (`sb_secret_…`); create one if none is listed | **Yes**: bypasses row-level security |
-| `SANDY_PENDING_ACCESS` | Optional. `preview` (default) lets a `pending` subscription use its services during launch, before billing exists; `none` limits services to `active`/`trialing` subscriptions | No |
+| `SANDY_PENDING_ACCESS` | Optional. `preview` (default) lets a `pending` subscription use its services during launch, before billing exists (with iyzico's keys set, bot access follows the trial or the paid subscription instead); `none` limits services to `active`/`trialing` subscriptions | No |
 | `SANDY_AI_PROVIDER`, `ANTHROPIC_API_KEY`, … | The AI section of `.env.example` (separate from Supabase) | API keys: yes |
+| `BOT_ENGINE_URL`, `BOT_ENGINE_SECRET` | The bot engine's address and shared signing secret, once it runs (docs/business-bots-platform.md) | Secret: yes |
+| `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL`, `IYZICO_PRICING_PLANS` | Payments (docs/billing-iyzico.md); without them the trial works and "Subscribe" stays closed | Keys: yes |
 
 If the project only shows the older `anon` / `service_role` keys, use **API Keys → create
 new API keys** to get the publishable/secret pair; the app is written for those.

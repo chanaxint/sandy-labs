@@ -49,7 +49,7 @@ function buildCsp(extra = "") {
 }
 const csp = buildCsp();
 /**
- * The subscribe page alone also lets in iyzico's checkout form (its script, styles, frames and
+ * The subscribe and card pages alone also let in iyzico's forms (its script, styles, frames and
  * calls, all on iyzico's own hosts; docs/billing-iyzico.md). Nothing else on the site does.
  */
 const checkoutCsp = buildCsp(" https://*.iyzipay.com");
@@ -76,8 +76,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // Later entries win for the same header: iyzico's form on the subscribe page only.
+      // Later entries win for the same header: iyzico's forms on the subscribe and card pages only.
       { source: "/workspace/:id/bots/subscribe", headers: [{ key: "Content-Security-Policy", value: checkoutCsp }] },
+      { source: "/workspace/:id/bots/card", headers: [{ key: "Content-Security-Policy", value: checkoutCsp }] },
     ];
   },
 };

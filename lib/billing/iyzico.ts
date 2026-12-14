@@ -1,6 +1,9 @@
 import "server-only";
 import { iyzicoAuthorization } from "./iyzicoAuth";
 import { fromIyzicoStatus } from "./status";
+import { iyzicoDate, readCharges, type IyzicoCharge } from "./charges";
+
+export { iyzicoDate, type IyzicoCharge };
 import type { BillingDetails } from "./customer";
 import type { BotSubscriptionStatus } from "@/lib/db/types";
 
@@ -75,16 +78,6 @@ async function call(method: "GET" | "POST", path: string, body?: Record<string, 
   }
 }
 
-/** iyzico sends dates as epoch milliseconds (a number or digits) or as text. */
-export function iyzicoDate(v: unknown): string | null {
-  if (typeof v === "number" && Number.isFinite(v)) return new Date(v).toISOString();
-  if (typeof v === "string" && v) {
-    const t = /^\d{12,14}$/.test(v) ? Number(v) : Date.parse(v.replace(" ", "T"));
-    return Number.isFinite(t) ? new Date(t).toISOString() : null;
-  }
-  return null;
-}
-
 export type CheckoutForm = { token: string; content: string; expiresAt: string };
 
 /** Opens iyzico's subscription checkout form for one pricing plan (the card is entered there). */
@@ -123,7 +116,7 @@ export async function initCheckout(input: {
   return { token, content, expiresAt: expiresAt.toISOString() };
 }
 
-export type IyzicoSubscription = { ref: string; customerRef: string | null; planRef: string | null; status: Paid; periodEnd: string | null };
+export type IyzicoSubscription = { ref: string; customerRef: string | null; planRef: string | null; status: Paid; periodEnd: string | null; charges: IyzicoCharge[] };
 
 function readSubscription(data: unknown): IyzicoSubscription | null {
   if (!data || typeof data !== "object") return null;
@@ -144,6 +137,7 @@ function readSubscription(data: unknown): IyzicoSubscription | null {
     planRef: typeof d.pricingPlanReferenceCode === "string" ? d.pricingPlanReferenceCode : null,
     status,
     periodEnd: paidEnds.at(-1) ?? iyzicoDate(d.endDate),
+    charges: readCharges(orders),
   };
 }
 
@@ -165,4 +159,20 @@ export async function retrieveSubscription(ref: string): Promise<IyzicoSubscript
 export async function cancelSubscription(ref: string): Promise<boolean> {
   if (!/^[\w-]{1,100}$/.test(ref)) return false;
   return (await call("POST", `/v2/subscription/subscriptions/${encodeURIComponent(ref)}/cancel`, {})) !== null;
+}
+
+/**
+ * Opens iyzico's card-update form for a subscription (the new card is entered there; a
+ * subscription waiting on a failed charge is charged again by iyzico with it). iyzico sends the
+ * customer back to callbackUrl; the subscription is then read again from iyzico.
+ */
+export async function initCardUpdate(input: { ref: string; conversationId: string; callbackUrl: string; locale: "tr" | "en" }): Promise<string | null> {
+  if (!/^[\w-]{1,100}$/.test(input.ref)) return null;
+  const answer = await call("POST", "/v2/subscription/card-update/checkoutform/initialize/with-subscription", {
+    locale: input.locale,
+    conversationId: input.conversationId,
+    callbackUrl: input.callbackUrl,
+    subscriptionReferenceCode: input.ref,
+  });
+  return typeof answer?.checkoutFormContent === "string" ? answer.checkoutFormContent : null;
 }

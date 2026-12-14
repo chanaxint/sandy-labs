@@ -277,7 +277,9 @@ Rules:
   made by `scripts/billing/iyzico-plans.mjs`); the subscribe page (`/workspace/{id}/bots/subscribe`, `Subscribe.tsx`):
   billing details (never stored) then iyzico's own form (CSP opened for `*.iyzipay.com` on that page only). iyzico's
   answers are always read back from its API (`lib/billing/iyzico.ts`, IYZWSv2 in `iyzicoAuth.ts`): the callback
-  (`/api/billing/iyzico/callback`), the webhook (body only a hint) and a re-check after an hour. Migration
+  (`/api/billing/iyzico/callback`), the webhook (body only a hint) and a re-check after an hour. Owners change the card on
+  `/workspace/{id}/bots/card` (`CardUpdate.tsx`, iyzico's card-update form, read back at `/api/billing/iyzico/card`);
+  the plan's "Payment history" reads the orders from iyzico when opened (`lib/billing/charges.ts`), nothing stored. Migration
   `0006_billing.sql` (tests `scripts/db/billing-test.sql`); access in `lib/billing/status.ts` (trial or paid only) gates
   what is sent to the bot engine (`botsAllowed`); unit `tests/unit/billing.spec.ts`.
   Unit tests: `tests/unit/bot-setup.spec.ts`; e2e walks a set's setup.

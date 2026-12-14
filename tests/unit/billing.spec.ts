@@ -3,6 +3,7 @@ import { offerById, offers, trialDays } from "@/lib/billing/catalog";
 import { billingDetailsSchema, trMobile, validTckn } from "@/lib/billing/customer";
 import { iyzicoAuthorization } from "@/lib/billing/iyzicoAuth";
 import { botsWithAccess, fromIyzicoStatus, standing } from "@/lib/billing/status";
+import { chargeStatus, iyzicoDate, readCharges } from "@/lib/billing/charges";
 
 test("the iyzico signature is the one its official SDK makes (iyzipay-node 2.0.71)", () => {
   const body = JSON.stringify({ locale: "tr", conversationId: "c1", pricingPlanReferenceCode: "p1" });
@@ -59,4 +60,20 @@ test("billing details: a real T.C. number, a Turkish mobile, a full address", ()
   const ok = billingDetailsSchema.safeParse({ name: "Ayşe", surname: "Demir", gsm: "05321234567", identityNumber: "10000000146", city: "İzmir", address: "Kıbrıs Şehitleri Cd. No: 12, Alsancak" });
   expect(ok.success && ok.data.gsm).toBe("+905321234567");
   expect(billingDetailsSchema.safeParse({ name: "A", surname: "Demir", gsm: "05321234567", identityNumber: "10000000146", city: "İzmir", address: "x" }).success).toBe(false);
+});
+
+test("charges are read from iyzico's orders: newest first, only known fields, honest statuses", () => {
+  const charges = readCharges([
+    { startPeriod: 1767225600000, endPeriod: 1769904000000, price: 1490, currencyCode: "TRY", orderStatus: "SUCCESS", orderPaymentAttempts: [{ paymentId: 1 }] },
+    { startPeriod: "1769904000000", endPeriod: "1772323200000", price: "1490.0", currencyCode: "TRY", orderStatus: "FAILED" },
+    { startPeriod: null, price: -5, currencyCode: "try", orderStatus: "SUBSCRIPTION_CANCELED" },
+    { orderStatus: "WAITING" },
+  ]);
+  expect(charges.map((c) => c.status)).toEqual(["failed", "paid", "other", "waiting"]);
+  expect(charges[0]).toEqual({ from: "2026-02-01T00:00:00.000Z", to: "2026-03-01T00:00:00.000Z", amount: 1490, currency: "TRY", status: "failed" });
+  expect(charges[2]).toEqual({ from: null, to: null, amount: null, currency: null, status: "other" });
+  expect(Object.keys(charges[1])).not.toContain("orderPaymentAttempts");
+  expect(chargeStatus("QUEUED")).toBe("waiting");
+  expect(iyzicoDate("2026-01-05 10:00:00")).toMatch(/^2026-01-05T/);
+  expect(iyzicoDate("nonsense")).toBeNull();
 });

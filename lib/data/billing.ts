@@ -2,7 +2,7 @@ import "server-only";
 import type { ActionError } from "@/lib/account/copy";
 import { offerById, trialDays } from "@/lib/billing/catalog";
 import { billingDetailsSchema } from "@/lib/billing/customer";
-import { cancelSubscription, iyzicoConfigured, initCheckout, planRefFor, retrieveCheckout, retrieveSubscription } from "@/lib/billing/iyzico";
+import { cancelSubscription, iyzicoConfigured, initCardUpdate, initCheckout, planRefFor, retrieveCheckout, retrieveSubscription, type IyzicoCharge } from "@/lib/billing/iyzico";
 import { botsWithAccess } from "@/lib/billing/status";
 import { businessBotIds, type BusinessBotId } from "@/lib/bots/ids";
 import type { BotSubscriptionRow } from "@/lib/db/types";
@@ -171,4 +171,50 @@ export async function cancelBotSubscription(ctx: MemberContext): Promise<{ ok: t
   if (!(await cancelSubscription(sub.provider_ref))) return { ok: false, error: "provider" };
   await syncFromIyzico(sub.provider_ref);
   return { ok: true };
+}
+
+/**
+ * Opens iyzico's card-update form for the brand's paid subscription (owners only). iyzico sends
+ * the customer back to /api/billing/iyzico/card, which reads the subscription again.
+ */
+export async function startCardUpdate(ctx: MemberContext, lang: "tr" | "en"): Promise<{ ok: true; content: string } | Fail> {
+  if (ctx.role !== "owner") return { ok: false, error: "owner_only" };
+  if (!iyzicoConfigured()) return { ok: false, error: "payments_closed" };
+  const sub = await getBotSubscription(ctx);
+  if (!sub?.provider_ref || !(live as readonly string[]).includes(sub.status)) return { ok: false, error: "invalid" };
+  const content = await initCardUpdate({
+    ref: sub.provider_ref,
+    conversationId: crypto.randomUUID(),
+    callbackUrl: `${siteUrl()}/api/billing/iyzico/card?w=${ctx.workspaceId}`,
+    locale: lang,
+  });
+  if (!content) return { ok: false, error: "provider" };
+  return { ok: true, content };
+}
+
+/**
+ * Back from iyzico's card-update form: the brand's live paid subscription is read again from
+ * iyzico (nothing posted is believed). Anyone could call this; all it can do is a re-read.
+ */
+export async function afterCardUpdate(workspaceId: string): Promise<boolean> {
+  const admin = createAdminClient();
+  if (!admin || !iyzicoConfigured()) return false;
+  const { data } = await admin
+    .from("bot_subscriptions")
+    .select("provider_ref, status")
+    .eq("workspace_id", workspaceId)
+    .in("status", [...live])
+    .not("provider_ref", "is", null)
+    .maybeSingle();
+  const ref = (data as { provider_ref: string | null } | null)?.provider_ref;
+  return ref ? syncFromIyzico(ref) : false;
+}
+
+/** The brand's charges as iyzico lists them (the payment history); null when it can't be read. */
+export async function chargeHistory(ctx: MemberContext): Promise<IyzicoCharge[] | null> {
+  if (!iyzicoConfigured()) return null;
+  const sub = await getBotSubscription(ctx);
+  if (!sub?.provider_ref) return [];
+  const fresh = await retrieveSubscription(sub.provider_ref);
+  return fresh && fresh.ref === sub.provider_ref ? fresh.charges : null;
 }

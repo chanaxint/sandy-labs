@@ -23,6 +23,7 @@ const accountPages = [
   `${ws}/bots/collections`,
   `${ws}/bots/knowledge`,
   `${ws}/bots/subscribe?offer=bots-money`,
+  `${ws}/bots/card`,
   `${ws}/approvals`,
   `${ws}/deliverables`,
   `${ws}/tasks`,
@@ -100,9 +101,13 @@ test("the account API answers not_configured without Supabase", async ({ request
   expect((await request.get(`${sheets}/documents`)).status()).toBe(503);
   // Billing: the trial, the checkout and cancelling wait for accounts; iyzico's calls back too.
   const billing = "/api/workspaces/00000000-0000-4000-8000-000000000000/billing";
-  for (const path of ["trial", "checkout", "cancel"]) {
-    expect((await request.post(`${billing}/${path}`, { data: { offer: "bots-money" } })).status()).toBe(503);
+  for (const path of ["trial", "checkout", "cancel", "card"]) {
+    expect((await request.post(`${billing}/${path}`, { data: { offer: "bots-money", lang: "tr" } })).status()).toBe(503);
   }
+  expect((await request.get(`${billing}/history`)).status()).toBe(503);
+  const card = await request.post("/api/billing/iyzico/card?w=00000000-0000-4000-8000-000000000000", { form: { token: "x" }, maxRedirects: 0 });
+  expect(card.status()).toBe(303);
+  expect(new URL(card.headers()["location"]).pathname).toBe("/dashboard");
   expect((await request.post("/api/billing/iyzico/webhook", { data: { subscriptionReferenceCode: "x" } })).status()).toBe(503);
   const callback = await request.post("/api/billing/iyzico/callback", { form: { token: "x" }, maxRedirects: 0 });
   expect(callback.status()).toBe(303);

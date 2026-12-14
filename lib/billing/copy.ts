@@ -42,8 +42,8 @@ export const billingCopy = {
   pastDue: {
     title: { en: "The last payment didn't go through", tr: "Son ödeme alınamadı" },
     lede: {
-      en: "Your bots are paused until it does. iyzico tries the card again; write to us if you need to change it.",
-      tr: "Ödeme alınana kadar botlarınız duraklatıldı. iyzico kartı tekrar dener; kartı değiştirmeniz gerekirse bize yazın.",
+      en: "Your bots are paused until it does. iyzico tries the card again; you can also give it another card.",
+      tr: "Ödeme alınana kadar botlarınız duraklatıldı. iyzico kartı tekrar dener; isterseniz başka bir kart da verebilirsiniz.",
     },
   },
   suspended: {
@@ -68,6 +68,39 @@ export const billingCopy = {
     tr: "Ödeme tamamlanmadı ve hiçbir ücret alınmadı. Tekrar deneyebilirsiniz.",
   },
   contact: { en: "Write to us", tr: "Bize yazın" },
+  cardBack: {
+    en: "Back from iyzico. Your plan below is as iyzico has it now.",
+    tr: "iyzico'dan döndünüz. Aşağıdaki plan, iyzico'daki güncel hâlidir.",
+  },
+  card: {
+    change: { en: "Change card", tr: "Kartı değiştir" },
+    ownerOnly: { en: "Only the brand's owner can change the card.", tr: "Kartı yalnızca markanın sahibi değiştirebilir." },
+    eyebrow: { en: "Payment card", tr: "Ödeme kartı" },
+    title: { en: "Change the card your subscription is charged to", tr: "Aboneliğin ödendiği kartı değiştirin" },
+    lede: {
+      en: "The new card is entered on iyzico's secure form; Sandy Labs never sees it. If a payment is waiting, iyzico tries it with the new card.",
+      tr: "Yeni kart iyzico'nun güvenli formuna girilir; Sandy Labs kartı hiç görmez. Bekleyen bir ödeme varsa iyzico onu yeni kartla dener.",
+    },
+    open: { en: "Open iyzico's card form", tr: "iyzico kart formunu aç" },
+    busy: { en: "Opening iyzico…", tr: "iyzico açılıyor…" },
+    none: {
+      en: "There's no paid subscription to change the card of.",
+      tr: "Kartı değiştirilecek ücretli bir abonelik yok.",
+    },
+  },
+  history: {
+    title: { en: "Payment history", tr: "Ödeme geçmişi" },
+    loading: { en: "Reading from iyzico…", tr: "iyzico'dan okunuyor…" },
+    empty: { en: "No charges yet.", tr: "Henüz ödeme yok." },
+    failed: { en: "iyzico couldn't be reached; try again later.", tr: "iyzico'ya ulaşılamadı; daha sonra tekrar deneyin." },
+    period: { en: "Period", tr: "Dönem" },
+    amount: { en: "Amount", tr: "Tutar" },
+    status: { en: "Status", tr: "Durum" },
+    paid: { en: "Paid", tr: "Ödendi" },
+    failedCharge: { en: "Not paid", tr: "Ödenmedi" },
+    waiting: { en: "Waiting", tr: "Bekliyor" },
+    other: { en: "Closed", tr: "Kapandı" },
+  },
   checkout: {
     eyebrow: { en: "Subscribe", tr: "Abonelik" },
     lede: {
