@@ -3,7 +3,7 @@ import type { ActionError } from "@/lib/account/copy";
 import { offerById, trialDays } from "@/lib/billing/catalog";
 import { billingDetailsSchema } from "@/lib/billing/customer";
 import { cancelSubscription, iyzicoConfigured, initCardUpdate, initCheckout, planRefFor, retrieveCheckout, retrieveSubscription, type IyzicoCharge } from "@/lib/billing/iyzico";
-import { botsWithAccess } from "@/lib/billing/status";
+import { botsWithAccess, standing } from "@/lib/billing/status";
 import { businessBotIds, type BusinessBotId } from "@/lib/bots/ids";
 import type { BotSubscriptionRow } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -53,6 +53,33 @@ export async function botsAllowed(ctx: MemberContext): Promise<BusinessBotId[]> 
   return botsWithAccess(await getBotSubscription(ctx));
 }
 
+/**
+ * The same, for a brand read by the server alone (no member present: iyzico's notification,
+ * the hourly sweep). Only after a membership check, or for pausing: it never opens anything.
+ */
+export async function botsAllowedFor(workspaceId: string): Promise<BusinessBotId[] | null> {
+  if (!iyzicoConfigured() && pendingAccess() === "preview") return [...businessBotIds];
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const { data, error } = await admin
+    .from("bot_subscriptions")
+    .select("*")
+    .eq("workspace_id", workspaceId)
+    .order("created_at", { ascending: false })
+    .limit(5);
+  if (error) return null;
+  const rows = (data ?? []) as BotSubscriptionRow[];
+  return botsWithAccess(rows.find((r) => (live as readonly string[]).includes(r.status)) ?? rows[0] ?? null);
+}
+
+/** The brand an iyzico subscription belongs to. */
+export async function workspaceForRef(ref: string): Promise<string | null> {
+  const admin = createAdminClient();
+  if (!admin || !/^[\w-]{1,100}$/.test(ref)) return null;
+  const { data } = await admin.from("bot_subscriptions").select("workspace_id").eq("provider_ref", ref).maybeSingle();
+  return (data as { workspace_id: string } | null)?.workspace_id ?? null;
+}
+
 export async function startTrial(ctx: MemberContext, offerId: string): Promise<{ ok: true; subscription: BotSubscriptionRow } | Fail> {
   const offer = offerById(offerId);
   if (!offer) return { ok: false, error: "invalid" };
@@ -94,6 +121,8 @@ export async function startCheckout(ctx: MemberContext, offerId: string, input: 
   if (!details.success || !ctx.user.email) return { ok: false, error: "invalid" };
   const current = await getBotSubscription(ctx);
   if (current?.provider_ref && (live as readonly string[]).includes(current.status)) return { ok: false, error: "already_subscribed" };
+  // Canceled but still paid for: a new subscription now would charge twice for the same days.
+  if (standing(current).kind === "ending") return { ok: false, error: "already_subscribed" };
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "admin_missing" };
 

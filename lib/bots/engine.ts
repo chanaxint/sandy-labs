@@ -153,3 +153,42 @@ export async function getChannels(install: Pick<BotInstallRow, "id" | "workspace
     return null;
   }
 }
+
+/**
+ * Puts a tried bot to work, or pauses it (the customer's buttons on the Bots tab, and the site
+ * pausing bots whose plan ended):
+ *   POST {BOT_ENGINE_URL}/v1/installs/{install id}/test    → 200 { status: "live" }
+ *   POST {BOT_ENGINE_URL}/v1/installs/{install id}/pause   → 200 { status: "paused" }
+ *   Authorization: Bearer <signed token: …, action "test" | "pause">
+ *   { workspace_id, bot, revision }
+ * The engine's answer is recorded for that revision (confirm_bot_engine, keeping the engine's
+ * earlier note). Returns the new
+ * status, or null when the engine didn't take it.
+ */
+export async function setEngineState(
+  install: Pick<BotInstallRow, "id" | "workspace_id" | "bot" | "revision" | "engine_note">,
+  act: "test" | "pause",
+): Promise<"live" | "paused" | null> {
+  if (!engineConfigured()) return null;
+  const admin = createAdminClient();
+  if (!admin) return null;
+  const want = act === "test" ? "live" : "paused";
+  const base = (process.env.BOT_ENGINE_URL ?? "").replace(/\/$/, "");
+  const token = signEngineToken({ ws: install.workspace_id, bot: install.bot, install: install.id, rev: install.revision, act }, process.env.BOT_ENGINE_SECRET ?? "");
+  try {
+    const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/${act}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ workspace_id: install.workspace_id, bot: install.bot, revision: install.revision }),
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const body = (await res.json().catch(() => null)) as { status?: unknown } | null;
+    if (body?.status !== want) return null;
+    const { data, error } = await admin.rpc("confirm_bot_engine", { p_install: install.id, p_revision: install.revision, p_status: want, p_note: install.engine_note });
+    return !error && data === true ? want : null;
+  } catch {
+    return null;
+  }
+}

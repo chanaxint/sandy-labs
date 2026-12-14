@@ -50,6 +50,13 @@ export const billingCopy = {
     title: { en: "Your subscription is on hold", tr: "Aboneliğiniz beklemede" },
     lede: { en: "Payments are on hold on our side; write to us and we'll sort it out.", tr: "Ödemeler bizim tarafımızda beklemede; bize yazın, birlikte çözelim." },
   },
+  ending: {
+    title: { en: "Canceled: your bots work until {date}", tr: "İptal edildi: botlarınız {date} tarihine kadar çalışır" },
+    lede: {
+      en: "Nothing more is charged. After that date they stop; you can subscribe again then.",
+      tr: "Başka ücret alınmaz. Bu tarihten sonra dururlar; o zaman yeniden abone olabilirsiniz.",
+    },
+  },
   ended: {
     title: { en: "Your subscription has ended", tr: "Aboneliğiniz sona erdi" },
     lede: { en: "Your bots have stopped. Subscribe again whenever you like.", tr: "Botlarınız durdu. İstediğiniz zaman yeniden abone olabilirsiniz." },

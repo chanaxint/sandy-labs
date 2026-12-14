@@ -74,6 +74,10 @@ export function BotPlan({
       title = c.suspended.title[lang];
       lede = c.suspended.lede[lang];
       break;
+    case "ending":
+      title = fill(c.ending.title[lang], { date: date(standing.until) });
+      lede = c.ending.lede[lang];
+      break;
     case "ended":
       title = c.ended.title[lang];
       lede = c.ended.lede[lang];

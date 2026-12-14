@@ -48,6 +48,13 @@ test("access: during the trial and while paid, never after a failed charge or th
   expect(botsWithAccess({ ...base, status: "past_due", trial_ends_at: null }, now)).toEqual([]);
   expect(botsWithAccess({ ...base, status: "canceled", trial_ends_at: null }, now)).toEqual([]);
   expect(botsWithAccess(null, now)).toEqual([]);
+  // Canceled: the bots keep working until the end of the period already paid for, not after.
+  const canceled = { ...base, status: "canceled" as const, trial_ends_at: null, current_period_end: "2026-12-20T00:00:00Z" };
+  expect(standing(canceled, now)).toEqual({ kind: "ending", until: "2026-12-20T00:00:00Z" });
+  expect(botsWithAccess(canceled, now)).toEqual(["invoices"]);
+  expect(standing(canceled, Date.parse("2026-12-20T00:00:01Z"))).toEqual({ kind: "ended", status: "canceled" });
+  expect(botsWithAccess(canceled, Date.parse("2026-12-20T00:00:01Z"))).toEqual([]);
+  expect(botsWithAccess({ ...base, status: "expired", trial_ends_at: null, current_period_end: "2026-12-20T00:00:00Z" }, now)).toEqual([]);
 });
 
 test("billing details: a real T.C. number, a Turkish mobile, a full address", () => {

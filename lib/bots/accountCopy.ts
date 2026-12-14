@@ -60,6 +60,20 @@ export const workspaceBotsCopy = {
   } satisfies Record<BotInstallStatus, { en: string; tr: string }>,
   pending: { en: "Your latest changes wait for the engine.", tr: "Son değişiklikleriniz motoru bekliyor." },
   edit: { en: "Edit setup", tr: "Kurulumu düzenle" },
+  run: {
+    start: { en: "Put it to work", tr: "Çalıştır" },
+    pause: { en: "Pause", tr: "Duraklat" },
+    resume: { en: "Resume", tr: "Devam ettir" },
+    busy: { en: "Asking the bot engine…", tr: "Bot motoruna soruluyor…" },
+    tryFirst: {
+      en: "Try it on your own documents first; when you're happy, put it to work.",
+      tr: "Önce kendi belgelerinizle deneyin; içinize sinince çalıştırın.",
+    },
+    pausedNote: {
+      en: "Paused: it takes no new work. If your plan ended, it was paused for you; resume it once the plan holds it again.",
+      tr: "Duraklatıldı: yeni iş almıyor. Planınız bittiyse sizin için duraklatıldı; plan onu yeniden kapsayınca devam ettirin.",
+    },
+  },
   /** Each bot's connect page (/workspace/{id}/bots/{bot}). */
   connect: {
     assistant: { en: "Website code", tr: "Web sitesi kodu" },

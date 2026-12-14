@@ -4,6 +4,7 @@ import { offers } from "@/lib/billing/catalog";
 import { standing } from "@/lib/billing/status";
 import { forSale, getBotSubscription, refreshIfStale, trialAvailable } from "@/lib/data/billing";
 import { engineConfigured, listBotInstalls } from "@/lib/data/bots";
+import { pauseWithoutAccess } from "@/lib/data/botRunning";
 import { pageMember } from "@/lib/data/page";
 
 /**
@@ -17,6 +18,8 @@ export default async function BotsPage({ params, searchParams }: { params: Promi
   let sub = await getBotSubscription(ctx);
   // A missed iyzico notification is caught here: a paid subscription unchecked for an hour is read again.
   if (await refreshIfStale(sub)) sub = await getBotSubscription(ctx);
+  // Bots whose plan ended are paused at the engine before the page shows them.
+  await pauseWithoutAccess(ctx.workspaceId);
   const [installs, canTrial] = await Promise.all([listBotInstalls(ctx), trialAvailable(ctx)]);
   const billing = (await searchParams).billing;
   return (

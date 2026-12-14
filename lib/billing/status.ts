@@ -32,6 +32,8 @@ export type Standing =
   | { kind: "trial_over"; endedAt: string }
   | { kind: "paid"; status: "active" | "pending"; periodEnd: string | null }
   | { kind: "past_due" | "suspended" }
+  /** Canceled, with time already paid for still to run: the bots work until then. */
+  | { kind: "ending"; until: string }
   | { kind: "ended"; status: "canceled" | "expired" };
 
 type Sub = Pick<BotSubscriptionRow, "status" | "trial_ends_at" | "current_period_end">;
@@ -50,6 +52,11 @@ export function standing(sub: Sub | null, now = Date.now()): Standing {
     case "past_due":
     case "suspended":
       return { kind: sub.status };
+    case "canceled": {
+      const until = Date.parse(sub.current_period_end ?? "");
+      if (Number.isFinite(until) && until > now) return { kind: "ending", until: sub.current_period_end! };
+      return { kind: "ended", status: "canceled" };
+    }
     default:
       return { kind: "ended", status: sub.status };
   }
@@ -58,9 +65,10 @@ export function standing(sub: Sub | null, now = Date.now()): Standing {
 /**
  * The bots a subscription lets work: during the trial and while paid. iyzico's PENDING (held
  * before its first charge) counts as paid: iyzico took the card. A failed charge stops them
- * (no grace period: the owner decides whether there is one).
+ * (no grace period: the owner decides whether there is one). A canceled subscription keeps
+ * them until the end of the period already paid for.
  */
 export function botsWithAccess(sub: (Sub & Pick<BotSubscriptionRow, "bots">) | null, now = Date.now()): BusinessBotId[] {
   const s = standing(sub, now);
-  return s.kind === "trial" || s.kind === "paid" ? sub!.bots : [];
+  return s.kind === "trial" || s.kind === "paid" || s.kind === "ending" ? sub!.bots : [];
 }

@@ -98,9 +98,17 @@ that service is connected; nothing is shown as working before it works.
    engine's answer for the current revision (`confirm_bot_engine`) moves a bot to `testing`,
    `live` or `paused`; a newer save waits for its own answer ("Your latest changes wait for the
    engine"). Without the engine every complete setup stays `ready` and the page says so.
-6. **Connect, try, go live**: built on the engine's side next (uploads, the forwarding address,
-   the website chat line, then the one-click connections); the subscription (iyzico) will gate
-   going live.
+6. **Connect, try, go live**: the engine (separate repository `sandy-labs-engine`) takes uploads
+   and serves the website chat. A bot the engine took is `testing`; on its card the customer
+   presses **Put it to work** (`POST /api/workspaces/{id}/bots/{bot}/state {run:true}` →
+   engine `POST /v1/installs/{id}/test`, act "test" → `live`), **Pause** (act "pause" →
+   `paused`) and **Resume** (`lib/data/botRunning.ts`, `setEngineState` in `lib/bots/engine.ts`).
+   Only the engine's answer changes the status (`confirm_bot_engine`). Working needs the engine to
+   hold the latest setup (`engine_revision = revision`) and the plan to hold the bot.
+   The engine doesn't know the plan, so the site pauses there every bot whose plan has ended
+   (`pauseWithoutAccess`): when the Bots tab opens, after an iyzico notification, and in a daily
+   sweep (`GET /api/bots/engine/sweep`, Vercel Cron in `vercel.json`, `Authorization: Bearer
+   CRON_SECRET`, 404 otherwise). A canceled subscription keeps its bots until the paid period ends.
 
 The engine's first call, its contract:
 

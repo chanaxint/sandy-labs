@@ -35,6 +35,10 @@ const statusFor: Record<ActionError | "forbidden", number> = {
   payments_closed: 503,
   owner_only: 403,
   provider: 502,
+  engine_closed: 503,
+  engine_down: 502,
+  plan_needed: 403,
+  not_tried: 409,
   generic: 500,
 };
 

@@ -105,6 +105,10 @@ test("the account API answers not_configured without Supabase", async ({ request
     expect((await request.post(`${billing}/${path}`, { data: { offer: "bots-money", lang: "tr" } })).status()).toBe(503);
   }
   expect((await request.get(`${billing}/history`)).status()).toBe(503);
+  // Putting a bot to work or pausing it waits for accounts too; the sweep isn't there without its secret.
+  expect((await request.post("/api/workspaces/00000000-0000-4000-8000-000000000000/bots/invoices/state", { data: { run: true } })).status()).toBe(503);
+  expect((await request.get("/api/bots/engine/sweep")).status()).toBe(404);
+  expect((await request.get("/api/bots/engine/sweep", { headers: { authorization: "Bearer guess" } })).status()).toBe(404);
   const card = await request.post("/api/billing/iyzico/card?w=00000000-0000-4000-8000-000000000000", { form: { token: "x" }, maxRedirects: 0 });
   expect(card.status()).toBe(303);
   expect(new URL(card.headers()["location"]).pathname).toBe("/dashboard");

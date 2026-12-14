@@ -171,6 +171,10 @@ export type ActionError =
   | "payments_closed"
   | "owner_only"
   | "provider"
+  | "engine_closed"
+  | "engine_down"
+  | "plan_needed"
+  | "not_tried"
   | "generic";
 
 /** What the browser can get back from an account API route: an ActionError, or a rate limit (429). */
@@ -212,6 +216,19 @@ export const actionErrors: Record<ClientError, Copy> = {
   provider: {
     en: "The payment service didn't answer. Nothing was charged; please try again in a moment.",
     tr: "Ödeme hizmeti cevap vermedi. Hiçbir ücret alınmadı; lütfen biraz sonra tekrar deneyin.",
+  },
+  engine_closed: { en: "The bots' server isn't connected yet.", tr: "Botların sunucusu henüz bağlı değil." },
+  engine_down: {
+    en: "The bots' server didn't answer; nothing changed. Please try again in a moment.",
+    tr: "Botların sunucusu cevap vermedi; hiçbir şey değişmedi. Lütfen biraz sonra tekrar deneyin.",
+  },
+  plan_needed: {
+    en: "This bot isn't in your plan right now. Start the free trial or subscribe on the Bots tab.",
+    tr: "Bu bot şu an planınızda yok. Botlar sekmesinden ücretsiz denemeyi başlatın ya da abone olun.",
+  },
+  not_tried: {
+    en: "The bots' server hasn't taken this setup yet; save it again, then try the bot first.",
+    tr: "Botların sunucusu bu kurulumu henüz almadı; kurulumu yeniden kaydedin, sonra botu önce deneyin.",
   },
   generic: { en: "Something went wrong. Please try again in a moment.", tr: "Bir şeyler ters gitti. Lütfen biraz sonra tekrar deneyin." },
 };

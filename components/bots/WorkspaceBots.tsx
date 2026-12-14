@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { actionErrors, clientError } from "@/lib/account/copy";
 import { saveBots } from "@/lib/bots/account";
 import { workspaceBotsCopy as c } from "@/lib/bots/accountCopy";
 import { botConnections, connectionsCopy } from "@/lib/bots/connections";
@@ -59,7 +60,7 @@ export function WorkspaceBots({ workspaceId, installs, engine, plan }: { workspa
       {installs.length ? (
         <ul className="grid gap-4 md:grid-cols-2">
           {installs.map((i) => (
-            <InstallCard key={i.bot} install={i} workspaceId={workspaceId} waiting={waiting} />
+            <InstallCard key={i.bot} install={i} workspaceId={workspaceId} waiting={waiting} engine={engine} />
           ))}
         </ul>
       ) : (
@@ -93,7 +94,7 @@ export function WorkspaceBots({ workspaceId, installs, engine, plan }: { workspa
   );
 }
 
-function InstallCard({ install, workspaceId, waiting }: { install: InstallView; workspaceId: string; waiting: boolean }) {
+function InstallCard({ install, workspaceId, waiting, engine }: { install: InstallView; workspaceId: string; waiting: boolean; engine: boolean }) {
   const { lang } = useLang();
   const at = steps.indexOf(stepOf(install.status));
   const links = botConnections[install.bot];
@@ -132,6 +133,8 @@ function InstallCard({ install, workspaceId, waiting }: { install: InstallView; 
         </div>
       ) : null}
       {install.pending ? <p className="mt-4 text-[0.92rem] text-stone">{c.pending[lang]}</p> : null}
+      {install.status === "testing" ? <p className="mt-4 text-[0.92rem] text-stone">{c.run.tryFirst[lang]}</p> : null}
+      {install.status === "paused" ? <p className="mt-4 text-[0.92rem] text-stone">{c.run.pausedNote[lang]}</p> : null}
       <div className="mt-5 flex flex-wrap gap-3">
         {install.status !== "setup" ? (
           <Link href={`/workspace/${workspaceId}/bots/${install.bot}`} data-bot-open={install.bot} className="btn btn-solid">
@@ -141,8 +144,57 @@ function InstallCard({ install, workspaceId, waiting }: { install: InstallView; 
         <Link href={editHref(workspaceId, install.bot)} data-bot-edit={install.bot} className="btn btn-quiet">
           {install.status === "setup" ? c.finish[lang] : c.edit[lang]} <span aria-hidden>→</span>
         </Link>
+        {engine && (install.status === "testing" || install.status === "live" || install.status === "paused") ? (
+          <RunSwitch workspaceId={workspaceId} bot={install.bot} status={install.status} canStart={!install.pending} />
+        ) : null}
       </div>
     </li>
+  );
+}
+
+/**
+ * Put to work / pause / resume: asks the engine through the site (only its answer changes the
+ * status). Starting needs the engine to hold the latest setup and the plan to hold the bot.
+ */
+function RunSwitch({ workspaceId, bot, status, canStart }: { workspaceId: string; bot: BusinessBotId; status: "testing" | "live" | "paused"; canStart: boolean }) {
+  const { lang } = useLang();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = status !== "live";
+  if (run && !canStart) return null;
+  const label = status === "testing" ? c.run.start : status === "live" ? c.run.pause : c.run.resume;
+  const press = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/workspaces/${workspaceId}/bots/${bot}/state`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ run }),
+      });
+      if (res.ok) {
+        router.refresh();
+      } else {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        setError(actionErrors[clientError(res.status === 429 ? "rate_limited" : body?.error)][lang]);
+      }
+    } catch {
+      setError(actionErrors.generic[lang]);
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="contents">
+      <button type="button" onClick={press} disabled={busy} data-bot-run={run ? "start" : "pause"} className={`btn ${run ? "btn-solid" : "btn-quiet"} disabled:opacity-50`}>
+        {busy ? c.run.busy[lang] : label[lang]}
+      </button>
+      {error ? (
+        <p role="alert" className="basis-full text-[0.9rem] text-[#9a3b2e]">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

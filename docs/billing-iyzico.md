@@ -47,7 +47,11 @@ On their brand's Bots tab (`/workspace/{id}/bots`, section `#plan`, `components/
 - in its trial (until `trial_ends_at`);
 - paid: iyzico ACTIVE, or PENDING (iyzico holds the card before the first charge).
 
-After a failed charge, the end of the trial, a cancellation or an expiry, a brand gets **none**.
+A canceled subscription keeps its bots until the end of the period already paid for (the plan
+says "Canceled: your bots work until <date>"; a new subscription is refused until then, so the
+same days are never paid twice). After a failed charge, the end of the trial, that date or an
+expiry, a brand gets **none**, and its bots are paused at the engine (`pauseWithoutAccess`,
+docs/business-bots-platform.md step 6).
 There is no grace period; the owner may decide to add one.
 
 The engine is only sent settings and documents for bots with access (`botsAllowed` in
