@@ -22,6 +22,7 @@ const accountPages = [
   `${ws}/bots/assistant`,
   `${ws}/bots/collections`,
   `${ws}/bots/knowledge`,
+  `${ws}/bots/subscribe?offer=bots-money`,
   `${ws}/approvals`,
   `${ws}/deliverables`,
   `${ws}/tasks`,
@@ -97,6 +98,15 @@ test("the account API answers not_configured without Supabase", async ({ request
   const sheets = "/api/workspaces/00000000-0000-4000-8000-000000000000/bots/collections";
   expect((await request.post(`${sheets}/documents`, { multipart: { file: { name: "cari.csv", mimeType: "text/csv", buffer: Buffer.from("a;b") } } })).status()).toBe(503);
   expect((await request.get(`${sheets}/documents`)).status()).toBe(503);
+  // Billing: the trial, the checkout and cancelling wait for accounts; iyzico's calls back too.
+  const billing = "/api/workspaces/00000000-0000-4000-8000-000000000000/billing";
+  for (const path of ["trial", "checkout", "cancel"]) {
+    expect((await request.post(`${billing}/${path}`, { data: { offer: "bots-money" } })).status()).toBe(503);
+  }
+  expect((await request.post("/api/billing/iyzico/webhook", { data: { subscriptionReferenceCode: "x" } })).status()).toBe(503);
+  const callback = await request.post("/api/billing/iyzico/callback", { form: { token: "x" }, maxRedirects: 0 });
+  expect(callback.status()).toBe(303);
+  expect(new URL(callback.headers()["location"]).pathname).toBe("/dashboard");
   const result = await request.post("/api/bots/engine/results", { data: { document_id: "00000000-0000-4000-8000-000000000003", status: "read", result: {} } });
   expect(result.status()).toBe(503);
   expect(await result.json()).toEqual({ error: "not_configured" });

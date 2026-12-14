@@ -1,0 +1,135 @@
+# Bot subscriptions with iyzico
+
+Built December 2026, **not connected**: no iyzico account or key is set and nothing has
+been charged. Prices and limits are still to be decided by the owner, so none appear anywhere.
+
+## What the customer sees
+
+On their brand's Bots tab (`/workspace/{id}/bots`, section `#plan`, `components/billing/BotPlan.tsx`):
+
+1. **No subscription.** The three packages (`lib/billing/catalog.ts`, from `lib/site/botPackages.ts`),
+   each with **"Try free for 7 days"**.
+2. **Free trial** (owner's decision: 7 days, no card). It is given once per person and once per brand
+   (`billing_trials`). The page shows "N days left, until <date>, nothing is charged".
+3. **Subscribe** appears on a package only when all of these hold:
+   - its price is set in `catalog.ts`;
+   - the iyzico keys are set;
+   - its pricing plan is in `IYZICO_PRICING_PLANS`.
+
+   Until then the page says paid plans open at launch.
+4. **The subscribe page** (`/workspace/{id}/bots/subscribe?offer=…`, `components/billing/Subscribe.tsx`)
+   works in two steps:
+   - First it asks for the billing details iyzico needs: name, surname, mobile, T.C. identity
+     number (checksum checked), city and address. These go to iyzico only and are **never stored**
+     by us.
+   - Then iyzico's own card form appears on the page. Its script is allowed on this page only
+     (`next.config.ts`, `https://*.iyzipay.com`). Sandy Labs never sees the card.
+5. **Back from iyzico**, the page says what happened:
+   - **Paid:** "Subscribed: <package>, renews on <date>". The brand's owner can cancel.
+   - **Payment failed:** "The last payment didn't go through" (the bots pause).
+   - **Ended or canceled:** "Your subscription has ended", and they can subscribe again.
+
+## Which bots work
+
+`botsWithAccess` (`lib/billing/status.ts`) gives the package's bots while the brand is:
+
+- in its trial (until `trial_ends_at`);
+- paid: iyzico ACTIVE, or PENDING (iyzico holds the card before the first charge).
+
+After a failed charge, the end of the trial, a cancellation or an expiry, a brand gets **none**.
+There is no grace period; the owner may decide to add one.
+
+The engine is only sent settings and documents for bots with access (`botsAllowed` in
+`lib/data/billing.ts`, used by `lib/data/bots.ts` and `lib/data/botDocuments.ts`). One exception:
+while payments aren't open (no iyzico keys) and `SANDY_PENDING_ACCESS` is `preview` (the default),
+every bot is allowed, as with the service plans.
+
+## The path, and what is trusted
+
+```
+Bots tab ─ "Try free" ─▶ POST /api/workspaces/{id}/billing/trial      start_bot_trial (0006)
+         ─ "Subscribe" ─▶ /workspace/{id}/bots/subscribe
+                          POST /api/workspaces/{id}/billing/checkout  ─▶ iyzico POST /v2/subscription/checkoutform/initialize
+                          ◀─ iyzico's form (checkoutFormContent), token kept in billing_checkouts
+customer enters the card on iyzico's form ─▶ iyzico POSTs `token` to /api/billing/iyzico/callback
+callback ─▶ iyzico GET /v2/subscription/checkoutform/{token}  (the result is read from iyzico,
+            the posted fields are not believed; the plan must be the one we opened it for)
+         ─▶ record_bot_subscription (0006) ─▶ 303 to the Bots tab (?billing=done|failed)
+iyzico notification ─▶ POST /api/billing/iyzico/webhook ─▶ GET /v2/subscription/subscriptions/{ref}
+                                                         ─▶ sync_bot_subscription
+Bots tab opened, last check over an hour ago ─▶ the same read (a missed notification is caught)
+"Cancel" (owner) ─▶ POST /api/workspaces/{id}/billing/cancel ─▶ iyzico …/subscriptions/{ref}/cancel ─▶ read back
+```
+
+- **The webhook body is only a hint.** We could not read iyzico's documentation from this
+  environment, and its SDKs don't show how subscription notifications are signed. So the site
+  verifies nothing in the body: it takes the subscription reference (`subscriptionReferenceCode`
+  or `referenceCode`), asks iyzico's API for that subscription, and stores what iyzico answers.
+  A forged call can make us ask iyzico, nothing more.
+- **Our signature on calls to iyzico** is IYZWSv2, made as iyzico's official SDKs make it
+  (`lib/billing/iyzicoAuth.ts`). A unit test pins it to the exact value `iyzipay-node` 2.0.71 gives.
+  - GET calls are signed over the path alone, as `iyzipay-java` does. `iyzipay-node` adds `{}`.
+  - **Check one GET in the sandbox first**, because the two SDKs differ here.
+- **iyzico status → ours** (`fromIyzicoStatus`):
+
+  | iyzico | ours |
+  | --- | --- |
+  | ACTIVE | active |
+  | PENDING | pending |
+  | UNPAID | past_due |
+  | MERCHANT_SUSPENDED | suspended |
+  | CANCELED, UPGRADED | canceled |
+  | EXPIRED | expired |
+
+- **The paid period's end** is the latest successful order's `endPeriod`, else the subscription's
+  `endDate`. iyzico dates come as epoch milliseconds or text; both are read.
+- **The billing database** (`db/migrations/0006_billing.sql`, tests in `scripts/db/billing-test.sql`):
+  - one live subscription per brand;
+  - a trial row becomes the paid row when the checkout is confirmed;
+  - a confirmation is idempotent;
+  - a paid subscription can't be replaced by a second one (cancel first);
+  - members read their brand's subscription; the trial and checkout records are server-only.
+
+## Setting up iyzico (the owner's steps)
+
+1. Open an iyzico merchant account (it needs the company's details). Ask iyzico to enable
+   **Subscription (Abonelik)** for the account. Sign in to the **sandbox** panel first.
+2. Decide the monthly prices. Put them in two places:
+   - `lib/billing/catalog.ts` (`prices`, for the page);
+   - a small file, e.g. `{"bots-money": 1490, "bots-people": 990, "bots-growth": 1290}`.
+3. Make the packages in iyzico:
+
+   ```
+   IYZICO_API_KEY=… IYZICO_SECRET_KEY=… node scripts/billing/iyzico-plans.mjs prices.json
+   ```
+
+   It creates one product and one monthly pricing plan per package, with no trial on the plan
+   (our trial needs no card). It prints `IYZICO_PRICING_PLANS=…`.
+4. Set on the server (never in git):
+   - `IYZICO_API_KEY` and `IYZICO_SECRET_KEY`;
+   - `IYZICO_BASE_URL` (sandbox first);
+   - `IYZICO_PRICING_PLANS`;
+   - `NEXT_PUBLIC_SITE_URL`, which the callback address is built from.
+5. In iyzico's panel, set the notification (webhook) address to
+   `https://<site>/api/billing/iyzico/webhook`.
+6. Apply `db/migrations/0006_billing.sql` to Supabase.
+7. Try the whole path in the sandbox:
+   - a trial;
+   - a subscription with iyzico's test cards;
+   - a failed card;
+   - a cancellation.
+
+   Watch the page follow each one. Only then switch to production: production keys,
+   `https://api.iyzipay.com`, and `iyzico-plans.mjs … --live` for the production plans.
+
+## Open decisions (the owner's)
+
+- Prices and each package's limits (how many invoices, documents, conversations).
+- A card at the start of the trial. Today there is none. iyzico can also run the trial itself
+  (`trialPeriodDays` on the pricing plan, card taken at the start); switching means opening the
+  checkout at the trial's start instead.
+- A grace period after a failed charge (today none), and changing the card. iyzico has a
+  card-update form (`/v2/subscription/card-update/checkoutform/initialize/with-subscription`);
+  it is not built yet, so the page asks them to write to us.
+- Custom bot sets ("Build your own set") are not sold yet: a pricing plan has one fixed price.
+- Invoices (e-Arşiv) for each charge: iyzico takes the payment, not the invoicing.

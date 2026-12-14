@@ -1,0 +1,223 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { billingCopy as c } from "@/lib/billing/copy";
+import type { Standing } from "@/lib/billing/status";
+import { actionErrors, clientError } from "@/lib/account/copy";
+import { botSetups } from "@/lib/bots/setup";
+import type { BusinessBotId } from "@/lib/bots/ids";
+import { useLang } from "@/lib/i18n/lang";
+import type { Localized } from "@/lib/i18n/types";
+
+export type PlanOffer = { id: string; name: Localized; feeling: Localized; bots: BusinessBotId[]; price: { amount: number; currency: "TRY" } | null; forSale: boolean };
+
+/**
+ * The brand's bot plan on its Bots page: where the subscription really stands (the free trial
+ * with its days left, paid with its renewal date, a failed payment, ended), the packages with
+ * "Try free for 7 days" (once per person and brand, no card) and "Subscribe" (only when the
+ * package has a price and payments are open; until then it says so). Nothing is charged here:
+ * the card is entered on iyzico's own form.
+ */
+export function BotPlan({
+  workspaceId,
+  standing,
+  offerId,
+  offers,
+  trialAvailable,
+  owner,
+  notice,
+}: {
+  workspaceId: string;
+  standing: Standing;
+  offerId: string | null;
+  offers: PlanOffer[];
+  trialAvailable: boolean;
+  owner: boolean;
+  notice: "done" | "failed" | null;
+}) {
+  const { lang } = useLang();
+  const current = offers.find((o) => o.id === offerId) ?? null;
+  const date = (iso: string | null) => (iso ? new Intl.DateTimeFormat(lang === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso)) : "–");
+  const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+  const canTrial = standing.kind === "none" && trialAvailable;
+  const choosing = standing.kind === "none" || standing.kind === "trial" || standing.kind === "trial_over" || standing.kind === "ended";
+
+  let title = "";
+  let lede = "";
+  switch (standing.kind) {
+    case "none":
+      title = c.none.title[lang];
+      lede = trialAvailable ? c.none.lede[lang] : `${c.none.ledeNoTrial[lang]} ${c.trialUsed[lang]}`;
+      break;
+    case "trial":
+      title = standing.daysLeft <= 1 ? c.trial.lastDay[lang] : fill(c.trial.title[lang], { n: String(standing.daysLeft) });
+      lede = `${fill(c.trial.ends[lang], { offer: current?.name[lang] ?? "", date: date(standing.endsAt) })} ${c.trial.keep[lang]}`;
+      break;
+    case "trial_over":
+      title = c.trialOver.title[lang];
+      lede = fill(c.trialOver.lede[lang], { date: date(standing.endedAt) });
+      break;
+    case "paid":
+      title = fill(c.paid.title[lang], { offer: current?.name[lang] ?? "" });
+      lede = standing.status === "pending" || !standing.periodEnd ? c.paid.starting[lang] : fill(c.paid.next[lang], { date: date(standing.periodEnd) });
+      break;
+    case "past_due":
+      title = c.pastDue.title[lang];
+      lede = c.pastDue.lede[lang];
+      break;
+    case "suspended":
+      title = c.suspended.title[lang];
+      lede = c.suspended.lede[lang];
+      break;
+    case "ended":
+      title = c.ended.title[lang];
+      lede = c.ended.lede[lang];
+      break;
+  }
+  const anyForSale = offers.some((o) => o.forSale);
+
+  return (
+    <section id="plan" aria-labelledby="plan-title" data-bot-plan={standing.kind} className="scroll-mt-28 rounded-[1.5rem] border border-line bg-cream p-5 sm:p-7">
+      <p className="eyebrow">{c.eyebrow[lang]}</p>
+      <h3 id="plan-title" className="mt-3 text-[1.35rem] font-medium">
+        {title}
+      </h3>
+      <p className="mt-2 max-w-[46rem] leading-relaxed text-ink/80">{lede}</p>
+      {notice ? (
+        <p role="status" data-billing-notice={notice} className={`mt-4 max-w-[46rem] ${notice === "failed" ? "text-[#9a3b2e]" : ""}`}>
+          {notice === "done" ? c.done[lang] : c.failed[lang]}
+        </p>
+      ) : null}
+
+      {standing.kind === "paid" ? <Cancel workspaceId={workspaceId} owner={owner} /> : null}
+      {standing.kind === "past_due" || standing.kind === "suspended" ? (
+        <Link href="/contact?topic=flow" className="btn btn-quiet mt-5">
+          {c.contact[lang]} <span aria-hidden>→</span>
+        </Link>
+      ) : null}
+
+      {choosing ? (
+        <>
+          <ul className="mt-6 grid gap-3 md:grid-cols-3">
+            {offers.map((o) => (
+              <OfferCard key={o.id} offer={o} workspaceId={workspaceId} current={o.id === offerId && standing.kind === "trial"} canTrial={canTrial} />
+            ))}
+          </ul>
+          {!anyForSale ? (
+            <p data-payments-closed className="mt-4 max-w-[46rem] text-[0.92rem] text-stone">
+              {c.notOpen[lang]}
+            </p>
+          ) : null}
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+function OfferCard({ offer, workspaceId, current, canTrial }: { offer: PlanOffer; workspaceId: string; current: boolean; canTrial: boolean }) {
+  const { lang } = useLang();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const price = offer.price
+    ? c.perMonth[lang].replace("{price}", new Intl.NumberFormat(lang === "tr" ? "tr-TR" : "en-GB", { style: "currency", currency: offer.price.currency, maximumFractionDigits: 0 }).format(offer.price.amount))
+    : null;
+  const trial = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/workspaces/${workspaceId}/billing/trial`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ offer: offer.id }) });
+      if (res.ok) {
+        router.refresh();
+        return;
+      }
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      setError(actionErrors[clientError(res.status === 429 ? "rate_limited" : body?.error)][lang]);
+    } catch {
+      setError(actionErrors.generic[lang]);
+    }
+    setBusy(false);
+  };
+  return (
+    <li data-offer={offer.id} data-current={current || undefined} className={`flex flex-col gap-4 rounded-2xl border bg-white/40 p-5 ${current ? "border-ink" : "border-line"}`}>
+      <div>
+        {current ? <p className="text-[0.78rem] tracking-[0.12em] text-stone uppercase">{c.current[lang]}</p> : null}
+        <p className="text-[1.1rem] font-medium">{offer.name[lang]}</p>
+        <p className="mt-1 text-[0.92rem] text-ink/75">{offer.feeling[lang]}</p>
+      </div>
+      <p className="text-[0.9rem] text-stone">{offer.bots.map((b) => botSetups[b]?.name[lang] ?? b).join(" · ")}</p>
+      {price ? <p className="font-medium">{price}</p> : null}
+      <div className="mt-auto flex flex-wrap gap-2">
+        {canTrial ? (
+          <button type="button" onClick={trial} disabled={busy} data-start-trial={offer.id} className="btn btn-solid disabled:opacity-50">
+            {c.startTrial[lang]}
+          </button>
+        ) : null}
+        {offer.forSale ? (
+          <Link href={`/workspace/${workspaceId}/bots/subscribe?offer=${offer.id}`} data-subscribe={offer.id} className={`btn ${canTrial ? "btn-quiet" : "btn-solid"}`}>
+            {c.subscribe[lang]}
+          </Link>
+        ) : null}
+      </div>
+      {error ? (
+        <p role="alert" className="text-[0.9rem] text-[#9a3b2e]">
+          {error}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+function Cancel({ workspaceId, owner }: { workspaceId: string; owner: boolean }) {
+  const { lang } = useLang();
+  const router = useRouter();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!owner) return <p className="mt-4 text-[0.92rem] text-stone">{c.paid.ownerOnly[lang]}</p>;
+  const cancel = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/workspaces/${workspaceId}/billing/cancel`, { method: "POST" });
+      if (res.ok) {
+        router.refresh();
+        setAsking(false);
+      } else {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        setError(actionErrors[clientError(res.status === 429 ? "rate_limited" : body?.error)][lang]);
+      }
+    } catch {
+      setError(actionErrors.generic[lang]);
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="mt-5 grid gap-3">
+      {asking ? (
+        <div role="alertdialog" aria-labelledby="cancel-q" className="grid max-w-[40rem] gap-3 rounded-2xl border border-line p-4">
+          <p id="cancel-q">{c.paid.cancelConfirm[lang]}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={cancel} disabled={busy} className="btn btn-solid disabled:opacity-50">
+              {c.paid.cancelYes[lang]}
+            </button>
+            <button type="button" onClick={() => setAsking(false)} className="btn btn-quiet">
+              {c.paid.cancelNo[lang]}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setAsking(true)} className="text-link justify-self-start text-[0.95rem]">
+          {c.paid.cancel[lang]}
+        </button>
+      )}
+      {error ? (
+        <p role="alert" className="text-[0.9rem] text-[#9a3b2e]">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

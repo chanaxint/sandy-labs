@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { saveBots } from "@/lib/bots/account";
 import { workspaceBotsCopy as c } from "@/lib/bots/accountCopy";
 import { botConnections, connectionsCopy } from "@/lib/bots/connections";
@@ -34,7 +34,7 @@ const editHref = (workspaceId: string, bot: string) => `/bots/setup?bots=${bot}&
  * working unless the bot engine said so), then the bots not set up yet, and the setups made
  * on this device before signing in, offered to this brand.
  */
-export function WorkspaceBots({ workspaceId, installs, engine }: { workspaceId: string; installs: InstallView[]; engine: boolean }) {
+export function WorkspaceBots({ workspaceId, installs, engine, plan }: { workspaceId: string; installs: InstallView[]; engine: boolean; plan?: ReactNode }) {
   const { lang } = useLang();
   const mine = new Set(installs.map((i) => i.bot));
   const others = businessBotIds.filter((b) => !mine.has(b));
@@ -51,6 +51,8 @@ export function WorkspaceBots({ workspaceId, installs, engine }: { workspaceId: 
           </p>
         ) : null}
       </header>
+
+      {plan}
 
       <DeviceSetups workspaceId={workspaceId} skip={installs.filter((i) => i.status !== "setup").map((i) => i.bot)} />
 

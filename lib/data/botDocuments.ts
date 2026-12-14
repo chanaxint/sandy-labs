@@ -7,6 +7,7 @@ import { fileTypeFor, looksLike, takesFiles } from "@/lib/bots/documents/files";
 import { invoicesCsv, readInvoiceResult } from "@/lib/bots/invoices/result";
 import type { BotDocumentRow, BotDocumentStatus, BotInstallRow } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { botsAllowed } from "./billing";
 import type { MemberContext } from "./context";
 import { bucket, safeFileName } from "./files";
 
@@ -97,7 +98,7 @@ export async function addDocument(ctx: MemberContext, bot: BusinessBotId, file: 
     await admin.storage.from(bucket).remove([path]);
     return { ok: true, document: { id: row.document.id, status: row.document.status, duplicate: true } };
   }
-  const sent = await sendDocument(install, row.document);
+  const sent = (await botsAllowed(ctx)).includes(bot) ? await sendDocument(install, row.document) : { sent: false, taken: false };
   return { ok: true, document: { id: row.document.id, status: sent.sent && sent.taken ? "queued" : "waiting", duplicate: false } };
 }
 
@@ -106,7 +107,7 @@ export async function addDocument(ctx: MemberContext, bot: BusinessBotId, file: 
  * bot's settings) handed to it now, a few at a time. Does nothing until both are ready.
  */
 export async function sendWaiting(ctx: MemberContext, bot: BusinessBotId, max = 10): Promise<number> {
-  if (!engineConfigured()) return 0;
+  if (!engineConfigured() || !(await botsAllowed(ctx)).includes(bot)) return 0;
   const install = await getInstall(ctx, bot);
   if (!install || (install.status !== "testing" && install.status !== "live")) return 0;
   const { data } = await ctx.supabase

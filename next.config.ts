@@ -30,21 +30,29 @@ function supabaseSources(): string {
  * The one exception: the Supabase project's origin in connect-src, once configured.
  * The Studio frames the site itself (same origin only).
  */
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "media-src 'self' blob:",
-  "font-src 'self'",
-  `connect-src 'self'${supabaseSources()}${isDev ? " ws: wss:" : ""}`,
-  "worker-src 'self' blob:",
-  "frame-src 'self'",
-  "frame-ancestors 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-].join("; ");
+function buildCsp(extra = "") {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${extra}`,
+    `style-src 'self' 'unsafe-inline'${extra}`,
+    `img-src 'self' data: blob:${extra}`,
+    "media-src 'self' blob:",
+    `font-src 'self'${extra}`,
+    `connect-src 'self'${supabaseSources()}${isDev ? " ws: wss:" : ""}${extra}`,
+    "worker-src 'self' blob:",
+    `frame-src 'self'${extra}`,
+    "frame-ancestors 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    `form-action 'self'${extra}`,
+  ].join("; ");
+}
+const csp = buildCsp();
+/**
+ * The subscribe page alone also lets in iyzico's checkout form (its script, styles, frames and
+ * calls, all on iyzico's own hosts; docs/billing-iyzico.md). Nothing else on the site does.
+ */
+const checkoutCsp = buildCsp(" https://*.iyzipay.com");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
@@ -66,7 +74,11 @@ const nextConfig: NextConfig = {
   // journey's test hooks and tuning panel as dead code (components/journey/JourneyDebug.tsx).
   env: { NEXT_PUBLIC_TEST_HOOKS: process.env.NEXT_PUBLIC_TEST_HOOKS ?? "" },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Later entries win for the same header: iyzico's form on the subscribe page only.
+      { source: "/workspace/:id/bots/subscribe", headers: [{ key: "Content-Security-Policy", value: checkoutCsp }] },
+    ];
   },
 };
 

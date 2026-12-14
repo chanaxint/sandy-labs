@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ActionError } from "@/lib/account/copy";
 import { businessBotIds, type BusinessBotId } from "@/lib/bots/ids";
 import { engineConfigured, sendSettings } from "@/lib/bots/engine";
+import { botsAllowed } from "./billing";
 import { checkSetup } from "@/lib/bots/setup/check";
 import type { BotInstallRow, BotInstallStatus } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -54,6 +55,8 @@ export async function saveBotSetups(workspaceId: string, input: BotSetupsInput):
   const admin = createAdminClient();
   if (!admin) return { ok: false, error: "admin_missing" };
 
+  // The engine runs only the bots the brand's subscription opens (lib/data/billing.ts).
+  const allowed = await botsAllowed(ctx);
   const bots: SavedBot[] = [];
   for (const { bot, answers } of input.setups) {
     const checked = checkSetup(bot, answers, input.lang);
@@ -73,7 +76,7 @@ export async function saveBotSetups(workspaceId: string, input: BotSetupsInput):
       return { ok: false, error: "generic" };
     }
     const row = data as BotInstallRow;
-    const sent = checked.complete ? await sendSettings(row) : { sent: false as const, reason: "not_ready" as const };
+    const sent = checked.complete && allowed.includes(bot) ? await sendSettings(row) : { sent: false as const, reason: "not_ready" as const };
     bots.push({
       bot,
       status: row.status,

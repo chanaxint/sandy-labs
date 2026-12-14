@@ -271,6 +271,15 @@ Rules:
   (`FileDesk.tsx`, shared parts `DocumentParts.tsx`, kinds per bot `lib/bots/documents/files.ts`, results
   `lib/bots/documents/result.ts`, words `lib/bots/documents/copy.ts`); the customer assistant shows its website code
   and chat link only once the engine serves them (`AssistantConnect.tsx`, `getChannels`, act "channels"). Single-bot preview at `/studio/bots/<bot>` (Studio lock).
+  Bot subscriptions with iyzico (built, not connected; `docs/billing-iyzico.md`): the Bots tab's plan (`BotPlan.tsx`):
+  the packages (`lib/billing/catalog.ts`, prices `null` until the owner sets them), a 7-day free trial without a card
+  (once per person and brand), "Subscribe" only with a price + iyzico keys + its pricing plan (`IYZICO_PRICING_PLANS`,
+  made by `scripts/billing/iyzico-plans.mjs`); the subscribe page (`/workspace/{id}/bots/subscribe`, `Subscribe.tsx`):
+  billing details (never stored) then iyzico's own form (CSP opened for `*.iyzipay.com` on that page only). iyzico's
+  answers are always read back from its API (`lib/billing/iyzico.ts`, IYZWSv2 in `iyzicoAuth.ts`): the callback
+  (`/api/billing/iyzico/callback`), the webhook (body only a hint) and a re-check after an hour. Migration
+  `0006_billing.sql` (tests `scripts/db/billing-test.sql`); access in `lib/billing/status.ts` (trial or paid only) gates
+  what is sent to the bot engine (`botsAllowed`); unit `tests/unit/billing.spec.ts`.
   Unit tests: `tests/unit/bot-setup.spec.ts`; e2e walks a set's setup.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone

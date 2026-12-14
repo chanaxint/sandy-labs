@@ -214,6 +214,39 @@ export type BotDocumentRow = {
   updated_at: string;
 };
 
+/** A brand's subscription to a bot package (0006): the free trial, then iyzico. */
+export type BotSubscriptionStatus = "trialing" | "pending" | "active" | "past_due" | "suspended" | "canceled" | "expired";
+export type BotSubscriptionRow = {
+  id: string;
+  workspace_id: string;
+  offer: string;
+  bots: BusinessBotId[];
+  status: BotSubscriptionStatus;
+  trial_ends_at: string | null;
+  current_period_end: string | null;
+  provider: "iyzico" | null;
+  provider_ref: string | null;
+  customer_ref: string | null;
+  started_by: string | null;
+  synced_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+export type BillingTrialRow = { user_id: string; workspace_id: string; created_at: string };
+export type BillingCheckoutRow = {
+  id: string;
+  workspace_id: string;
+  user_id: string | null;
+  offer: string;
+  bots: BusinessBotId[];
+  plan_ref: string;
+  token: string;
+  status: "open" | "completed" | "failed";
+  expires_at: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -235,6 +268,9 @@ export type Database = {
       contact_messages: Table<ContactMessageRow, "name" | "email" | "topic" | "message">;
       bot_installs: Table<BotInstallRow, "workspace_id" | "bot">;
       bot_documents: Table<BotDocumentRow, "workspace_id" | "install_id" | "bot" | "storage_path" | "file_name" | "mime_type" | "bytes" | "sha256">;
+      bot_subscriptions: Table<BotSubscriptionRow, "workspace_id" | "offer" | "bots" | "status">;
+      billing_trials: Table<BillingTrialRow, "user_id" | "workspace_id">;
+      billing_checkouts: Table<BillingCheckoutRow, "workspace_id" | "offer" | "bots" | "plan_ref" | "token" | "expires_at">;
     };
     Views: Record<string, never>;
     Functions: {
@@ -286,6 +322,18 @@ export type Database = {
       };
       /** Server only (0005). The engine's progress for a document; a read one is never overwritten (false). */
       mark_bot_document: { Args: { p_document: string; p_status: BotDocumentStatus; p_result?: Json | null; p_note?: string | null }; Returns: boolean };
+      /** Server only (0006). The 7-day free trial: one per person and per brand. */
+      start_bot_trial: { Args: { p_user: string; p_workspace: string; p_offer: string; p_bots: string[]; p_days: number }; Returns: BotSubscriptionRow };
+      open_billing_checkout: {
+        Args: { p_user: string; p_workspace: string; p_offer: string; p_bots: string[]; p_plan_ref: string; p_token: string; p_expires_at: string };
+        Returns: BillingCheckoutRow;
+      };
+      /** Server only (0006). After iyzico's API confirmed the checkout; idempotent. */
+      record_bot_subscription: {
+        Args: { p_checkout: string; p_ref: string; p_customer_ref: string | null; p_status: Exclude<BotSubscriptionStatus, "trialing">; p_period_end: string | null };
+        Returns: BotSubscriptionRow;
+      };
+      sync_bot_subscription: { Args: { p_ref: string; p_status: Exclude<BotSubscriptionStatus, "trialing">; p_period_end: string | null }; Returns: boolean };
       confirm_bot_engine: { Args: { p_install: string; p_revision: number; p_status: "testing" | "live" | "paused"; p_note?: string | null }; Returns: boolean };
     };
     Enums: Record<string, never>;

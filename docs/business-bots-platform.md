@@ -155,6 +155,10 @@ or a file's); a read document is never
 overwritten by a late failure (`mark_bot_document`). Documents uploaded before the engine runs the
 bot are handed to it when the desk is next opened (`sendWaiting`).
 
+## Subscriptions
+
+The free trial and the iyzico subscription for the packages: `docs/billing-iyzico.md`.
+
 ## The other bots' connect pages (built, December 2026)
 
 Every bot set up for a brand has a connect page, `/workspace/{id}/bots/{bot}`

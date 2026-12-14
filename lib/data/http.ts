@@ -29,6 +29,12 @@ const statusFor: Record<ActionError | "forbidden", number> = {
   file_type: 415,
   forbidden: 403,
   not_set_up: 409,
+  trial_used: 409,
+  already_subscribed: 409,
+  not_for_sale: 409,
+  payments_closed: 503,
+  owner_only: 403,
+  provider: 502,
   generic: 500,
 };
 

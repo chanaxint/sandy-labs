@@ -165,6 +165,12 @@ export type ActionError =
   | "file_type"
   | "admin_missing"
   | "not_set_up"
+  | "trial_used"
+  | "already_subscribed"
+  | "not_for_sale"
+  | "payments_closed"
+  | "owner_only"
+  | "provider"
   | "generic";
 
 /** What the browser can get back from an account API route: an ActionError, or a rate limit (429). */
@@ -195,6 +201,18 @@ export const actionErrors: Record<ClientError, Copy> = {
     tr: "Çalışma alanının bu bölümü sunucuda henüz bağlı değil.",
   },
   not_set_up: { en: "Set this bot up first.", tr: "Önce bu botu kurun." },
+  trial_used: {
+    en: "The free trial has already been used, by you or for this brand.",
+    tr: "Ücretsiz deneme sizin ya da bu marka için daha önce kullanıldı.",
+  },
+  already_subscribed: { en: "This brand already has a subscription.", tr: "Bu markanın zaten bir aboneliği var." },
+  not_for_sale: { en: "This package can't be bought yet: its price will be announced at launch.", tr: "Bu paket henüz satın alınamıyor: fiyatı lansmanda açıklanacak." },
+  payments_closed: { en: "Payments aren't open yet.", tr: "Ödemeler henüz açık değil." },
+  owner_only: { en: "Only the brand's owner can do this.", tr: "Bunu yalnızca markanın sahibi yapabilir." },
+  provider: {
+    en: "The payment service didn't answer. Nothing was charged; please try again in a moment.",
+    tr: "Ödeme hizmeti cevap vermedi. Hiçbir ücret alınmadı; lütfen biraz sonra tekrar deneyin.",
+  },
   generic: { en: "Something went wrong. Please try again in a moment.", tr: "Bir şeyler ters gitti. Lütfen biraz sonra tekrar deneyin." },
 };
 
