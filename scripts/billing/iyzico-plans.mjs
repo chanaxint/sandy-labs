@@ -18,6 +18,7 @@ const names = {
   "bots-money": "Sandy Labs: Para işleri",
   "bots-people": "Sandy Labs: Müşteri ve ekip",
   "bots-growth": "Sandy Labs: Satış ve büyüme",
+  "bots-brand": "Sandy Labs: Marka ve pazarlama",
 };
 
 const [file, flag] = process.argv.slice(2);

@@ -21,7 +21,7 @@ says, search the dashboard for the setting's name.
    can be resumed from the dashboard) and has small database and storage quotas. Check
    the current limits on Supabase's pricing page before launch.
 
-## 2. Apply the migrations (0001 → 0007, in order)
+## 2. Apply the migrations (0001 → 0008, in order)
 
 The schema lives in `db/migrations/`:
 
@@ -34,6 +34,7 @@ The schema lives in `db/migrations/`:
 | `0005_bot_documents.sql` | Files handed to a bot (`bot_documents`, `add_bot_document`; stored in `brand-files` under `<workspace>/bots/<bot>/`) |
 | `0006_billing.sql` | Bot subscriptions with iyzico: the free trial, checkouts, `record_bot_subscription`, `sync_bot_subscription` (docs/billing-iyzico.md) |
 | `0007_trial_reminder.sql` | The trial-ending e-mail, once per trial: `claim_trial_reminder`, `release_trial_reminder` |
+| `0008_brand_bots.sql` | Four more bots (website, emails, content, creatives) and results up to 1 MB |
 
 Never run `scripts/db/supabase-stubs.sql`, `rls-test.sql`, `launch-test.sql`, `bots-test.sql`
 or `billing-test.sql` on the real
@@ -44,7 +45,7 @@ project: they are for the throwaway local test database only.
 1. Dashboard → **SQL Editor** → New query.
 2. Paste the whole of `0001_foundation.sql`, run it. Then `0002_storage.sql`,
    `0003_launch_integration.sql`, `0004_business_bots.sql`, `0005_bot_documents.sql` and
-   `0006_billing.sql`, `0007_trial_reminder.sql`, in that order. Each must finish without an error before the next.
+   `0006_billing.sql`, `0007_trial_reminder.sql`, `0008_brand_bots.sql`, in that order. Each must finish without an error before the next.
 3. Run each file once only (they are not written to be re-run).
 
 ### Option B: Supabase CLI

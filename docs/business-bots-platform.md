@@ -300,3 +300,24 @@ website, phone. Bot-specific questions follow.
 - Settings and files never leave the workspace they belong to (RLS, per-workspace storage paths,
   every engine query filtered by `workspace_id`).
 - The bot code stays out of this repo; this repo holds the questions, the pages and the calls.
+
+## The brand bots (built, December 2026)
+
+Four more bots, asked for by the owner: the website maker, e-mail flows, the content planner
+and the creative matrix. They are set up like the others (`lib/bots/setup/{website,emails,content,creatives}.ts`,
+their `toSettings` keys match `engine/bots/<bot>.py` in the engine repo) and they work on the
+same desk as the file bots (`FileDesk`): a note typed in the brief box ("Make it") is uploaded
+as a `.txt` file and read like any document; a PDF, Word or (e-mails) a sheet can be dropped
+instead. The engine answers with an ordinary bot output (`lib/bots/documents/result.ts`):
+
+| Bot | What comes back |
+| --- | --- |
+| Website maker | `index.html` as a draft with `file` (download, sandboxed preview: no scripts, escaped words), the page's texts, SEO checks |
+| E-mail flows | the chosen flows (welcome 3, cart 3, after purchase 3, running low 2, win-back 2, newsletter 1, campaign 2), each checked for spam signs; the sender domain's SPF, DKIM, DMARC and MX read from DNS, with the records to add; an unsubscribe line and İYS note |
+| Content planner | the month (named in the note, else the next): a row per post (date, platform, format, pillar, idea, hook), a draft per post (edit, words to say, shots, caption, hashtags), the month's shoot days |
+| Creative matrix | audiences × angles, a format each; hook, headline (≤40), text (≤125), visual, call to action, hypothesis; flagged claims and lengths |
+
+Nothing is published or sent: the customer downloads, copies or pastes. Publishing, sending
+and scheduling are named on each desk as "later". Migration `0008_brand_bots.sql` admits the
+four ids and raises a stored result to 1 MB. Package: "Brand & marketing" (`bots-brand`,
+docs/bot-pricing.md).

@@ -144,3 +144,24 @@ select t.raises('A cannot call mark_bot_document', format('select public.mark_bo
 do $$ begin perform t.as_user('user_b'); end $$;
 select t.sees('B sees none of A''s documents', format('select 1 from public.bot_documents where workspace_id = %L', t.id('ws_a')), 0);
 reset role;
+
+-- The brand bots (0008): installed and fed a brief like the file bots; a big result fits.
+reset role;
+do $$
+declare
+  ws uuid := t.id('ws_a');
+  a uuid := t.id('user_a');
+  r record;
+  b text;
+begin
+  foreach b in array array['website', 'emails', 'content', 'creatives'] loop
+    perform public.save_bot_install(a, ws, b, '{"name": "Alpha Coffee"}', '{"marka": "Alpha"}', true, 'tr');
+  end loop;
+  perform t.check('brand bots: the four are installed', format('(select count(*) from public.bot_installs where workspace_id = %L and bot in (''website'', ''emails'', ''content'', ''creatives'')) = 4', ws));
+  select * into r from public.add_bot_document(a, ws, 'website', ws || '/bots/website/1-brief.txt', 'brief.txt', 'text/plain', 40, repeat('e', 64));
+  perform public.mark_bot_document((r.document).id, 'queued');
+  perform public.mark_bot_document((r.document).id, 'read', jsonb_build_object('output', jsonb_build_object('title', 'Site', 'page', repeat('<p>x</p>', 60000))));
+  perform t.check('brand bots: a 480 kB result is kept', format('(select status = ''read'' from public.bot_documents where id = %L)', (r.document).id));
+end $$;
+select t.raises('brand bots: an unknown bot is refused',
+  format('select public.save_bot_install(%L, %L, ''astrology'', ''{}'', ''{}'', true, ''en'')', t.id('user_a'), t.id('ws_a')), '23514');

@@ -9,7 +9,7 @@ payments are open the Bots tab shows the limits but not the price. The numbers l
 
 | Model | Used for | Input | Output |
 | --- | --- | --- | --- |
-| Claude Sonnet 5.5 | reading invoices and documents, writing quotes, reports, product copy, grant guides | $2.00 | $10.00 |
+| Claude Sonnet 5.5 | reading invoices and documents, writing quotes, reports, product copy, grant guides, the brand bots' pages, e-mails, plans and ads | $2.00 | $10.00 |
 | Claude Haiku 5.5 | the website assistant, knowledge answers | $0.10 | $0.50 |
 
 Source: the Claude API model table dated 2026-11-03, the same table as `lib/ai/pricing.ts` and
@@ -23,6 +23,10 @@ the engine's `engine/spend.py`. Thinking tokens are billed as output.
 | One invoice document (average 1.5 pages) | Sonnet 5.5 | | ~$0.05 |
 | Collections list, report, quote or grant document read and written | Sonnet 5.5 | ~10,000 / ~4,000 | ~$0.06 |
 | One product's copy | Sonnet 5.5 | ~3,000 / ~2,000 | ~$0.03 |
+| One website (one call, the page built by code) | Sonnet 5.5 | ~3,000 / ~5,000 | ~$0.06 |
+| One set of e-mail flows (up to 17 e-mails, 4 a call) | Sonnet 5.5 | ~12,000 / ~20,000 | ~$0.22 |
+| One month's content plan (up to 31 posts, 6 a call) | Sonnet 5.5 | ~15,000 / ~40,000 | ~$0.43 |
+| One creative matrix (up to 28 ads, 6 a call) | Sonnet 5.5 | ~10,000 / ~15,000 | ~$0.17 |
 | One assistant reply (business settings ~3k, 20 messages of history, 1.3 calls with tools) | Haiku 5.5 | ~5,000 / ~700 per call | ~$0.0011 |
 | One knowledge answer (passages from the business's files) | Haiku 5.5 | ~10,000 / ~800 | ~$0.0014 |
 
@@ -50,6 +54,7 @@ Listed in **euro**, charged in **Turkish lira** (owner's decision, December 2026
 | Money matters (`bots-money`) | invoices, collections, quotes, reports | **€29** | 1,610 TL | 200 documents; spend stop $15 | ≤ $12 ≈ €10.4 | ~€4.2 |
 | Customers & team (`bots-people`) | assistant, knowledge | **€19** | 1,050 TL | 2,000 assistant replies, 50 documents; spend stop $8 | ≤ $5 ≈ €4.4 | ~€1.7 |
 | Sales & growth (`bots-growth`) | products, grants, reports | **€24** | 1,330 TL | 150 documents; spend stop $12 | ≤ $9 ≈ €7.8 | ~€3.1 |
+| Brand & marketing (`bots-brand`) | website, emails, content, creatives | **€39** (proposed) | 2,160 TL | 30 briefs; spend stop $15 | ≤ $13 ≈ €11.3 (30 content plans) | ~€4.5 |
 | Free trial (7 days, once) | the chosen package | 0 | 0 | 20 documents, 200 replies; spend stop $2 | ≤ $2 ≈ €1.7 | |
 
 Why these euro prices: the earlier lira proposal (1,490 / 990 / 1,190 TL) at today's rate is
@@ -80,3 +85,11 @@ Why these numbers:
 
 Changing a price or the rate: set it in `lib/billing/catalog.ts`, run `scripts/billing/iyzico-plans.mjs` with the new `price.try` values to make new iyzico pricing plans (an
 existing plan's price can't change); existing subscribers stay on their plan until moved.
+
+## The brand package (proposed, December 2026)
+
+The brand bots write long pieces from one brief: a whole page, up to 17 e-mails, a month of
+posts, a matrix of ads. A brief counts as one document. At full use (30 briefs, all of them
+content plans, the most expensive) the model cost is about $13 ≈ €11.3, under 35% of the net
+price (€39 / 1.2 VAT = €32.5); the spend stop ($15) holds it whatever the mix. €39 is a
+proposal for the owner to confirm before its iyzico plan is made.

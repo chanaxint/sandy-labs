@@ -30,6 +30,12 @@ export const botPackages: BotPackage[] = [
     feeling: { en: "Time to sell, not to write.", tr: "Yazmaya değil, satmaya vakit kalsın." },
     bots: ["products", "grants", "reports"],
   },
+  {
+    id: "brand",
+    name: { en: "Brand & marketing", tr: "Marka ve pazarlama" },
+    feeling: { en: "Seen every day, without living on your phone.", tr: "Telefona gömülmeden her gün görünür olun." },
+    bots: ["website", "emails", "content", "creatives"],
+  },
 ];
 
 export const botPackagesCopy = {

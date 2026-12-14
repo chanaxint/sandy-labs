@@ -19,7 +19,8 @@ export const trialDays = 7;
 /**
  * What a package lets the bots do in one calendar month (Istanbul time):
  * - documents: files handed to the file bots (invoices, collections, quotes, reports,
- *   knowledge, products, grants), counted by the site when uploaded;
+ *   knowledge, products, grants) and the briefs given to the brand bots (website, emails,
+ *   content, creatives), counted by the site when uploaded;
  * - chatReplies: the customer assistant's answers, counted by the bot engine;
  * - aiUsd: a safety stop on the model spend, kept by the bot engine (in US dollars, as the
  *   API bills); with the limits above it is not reached in normal use.
@@ -57,13 +58,15 @@ export const eurTry = 55.4;
 export const liraFor = (eur: number) => Math.round((eur * eurTry) / 10) * 10;
 
 /** Monthly list prices in euro by package id, VAT included (docs/bot-pricing.md). */
-const prices: Partial<Record<string, number>> = { money: 29, people: 19, growth: 24 };
+const prices: Partial<Record<string, number>> = { money: 29, people: 19, growth: 24, brand: 39 };
 
 /** Monthly limits by package id (docs/bot-pricing.md). */
 const limits: Record<string, Limits> = {
   money: { documents: 200, chatReplies: 0, aiUsd: 15 },
   people: { documents: 50, chatReplies: 2000, aiUsd: 8 },
   growth: { documents: 150, chatReplies: 0, aiUsd: 12 },
+  // Each brief is a long piece of writing (a page, a month of posts, a set of flows).
+  brand: { documents: 30, chatReplies: 0, aiUsd: 15 },
 };
 
 export const offers: Offer[] = botPackages.map((p) => ({

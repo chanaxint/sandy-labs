@@ -113,7 +113,7 @@ Rules:
   `lib/site/botStories.ts`): an opening sentence lit word by word on a pinned stage, then a scene per bot (an
   emotional headline over the plain facts, beside a small picture of its input turning into its output),
   and a closing line ("Choose the team that works while you sleep.", no note under it) over the packages (`BotPackages.tsx`, `lib/site/botPackages.ts`: sets by
-  the work they take off, "Money matters", "Customers & team", "Sales & growth" ("All eight" removed by the owner), each led by a
+  the work they take off, "Money matters", "Customers & team", "Sales & growth", "Brand & marketing" ("All eight" removed by the owner), each led by a
   feeling; the set holding the work picked on the start screen stands out; "Build your own set" (`BotBuilder.tsx`, a card standing beside
   the sets, standing out when their picks spread over several sets: every bot as a toggle row, their picks already in, a count, "Start with my set"); the cards come in one
   after another when the row is reached (`data-in`, CSS `pack-in`); a wide card for a bot built for them,
@@ -242,7 +242,7 @@ Rules:
   by the customer in a one-question-per-screen flow (`components/bots/SetupFlow.tsx`, inputs in
   `SetupFields.tsx`); questions are data in `lib/bots/setup/<bot>.ts` (shared opening in `shared.ts`),
   and each bot's `toSettings` turns the answers into the bot engine's settings (its former YAML
-  shape; keys follow the doc's draft, to be checked against the engine). All eight bots are written
+  shape; keys follow the doc's draft, to be checked against the engine). All twelve bots are written (the four brand bots, website, emails, content, creatives: doc "The brand bots", migration `0008_brand_bots.sql`; their desk has a brief box sent as a .txt, and drafts may carry a `file` to download, the website's `index.html` with a sandboxed preview)
   (helpers in `read.ts`). A set is one flow (`combine.ts`: the business asked once, then each bot's own
   questions under its name, ids `<bot>.<id>`; `split`/`join`). Customers reach it from /bots: every package's
   start and "Start with my set" open `/bots/setup?bots=…` (`components/bots/BotSetupPage.tsx`, noindex; earlier
@@ -288,7 +288,7 @@ Rules:
   their iyzico subscription is cancelled, the engine forgets each install (act "remove") and their stored files go; any
   failed step stops it before the account goes; brands with another owner are only left). Single-bot preview at `/studio/bots/<bot>` (Studio lock).
   Bot subscriptions with iyzico (built, not connected; `docs/billing-iyzico.md`): the Bots tab's plan (`BotPlan.tsx`):
-  the packages (`lib/billing/catalog.ts`: proposed prices listed in euro, €29 / €19 / €24, charged in lira at `eurTry` (1,610 / 1,050 / 1,330 TL; iyzico EUR plans take only foreign cards, Decision 32) and monthly limits, `docs/bot-pricing.md`, shown once payments open; documents counted by the site, assistant replies and a spend stop by the engine from the `limits` sent with settings and each start, `lib/billing/limits.ts`), a 7-day free trial without a card
+  the packages (`lib/billing/catalog.ts`: proposed prices listed in euro, €29 / €19 / €24, charged in lira at `eurTry` (1,610 / 1,050 / 1,330 TL; "Brand & marketing" €39 / 2,160 TL proposed; iyzico EUR plans take only foreign cards, Decision 32) and monthly limits, `docs/bot-pricing.md`, shown once payments open; documents counted by the site, assistant replies and a spend stop by the engine from the `limits` sent with settings and each start, `lib/billing/limits.ts`), a 7-day free trial without a card
   (once per person and brand), "Subscribe" only with a price + iyzico keys + its pricing plan (`IYZICO_PRICING_PLANS`,
   made by `scripts/billing/iyzico-plans.mjs`); the subscribe page (`/workspace/{id}/bots/subscribe`, `Subscribe.tsx`):
   billing details (never stored) then iyzico's own form (CSP opened for `*.iyzipay.com` on that page only). iyzico's

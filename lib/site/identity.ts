@@ -65,6 +65,10 @@ export const tasks = [
   { bot: "knowledge", icon: "book", label: { en: "The team's same old questions", tr: "Ekibin hep aynı soruları" } },
   { bot: "products", icon: "tag", label: { en: "Writing product copy", tr: "Ürün metinleri yazmak" } },
   { bot: "grants", icon: "landmark", label: { en: "Grant applications", tr: "Destek başvuruları" } },
+  { bot: "website", icon: "globe", label: { en: "Keeping a website", tr: "Web sitesi yapmak" } },
+  { bot: "emails", icon: "mail", label: { en: "Writing e-mails to customers", tr: "Müşterilere e-posta yazmak" } },
+  { bot: "content", icon: "calendar", label: { en: "Planning social media content", tr: "Sosyal medya içeriği planlamak" } },
+  { bot: "creatives", icon: "megaphone", label: { en: "Coming up with ads", tr: "Reklam fikri bulmak" } },
 ] as const satisfies readonly { bot: string; icon: string; label: Localized }[];
 
 export const identityCopy = {

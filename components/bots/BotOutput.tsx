@@ -128,6 +128,18 @@ function Draft({ draft, open }: { draft: NonNullable<Output["drafts"]>[number]; 
   const [copied, setCopied] = useState(false);
   const wa = draft.phone ? whatsappHref(draft.phone, draft.body) : null;
   const mail = draft.email ? mailHref(draft.email, draft.title, draft.body) : null;
+  const page = draft.file?.endsWith(".html") ?? false;
+  const [preview, setPreview] = useState(false);
+  const download = () => {
+    if (!draft.file) return;
+    const type = page ? "text/html" : draft.file.endsWith(".csv") ? "text/csv" : "text/plain";
+    const url = URL.createObjectURL(new Blob([draft.body], { type: `${type};charset=utf-8` }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = draft.file;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(draft.body);
@@ -142,8 +154,22 @@ function Draft({ draft, open }: { draft: NonNullable<Output["drafts"]>[number]; 
       <details open={open}>
         <summary className="cursor-pointer px-4 py-3 font-medium">{draft.title}</summary>
         <div className="grid gap-3 px-4 pb-4">
-          <p className="text-[0.95rem] leading-relaxed whitespace-pre-wrap">{draft.body}</p>
+          {page ? null : <p className="text-[0.95rem] leading-relaxed whitespace-pre-wrap">{draft.body}</p>}
+          {page && preview ? (
+            // The engine's page, shown as it will look: sandboxed, no scripts, no links followed.
+            <iframe title={draft.file} srcDoc={draft.body} sandbox="" className="h-[32rem] w-full rounded-lg border border-line bg-white" data-draft-preview />
+          ) : null}
           <div className="flex flex-wrap gap-2">
+            {draft.file ? (
+              <button type="button" className="btn btn-solid" onClick={download} data-draft-download={draft.file}>
+                {c.download[lang].replace("{file}", draft.file)}
+              </button>
+            ) : null}
+            {page ? (
+              <button type="button" className="btn btn-quiet" onClick={() => setPreview((v) => !v)} aria-expanded={preview} data-draft-preview-toggle>
+                {preview ? c.hidePreview[lang] : c.preview[lang]}
+              </button>
+            ) : null}
             <button type="button" className="btn btn-quiet" onClick={() => void copy()} data-draft-copy>
               <span aria-live="polite">{copied ? c.copied[lang] : c.copy[lang]}</span>
             </button>

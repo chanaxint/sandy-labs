@@ -183,3 +183,19 @@ test("the bot engine's token: signed, short-lived, and refused when changed", ()
   const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(payload, "base64url").toString()), ws: "w2" })).toString("base64url");
   expect(verifyEngineToken(`${forged}.${sig}`, secret, now)).toBeNull();
 });
+
+test("the brand bots' answers become the engine's settings (engine/bots/website, emails, content, creatives)", () => {
+  const shared = { name: "Lale Seramik", sector: "retail", address: "Kordon 5, Alsancak / İzmir", phone: "0532 111 22 33" };
+  const site = botSetups.website.toSettings({ ...shared, offers: ["Kupa", " "], goal: "whatsapp", whatsapp: "same", colour: "ocean", instagram: "@lale" }, "tr") as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  expect(site).toMatchObject({ marka: "Lale Seramik", hizmetler: ["Kupa"], hedef_kod: "whatsapp", whatsapp_ayni: true, whatsapp: "", renk: "ocean", instagram: "lale", sektor: "Mağaza, e-ticaret" });
+  const mails = botSetups.emails.toSettings({ ...shared, flows: ["cart", "campaign", "spam"], campaign: "Pazar'a kadar %20", senderEmail: "a@lale.com.tr", service: "google" }, "tr") as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  expect(mails).toMatchObject({ akislar: ["cart", "campaign"], kampanya: "Pazar'a kadar %20", gonderen_eposta: "a@lale.com.tr", servis: "google" });
+  expect((botSetups.emails.toSettings({}, "tr") as Record<string, unknown>).akislar).toEqual(["welcome", "cart", "post_purchase"]);
+  const plan = botSetups.content.toSettings({ ...shared, perWeek: "5", platforms: ["tiktok"], face: "voice" }, "tr") as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  expect(plan).toMatchObject({ haftada: 5, platformlar: ["tiktok"], yuz: "voice" });
+  expect((botSetups.content.toSettings({ perWeek: "9" }, "tr") as Record<string, unknown>).haftada).toBe(3);
+  const ads = botSetups.creatives.toSettings({ ...shared, audiences: ["a", "b", "c", "d", "e"], angles: ["pain"], offer: "ignored", platforms: ["meta"] }, "tr") as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  expect(ads.kitleler).toHaveLength(4);
+  expect(ads.teklif).toBe("");
+  expect(ads.platformlar).toEqual(["Meta (Instagram/Facebook)"]);
+});

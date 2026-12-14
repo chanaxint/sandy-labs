@@ -1,5 +1,647 @@
 [
  {
+  "bot": "invoices",
+  "result": {
+   "supplier": "Deniz Gıda A.Ş.",
+   "taxNo": "1234567890",
+   "number": "ABC2026000000123",
+   "date": "2026-11-02",
+   "currency": "TRY",
+   "net": 1000.0,
+   "vat": 200.0,
+   "total": 1200.0,
+   "vatRate": 20.0
+  }
+ },
+ {
+  "bot": "invoices",
+  "result": {
+   "supplier": "Deniz Gıda A.Ş.",
+   "taxNo": "1234567890",
+   "number": "ABC2026000000123",
+   "date": "2026-11-02",
+   "currency": "TRY",
+   "net": 1000.0,
+   "vat": 180.0,
+   "total": 1200.0,
+   "vatRate": 20.0,
+   "issues": [
+    "duplicate_number",
+    "vat_mismatch",
+    "total_mismatch"
+   ]
+  }
+ },
+ {
+  "bot": "invoices",
+  "result": {
+   "supplier": "Usta Tesisat",
+   "number": "A-17",
+   "date": "2026-10-01",
+   "currency": "TRY",
+   "net": 1000.0,
+   "vat": 200.0,
+   "total": 1200.0,
+   "vatRate": 20.0,
+   "issues": [
+    "unreadable_part",
+    "missing_tax_no"
+   ]
+  }
+ },
+ {
+  "bot": "invoices",
+  "result": {
+   "supplier": "Deniz Gıda A.Ş.",
+   "taxNo": "1234567890",
+   "number": "ABC2026000000123",
+   "date": "2026-11-02",
+   "currency": "TRY",
+   "net": 1000.0,
+   "vat": 200.0,
+   "total": 1200.0,
+   "vatRate": 20.0
+  }
+ },
+ {
+  "bot": "invoices",
+  "result": {
+   "supplier": "Deniz Gıda A.Ş.",
+   "taxNo": "1234567890",
+   "number": "ABC2026000000123",
+   "date": "2026-11-02",
+   "currency": "TRY",
+   "net": 1000.0,
+   "vat": 200.0,
+   "total": 1200.0,
+   "vatRate": 20.0
+  }
+ },
+ {
+  "bot": "website",
+  "result": {
+   "summary": "Brif alındı",
+   "output": {
+    "title": "Web siteniz",
+    "figures": [
+     {
+      "label": "Bölüm",
+      "value": "6"
+     },
+     {
+      "label": "Hizmet",
+      "value": "3"
+     },
+     {
+      "label": "SSS",
+      "value": "1"
+     },
+     {
+      "label": "Geçen SEO kontrolü",
+      "value": "6 / 7"
+     }
+    ],
+    "table": {
+     "columns": [
+      "Kontrol",
+      "Değer",
+      "Sonuç"
+     ],
+     "rows": [
+      [
+       "Sayfa başlığı",
+       "38 karakter",
+       "Tamam"
+      ],
+      [
+       "Açıklama",
+       "33 karakter",
+       "Düzelt"
+      ],
+      [
+       "H1",
+       "22 karakter",
+       "Tamam"
+      ],
+      [
+       "Başlıkta işletme adı",
+       "",
+       "Tamam"
+      ],
+      [
+       "Dokunulabilir telefon",
+       "",
+       "Tamam"
+      ],
+      [
+       "Adres ve harita",
+       "",
+       "Tamam"
+      ],
+      [
+       "Telefonda çalışır",
+       "",
+       "Tamam"
+      ]
+     ]
+    },
+    "drafts": [
+     {
+      "title": "Web siteniz (index.html)",
+      "body": "<!doctype html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Lale Seramik | El yapımı seramik İzmir</title>\n<meta name=\"description\" content=\"İzmir&#x27;de el yapımı kupa ve tabak.\">\n<meta name=\"keywords\" content=\"el yapımı seramik\">\n<meta property=\"og:title\" content=\"Lale Seramik | El yapımı seramik İzmir\">\n<meta property=\"og:description\" content=\"İzmir&#x27;de el yapımı kupa ve tabak.\">\n<meta property=\"og:type\" content=\"website\">\n<style>\n:root{--bg:#f6f1e9;--surface:#ffffff;--ink:#2b2620;--muted:#6d645a;--accent:#b4642c;--accent-ink:#ffffff}\n*{box-sizing:border-box}html{scroll-behavior:smooth}\nbody{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\na{color:inherit}.wrap{max-width:1080px;margin:0 auto;padding:0 20px}\nheader{position:sticky;top:0;background:var(--bg);border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent);z-index:2}\nheader .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}\n.brand{font-weight:700;font-size:1.15rem;text-decoration:none}\nnav{display:flex;gap:18px;flex-wrap:wrap;font-size:.95rem}nav a{text-decoration:none;color:var(--muted)}nav a:hover{color:var(--ink)}\n.hero{padding:88px 0 72px}.hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;margin:0 0 18px;max-width:16ch}\n.hero p{font-size:1.2rem;color:var(--muted);max-width:40ch;margin:0 0 28px}\n.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:600}\nsection{padding:64px 0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:0 0 28px}\n.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}\n.card{background:var(--surface);border-radius:18px;padding:24px;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.card h3{margin:0 0 8px;font-size:1.1rem}.card p{margin:0;color:var(--muted)}\ndetails{background:var(--surface);border-radius:14px;padding:16px 20px;margin-bottom:10px}summary{cursor:pointer;font-weight:600}details p{color:var(--muted);margin:10px 0 0}\n.contact ul{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:10px;font-size:1.1rem}\nfooter{padding:28px 0;color:var(--muted);font-size:.9rem}\n@media (max-width:640px){nav{display:none}.hero{padding:56px 0 48px}}\n@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}\n</style>\n</head>\n<body>\n<header><div class=\"wrap\"><a class=\"brand\" href=\"#\">Lale Seramik</a><nav aria-label=\"Bölümler\"><a href=\"#hizmetler\">Hizmetler</a><a href=\"#hakkimizda\">Hakkımızda</a><a href=\"#sss\">Sık sorulanlar</a><a href=\"#iletisim\">İletişim</a></nav></div></header>\n<main>\n<div class=\"hero\"><div class=\"wrap\"><h1>Elde yapılan &lt;seramik&gt;</h1><p>İzmir atölyemizden sofranıza.</p><a class=\"btn\" href=\"https://wa.me/905321112233\">WhatsApp&#x27;tan yazın</a></div></div>\n<section id=\"hizmetler\"><div class=\"wrap\"><h2>Hizmetler</h2><div class=\"grid\"><article class=\"card\"><h3>Kupa</h3><p>Her biri tek.</p></article><article class=\"card\"><h3>Tabak</h3><p>Günlük kullanım için.</p></article></div></div></section>\n<section id=\"hakkimizda\"><div class=\"wrap\"><h2>Hakkımızda</h2><p>Küçük bir atölyeyiz.</p></div></section>\n<section id=\"sss\"><div class=\"wrap\"><h2>Sık sorulanlar</h2><details><summary>Kargo var mı?</summary><p>[kargo bilgisi]</p></details></div></section>\n<section id=\"iletisim\" class=\"contact\"><div class=\"wrap\"><h2>Sipariş için yazın</h2><p>Hafta içi yanıtlıyoruz.</p><ul><li><a href=\"tel:+905321112233\">0532 111 22 33</a></li><li><a href=\"https://wa.me/905321112233\">WhatsApp</a></li><li><a href=\"mailto:merhaba@lale.example\">merhaba@lale.example</a></li><li><a href=\"https://www.google.com/maps/search/?api=1&amp;query=Lale%20Seramik%20Alsancak%2C%20%C4%B0zmir\">Alsancak, İzmir</a></li><li><a href=\"https://www.instagram.com/laleseramik/\">@laleseramik</a></li></ul><a class=\"btn\" href=\"https://wa.me/905321112233\">WhatsApp&#x27;tan yazın</a></div></section>\n</main>\n<footer><div class=\"wrap\">© 2026 Lale Seramik</div></footer>\n</body>\n</html>",
+      "file": "index.html"
+     },
+     {
+      "title": "Sayfanın üstü",
+      "body": "Elde yapılan <seramik>\n\nİzmir atölyemizden sofranıza.\n\nWhatsApp'tan yazın"
+     },
+     {
+      "title": "Hizmetler",
+      "body": "Kupa\nHer biri tek.\n\nTabak\nGünlük kullanım için.\n\n\nboş"
+     },
+     {
+      "title": "Hakkımızda",
+      "body": "Küçük bir atölyeyiz."
+     },
+     {
+      "title": "Sık sorulanlar",
+      "body": "Kargo var mı?\n[kargo bilgisi]"
+     },
+     {
+      "title": "SEO",
+      "body": "Title: Lale Seramik | El yapımı seramik İzmir\nDescription: İzmir'de el yapımı kupa ve tabak.\nAnahtar kelimeler: el yapımı seramik"
+     }
+    ],
+    "notes": [
+     "index.html dosyasını indirip olduğu gibi hosting'inize yükleyin: başka dosyaya ihtiyacı yok. Sizin yerinize yayınlama sonra gelecek.",
+     "Eksik bilgi: Kargo bilgisi"
+    ]
+   }
+  }
+ },
+ {
+  "bot": "emails",
+  "result": {
+   "summary": "Brif alındı",
+   "output": {
+    "title": "E-posta akışları",
+    "figures": [
+     {
+      "label": "Yazılan e-posta",
+      "value": "6 / 6"
+     },
+     {
+      "label": "Akış",
+      "value": "2"
+     },
+     {
+      "label": "Spam işareti yok",
+      "value": "5"
+     },
+     {
+      "label": "Geçen alan adı kontrolü",
+      "value": "0 / 4"
+     },
+     {
+      "label": "SPF",
+      "value": "Düzelt · yok"
+     },
+     {
+      "label": "DKIM",
+      "value": "Düzelt · bilinen adlarda bulunamadı"
+     },
+     {
+      "label": "DMARC",
+      "value": "Düzelt · yok"
+     },
+     {
+      "label": "MX",
+      "value": "Düzelt · yok"
+     }
+    ],
+    "table": {
+     "columns": [
+      "Akış",
+      "#",
+      "Ne zaman",
+      "Konu",
+      "Spam kontrolü"
+     ],
+     "rows": [
+      [
+       "Hoş geldin",
+       "1",
+       "kayıttan hemen sonra",
+       "Lale'den 1. mektup",
+       "Temiz"
+      ],
+      [
+       "Hoş geldin",
+       "2",
+       "2 gün sonra",
+       "Lale'den 2. mektup",
+       "Temiz"
+      ],
+      [
+       "Hoş geldin",
+       "3",
+       "5 gün sonra",
+       "Lale'den 3. mektup",
+       "Temiz"
+      ],
+      [
+       "Sepet hatırlatma",
+       "1",
+       "sepetten 1 saat sonra",
+       "Lale'den 4. mektup",
+       "Temiz"
+      ],
+      [
+       "Sepet hatırlatma",
+       "2",
+       "24 saat sonra",
+       "BEDAVA!!! HEMEN AL",
+       "konuda büyük harfle yazılmış kelime; çok fazla ünlem; spam filtrelerinin dikkat ettiği ifadeler: bedava; ön izleme metni yok; çok az metin"
+      ],
+      [
+       "Sepet hatırlatma",
+       "3",
+       "3 gün sonra",
+       "Lale'den son not",
+       "Temiz"
+      ]
+     ]
+    },
+    "drafts": [
+     {
+      "title": "Göndermeden önce: alan adınız",
+      "body": "• Kimin sizin adınıza gönderebileceğini bildiren bir SPF kaydı ekleyin.\n• Gönderim servisinizde DKIM imzalamayı açın ve verdiği kaydı ekleyin.\n• Bir DMARC kaydı ekleyin (p=none ile başlayıp sonra quarantine'e geçin).\n• Alan adı e-posta almıyor (MX yok): cevaplar ve geri dönen postalar kaybolur.\n\nAlan adınızın DNS'ine eklenecek kayıtlar:\nlale.example  TXT  \"v=spf1 include:_spf.google.com ~all\"\n_dmarc.lale.example  TXT  \"v=DMARC1; p=none; rua=mailto:dmarc@lale.example\""
+     },
+     {
+      "title": "Hoş geldin 1 · kayıttan hemen sonra",
+      "body": "Konu: Lale'den 1. mektup\nÖn izleme: Atölyeden kısa bir not\n\nMerhaba {{ad}}, Lale ailesine hoş geldiniz. Atölyemizde her kupa elde yapılıyor ve fırında iki kez pişiyor. Merhaba {{ad}}, Lale ailesine hoş geldiniz. Atölyemizde her kupa elde yapılıyor ve fırında iki kez pişiyor.\n\n—\nLale · İzmir\nBu e-postayı Lale kaydolduğunuz için aldınız.\nAbonelikten çıkmak için: {{abonelikten_cik}}"
+     },
+     {
+      "title": "Hoş geldin 2 · 2 gün sonra",
+      "body": "Konu: Lale'den 2. mektup\nÖn izleme: Atölyeden kısa bir not\n\nMerhaba {{ad}}, Lale ailesine hoş geldiniz. Atölyemizde her kupa elde yapılıyor ve fırında iki kez pişiyor. Merhaba {{ad}}, Lale ailesine hoş geldiniz. Atölyemizde her kupa elde yapılıyor ve fırında iki kez pişiyor.\n\n—\nLale · İzmir\nBu e-postayı Lale kaydolduğunuz için aldınız.\nAbonelikten çıkmak için: {{abonelikten_cik}}"
+     },
+     {
+      "title": "Hoş geldin 3 · 5 gün sonra",
+      "body": "Konu: Lale'den 3. mektup\nÖn izleme: Atölyeden kısa bir not\n\nMerhaba {{ad}}, Lale ailesine hoş geldiniz. Atölyemizde her kupa elde yapılıyor ve fırında iki kez pişiyor. Merhaba {{ad}}, Lale ailesine hoş geldiniz. Atölyemizde her kupa elde yapılıyor ve fırında iki kez pişiyor.\n\n—\nLale · İzmir\nBu e-postayı Lale kaydolduğunuz için aldınız.\nAbonelikten çıkmak için: {{abonelikten_cik}}"
+     },
+     {
+      "title": "Sepet hatırlatma 1 · sepetten 1 saat sonra",
+      "body": "Konu: Lale'den 4. mektup\nÖn izleme: Atölyeden kısa bir not\n\nMerhaba {{ad}}, Lale ailesine hoş geldiniz. Atölyemizde her kupa elde yapılıyor ve fırında iki kez pişiyor. Merhaba {{ad}}, Lale ailesine hoş geldiniz. Atölyemizde her kupa elde yapılıyor ve fırında iki kez pişiyor.\n\n—\nLale · İzmir\nBu e-postayı Lale kaydolduğunuz için aldınız.\nAbonelikten çıkmak için: {{abonelikten_cik}}"
+     },
+     {
+      "title": "Sepet hatırlatma 2 · 24 saat sonra",
+      "body": "Konu: BEDAVA!!! HEMEN AL\nÖn izleme: \n\nKısa\n\n—\nLale · İzmir\nBu e-postayı Lale kaydolduğunuz için aldınız.\nAbonelikten çıkmak için: {{abonelikten_cik}}"
+     },
+     {
+      "title": "Sepet hatırlatma 3 · 3 gün sonra",
+      "body": "Konu: Lale'den son not\nÖn izleme: Sepetiniz\n\nMerhaba {{ad}}, Lale ailesine hoş geldiniz. Atölyemizde her kupa elde yapılıyor ve fırında iki kez pişiyor. Merhaba {{ad}}, Lale ailesine hoş geldiniz. Atölyemizde her kupa elde yapılıyor ve fırında iki kez pişiyor.\n\n—\nLale · İzmir\nBu e-postayı Lale kaydolduğunuz için aldınız.\nAbonelikten çıkmak için: {{abonelikten_cik}}"
+     }
+    ],
+    "notes": [
+     "Türkiye'de ticari e-posta için alıcının onayı ve göndericinin İYS'ye (İleti Yönetim Sistemi) kaydı gerekir.",
+     "Bu e-postalar buradan gönderilmez: e-posta servisinize yapıştırın ({{ad}} ve bağlantıları servisin alanları doldurur). Buradan gönderim sonra gelecek."
+    ]
+   }
+  }
+ },
+ {
+  "bot": "content",
+  "result": {
+   "summary": "Brif alındı",
+   "output": {
+    "title": "İçerik planı · Ocak 2027",
+    "figures": [
+     {
+      "label": "Ay",
+      "value": "Ocak 2027"
+     },
+     {
+      "label": "İçerik",
+      "value": "9 / 9"
+     },
+     {
+      "label": "Instagram",
+      "value": "9"
+     },
+     {
+      "label": "Çekim günü",
+      "value": "5"
+     }
+    ],
+    "table": {
+     "columns": [
+      "No",
+      "Tarih",
+      "Gün",
+      "Platform",
+      "Format",
+      "Sütun",
+      "Fikir",
+      "Kanca"
+     ],
+     "rows": [
+      [
+       "1",
+       "01.01",
+       "Cum",
+       "Instagram",
+       "Reels",
+       "Atölye",
+       "Fikir 1",
+       "Bu kupa 3 günde yapılıyor"
+      ],
+      [
+       "2",
+       "05.01",
+       "Sal",
+       "Instagram",
+       "Kaydırmalı",
+       "Ürün",
+       "Fikir 2",
+       "Bu kupa 3 günde yapılıyor"
+      ],
+      [
+       "3",
+       "08.01",
+       "Cum",
+       "Instagram",
+       "Gönderi",
+       "Atölye",
+       "Fikir 3",
+       "Bu kupa 3 günde yapılıyor"
+      ],
+      [
+       "4",
+       "12.01",
+       "Sal",
+       "Instagram",
+       "Hikâye",
+       "Ürün",
+       "Fikir 4",
+       "Bu kupa 3 günde yapılıyor"
+      ],
+      [
+       "5",
+       "15.01",
+       "Cum",
+       "Instagram",
+       "Reels",
+       "Atölye",
+       "Fikir 5",
+       "Bu kupa 3 günde yapılıyor"
+      ],
+      [
+       "6",
+       "19.01",
+       "Sal",
+       "Instagram",
+       "Kaydırmalı",
+       "Ürün",
+       "Fikir 6",
+       "Bu kupa 3 günde yapılıyor"
+      ],
+      [
+       "7",
+       "22.01",
+       "Cum",
+       "Instagram",
+       "Gönderi",
+       "Atölye",
+       "Fikir 7",
+       "Bu kupa 3 günde yapılıyor"
+      ],
+      [
+       "8",
+       "26.01",
+       "Sal",
+       "Instagram",
+       "Hikâye",
+       "Ürün",
+       "Fikir 8",
+       "Bu kupa 3 günde yapılıyor"
+      ],
+      [
+       "9",
+       "29.01",
+       "Cum",
+       "Instagram",
+       "Reels",
+       "Atölye",
+       "Fikir 9",
+       "Bu kupa 3 günde yapılıyor"
+      ]
+     ]
+    },
+    "drafts": [
+     {
+      "title": "Çekim günleri: çekilecek her şey, toplu",
+      "body": "1. çekim günü (1. hafta için):\n• #2 Yakın plan eller\n• #3 Yakın plan eller\n\n2. çekim günü (2. hafta için):\n• #4 Yakın plan eller\n• #5 Yakın plan eller\n\n3. çekim günü (3. hafta için):\n• #6 Yakın plan eller\n• #7 Yakın plan eller\n\n4. çekim günü (4. hafta için):\n• #8 Yakın plan eller\n• #9 Yakın plan eller\n\n5. çekim günü (53. hafta için):\n• #1 Yakın plan eller"
+     },
+     {
+      "title": "1. 01.01 Cum · Instagram Reels · Fikir 1",
+      "body": "Kanca: Bu kupa 3 günde yapılıyor\n\nKurgu:\n1. Çamur\n2. Fırın\n\nKonuşma metni:\nMerhaba\n\nÇekim planı:\n• Yakın plan eller\n\nPaylaşım metni:\nAtölyeden\n\n#seramik\n\nÇağrı: DM"
+     },
+     {
+      "title": "2. 05.01 Sal · Instagram Kaydırmalı · Fikir 2",
+      "body": "Kanca: Bu kupa 3 günde yapılıyor\n\nKurgu:\n1. Çamur\n2. Fırın\n\nÇekim planı:\n• Yakın plan eller\n\nPaylaşım metni:\nAtölyeden\n\n#seramik\n\nÇağrı: DM"
+     },
+     {
+      "title": "3. 08.01 Cum · Instagram Gönderi · Fikir 3",
+      "body": "Kanca: Bu kupa 3 günde yapılıyor\n\nKurgu:\n1. Çamur\n2. Fırın\n\nÇekim planı:\n• Yakın plan eller\n\nPaylaşım metni:\nAtölyeden\n\n#seramik\n\nÇağrı: DM"
+     },
+     {
+      "title": "4. 12.01 Sal · Instagram Hikâye · Fikir 4",
+      "body": "Kanca: Bu kupa 3 günde yapılıyor\n\nKurgu:\n1. Çamur\n2. Fırın\n\nKonuşma metni:\nMerhaba\n\nÇekim planı:\n• Yakın plan eller\n\nPaylaşım metni:\nAtölyeden\n\n#seramik\n\nÇağrı: DM"
+     },
+     {
+      "title": "5. 15.01 Cum · Instagram Reels · Fikir 5",
+      "body": "Kanca: Bu kupa 3 günde yapılıyor\n\nKurgu:\n1. Çamur\n2. Fırın\n\nKonuşma metni:\nMerhaba\n\nÇekim planı:\n• Yakın plan eller\n\nPaylaşım metni:\nAtölyeden\n\n#seramik\n\nÇağrı: DM"
+     },
+     {
+      "title": "6. 19.01 Sal · Instagram Kaydırmalı · Fikir 6",
+      "body": "Kanca: Bu kupa 3 günde yapılıyor\n\nKurgu:\n1. Çamur\n2. Fırın\n\nÇekim planı:\n• Yakın plan eller\n\nPaylaşım metni:\nAtölyeden\n\n#seramik\n\nÇağrı: DM"
+     },
+     {
+      "title": "7. 22.01 Cum · Instagram Gönderi · Fikir 7",
+      "body": "Kanca: Bu kupa 3 günde yapılıyor\n\nKurgu:\n1. Çamur\n2. Fırın\n\nÇekim planı:\n• Yakın plan eller\n\nPaylaşım metni:\nAtölyeden\n\n#seramik\n\nÇağrı: DM"
+     },
+     {
+      "title": "8. 26.01 Sal · Instagram Hikâye · Fikir 8",
+      "body": "Kanca: Bu kupa 3 günde yapılıyor\n\nKurgu:\n1. Çamur\n2. Fırın\n\nKonuşma metni:\nMerhaba\n\nÇekim planı:\n• Yakın plan eller\n\nPaylaşım metni:\nAtölyeden\n\n#seramik\n\nÇağrı: DM"
+     },
+     {
+      "title": "9. 29.01 Cum · Instagram Reels · Fikir 9",
+      "body": "Kanca: Bu kupa 3 günde yapılıyor\n\nKurgu:\n1. Çamur\n2. Fırın\n\nKonuşma metni:\nMerhaba\n\nÇekim planı:\n• Yakın plan eller\n\nPaylaşım metni:\nAtölyeden\n\n#seramik\n\nÇağrı: DM"
+     }
+    ],
+    "notes": [
+     "Buradan paylaşım yapılmaz: hesaplarınıza paylaşım sonra gelecek."
+    ]
+   }
+  }
+ },
+ {
+  "bot": "creatives",
+  "result": {
+   "summary": "Brif alındı",
+   "output": {
+    "title": "Kreatif matrisi",
+    "figures": [
+     {
+      "label": "Kreatif",
+      "value": "2 / 4"
+     },
+     {
+      "label": "Kitle",
+      "value": "2"
+     },
+     {
+      "label": "Açı",
+      "value": "2"
+     },
+     {
+      "label": "Düzeltilecek",
+      "value": "1"
+     }
+    ],
+    "table": {
+     "columns": [
+      "No",
+      "Kitle",
+      "Açı",
+      "Format",
+      "Kanca",
+      "Başlık",
+      "Kontrol"
+     ],
+     "rows": [
+      [
+       "1",
+       "Hediye arayanlar",
+       "Dert",
+       "Tek görsel",
+       "Hediye bulamadınız mı?",
+       "Elde yapılan hediye",
+       "uygun"
+      ],
+      [
+       "2",
+       "Hediye arayanlar",
+       "Fayda",
+       "Kısa video",
+       "x",
+       "En iyi kupa, garanti",
+       "kanıtlanmalı ya da çıkarılmalı: garanti, en iyi"
+      ],
+      [
+       "3",
+       "Kahve sevenler",
+       "Dert",
+       "Kısa video",
+       "yazılmadı",
+       "",
+       ""
+      ],
+      [
+       "4",
+       "Kahve sevenler",
+       "Fayda",
+       "Kaydırmalı",
+       "yazılmadı",
+       "",
+       ""
+      ]
+     ]
+    },
+    "drafts": [
+     {
+      "title": "1. Hediye arayanlar · Dert · Tek görsel",
+      "body": "Kanca: Hediye bulamadınız mı?\n\nBaşlık: Elde yapılan hediye\n\nAna metin: Her kupa tek.\n\nGörsel: Kutu\n\nÇağrı: İncele\n\nTest ettiği: Dert"
+     },
+     {
+      "title": "2. Hediye arayanlar · Fayda · Kısa video",
+      "body": "Kanca: x\n\nBaşlık: En iyi kupa, garanti\n\nAna metin: y\n\nGörsel: z\n\nÇağrı: Al\n\nTest ettiği: Fayda\n\nKontrol: kanıtlanmalı ya da çıkarılmalı: garanti, en iyi"
+     }
+    ],
+    "notes": [
+     "Her kitleyi kendi açılarıyla yan yana test edin; kazananı tutun, bir seferde tek şeyi değiştirin.",
+     "Buradan reklam yayınlanmaz: reklamlar kendi reklam hesabınızda kurulur."
+    ]
+   }
+  }
+ },
+ {
+  "bot": "collections",
+  "result": {
+   "summary": "Alacak listesi alındı: 3 satır",
+   "rows": 3,
+   "warnings": [
+    "Şu sütunlar bulunamadı: vade veya fatura tarihi.",
+    "“Boş” sayfası boş."
+   ]
+  }
+ },
+ {
+  "bot": "products",
+  "result": {
+   "summary": "Product list taken: 2 rows",
+   "rows": 2,
+   "output": {
+    "title": "Product copy",
+    "figures": [
+     {
+      "label": "Products written",
+      "value": "0 / 2"
+     }
+    ],
+    "table": {
+     "columns": [
+      "No.",
+      "Product",
+      "Title",
+      "Check / missing"
+     ],
+     "rows": [
+      [
+       "1",
+       "Kupa",
+       "",
+       "not written"
+      ],
+      [
+       "2",
+       "Tabak",
+       "",
+       "not written"
+      ]
+     ]
+    }
+   }
+  }
+ },
+ {
+  "bot": "knowledge",
+  "result": {
+   "summary": "Belge alındı"
+  }
+ },
+ {
+  "bot": "grants",
+  "result": {
+   "summary": "Document taken: 2 pages",
+   "pages": 2,
+   "warnings": [
+    "Nothing could be made from this file.",
+    "It's a scan: there's no text in it to read yet."
+   ]
+  }
+ },
+ {
   "bot": "collections",
   "result": {
    "summary": "Alacak listesi alındı: 6 satır",
@@ -537,69 +1179,9 @@
   }
  },
  {
-  "bot": "collections",
-  "result": {
-   "summary": "Alacak listesi alındı: 3 satır",
-   "rows": 3,
-   "warnings": [
-    "Şu sütunlar bulunamadı: vade veya fatura tarihi.",
-    "“Boş” sayfası boş."
-   ]
-  }
- },
- {
-  "bot": "products",
-  "result": {
-   "summary": "Product list taken: 2 rows",
-   "rows": 2,
-   "output": {
-    "title": "Product copy",
-    "figures": [
-     {
-      "label": "Products written",
-      "value": "0 / 2"
-     }
-    ],
-    "table": {
-     "columns": [
-      "No.",
-      "Product",
-      "Title",
-      "Check / missing"
-     ],
-     "rows": [
-      [
-       "1",
-       "Kupa",
-       "",
-       "not written"
-      ],
-      [
-       "2",
-       "Tabak",
-       "",
-       "not written"
-      ]
-     ]
-    }
-   }
-  }
- },
- {
   "bot": "knowledge",
   "result": {
    "summary": "Belge alındı"
-  }
- },
- {
-  "bot": "grants",
-  "result": {
-   "summary": "Document taken: 2 pages",
-   "pages": 2,
-   "warnings": [
-    "Nothing could be made from this file.",
-    "It's a scan: there's no text in it to read yet."
-   ]
   }
  }
 ]

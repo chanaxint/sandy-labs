@@ -32,10 +32,13 @@ export const botOutputSchema = z
         z
           .object({
             title: line(160),
-            body: line(8000),
+            /** up to a whole web page (the website maker's index.html) */
+            body: line(60_000),
             /** digits only, with the country code, for a WhatsApp link */
             phone: z.string().regex(/^\d{10,15}$/).optional(),
             email: z.email().max(200).optional(),
+            /** offered as a file to download, e.g. "index.html" (the engine's FILE_NAME) */
+            file: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}\.(html|txt|csv)$/).optional(),
           })
           .strict(),
       )

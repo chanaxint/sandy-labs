@@ -57,6 +57,9 @@ export const outputCopy = {
   drafts: { en: "Ready to send", tr: "Göndermeye hazır" },
   copy: { en: "Copy", tr: "Kopyala" },
   copied: { en: "Copied", tr: "Kopyalandı" },
+  download: { en: "Download {file}", tr: "{file} indir" },
+  preview: { en: "Preview", tr: "Önizle" },
+  hidePreview: { en: "Hide preview", tr: "Önizlemeyi kapat" },
   whatsapp: { en: "WhatsApp", tr: "WhatsApp" },
   email: { en: "E-mail", tr: "E-posta" },
   sendNote: {
@@ -202,8 +205,98 @@ export const fileDeskCopy: Record<Exclude<BusinessBotId, "assistant" | "invoices
     list: { en: "Uploaded documents", tr: "Yüklenen belgeler" },
     empty: { en: "No document yet.", tr: "Henüz belge yok." },
     notSetUp: { en: "Set up grant applications first: it needs your company's basics.", tr: "Önce destek başvurusunu kurun: şirketinizin temel bilgilerini bilmesi gerekiyor." },
+  },  website: {
+    title: { en: "Your website", tr: "Web siteniz" },
+    lede: {
+      en: "Write what's new in a few lines (or upload a document about your business) and the bot writes and builds your one-page website from it and your setup. You download it and put it online; it publishes nothing itself.",
+      tr: "Yeni olanı birkaç satırla yazın (ya da işletmenizi anlatan bir belge yükleyin); bot bundan ve kurulumunuzdan tek sayfalık sitenizi yazıp kurar. Siz indirip yayına alırsınız; kendisi hiçbir şey yayınlamaz.",
+    },
+    what: [
+      { en: "What you do, for whom, what makes you different", tr: "Ne yaptığınız, kimin için, sizi farklı kılan" },
+      { en: "Opening hours, delivery, prices if you want them shown", tr: "Çalışma saatleri, teslimat, gösterilsin istediğiniz fiyatlar" },
+      { en: "Or a brochure or company profile (PDF, Word)", tr: "Ya da bir broşür veya şirket tanıtımı (PDF, Word)" },
+    ],
+    drop: { en: "Drop a document here", tr: "Belgeyi buraya bırakın" },
+    kinds: { en: "Text, PDF or Word · 8 MB a file at most", tr: "Metin, PDF ya da Word · dosya başına en fazla 8 MB" },
+    wrongType: { en: "not a text, PDF or Word file", tr: "metin, PDF ya da Word dosyası değil" },
+    list: { en: "Your pages", tr: "Sayfalarınız" },
+    empty: { en: "No page yet: write a few lines above.", tr: "Henüz sayfa yok: yukarıya birkaç satır yazın." },
+    notSetUp: { en: "Set up the website maker first: it needs your business, contact details and colours.", tr: "Önce web sitesi botunu kurun: işletmenizi, iletişim bilgilerinizi ve renklerinizi bilmesi gerekiyor." },
+  },
+  emails: {
+    title: { en: "Your e-mail flows", tr: "E-posta akışlarınız" },
+    lede: {
+      en: "Write what to know this time (a new product, a campaign, the season) and the bot writes the flows you chose, checks each e-mail for spam signs and your domain's records. You paste them into your e-mail service; nothing is sent from here.",
+      tr: "Bu sefer bilinmesi gerekeni yazın (yeni ürün, kampanya, sezon); bot seçtiğiniz akışları yazar, her e-postayı spam işaretlerine, alan adınızın kayıtlarını da kontrol eder. Siz e-posta servisinize yapıştırırsınız; buradan hiçbir şey gönderilmez.",
+    },
+    what: [
+      { en: "What's new: products, a campaign, its dates", tr: "Yenilikler: ürünler, kampanya, tarihleri" },
+      { en: "What your customers ask most", tr: "Müşterilerinizin en çok sorduğu" },
+      { en: "Or a product list (Excel) for the newsletter", tr: "Ya da bülten için bir ürün listesi (Excel)" },
+    ],
+    drop: { en: "Drop a document here", tr: "Belgeyi buraya bırakın" },
+    kinds: { en: "Text, PDF, Word, Excel or CSV · 8 MB a file at most", tr: "Metin, PDF, Word, Excel ya da CSV · dosya başına en fazla 8 MB" },
+    wrongType: { en: "not a text, PDF, Word, Excel or CSV file", tr: "metin, PDF, Word, Excel ya da CSV dosyası değil" },
+    list: { en: "Written e-mails", tr: "Yazılan e-postalar" },
+    empty: { en: "Nothing written yet: write a few lines above.", tr: "Henüz yazılan yok: yukarıya birkaç satır yazın." },
+    notSetUp: { en: "Set up the e-mail flows first: they need your flows, sender and service.", tr: "Önce e-posta akışlarını kurun: akışlarınızı, gönderen adresi ve servisinizi bilmesi gerekiyor." },
+  },
+  content: {
+    title: { en: "Your month of content", tr: "Bir aylık içeriğiniz" },
+    lede: {
+      en: "Write the month and what's happening in it (a launch, a holiday, an event) and the bot plans every post: the idea, the hook, the edit, the words to say, the shots and the caption, with one shooting plan.",
+      tr: "Ayı ve o ay olacakları yazın (lansman, bayram, etkinlik); bot her paylaşımı planlar: fikir, kanca, kurgu, söylenecek metin, çekimler ve açıklama; tüm çekimler tek planda.",
+    },
+    what: [
+      { en: "The month (e.g. \"January\") and its special days", tr: "Ay (ör. \"Ocak\") ve özel günleri" },
+      { en: "What you want to sell or announce", tr: "Satmak ya da duyurmak istedikleriniz" },
+      { en: "Or a document with your plans (PDF, Word)", tr: "Ya da planlarınızı anlatan bir belge (PDF, Word)" },
+    ],
+    drop: { en: "Drop a document here", tr: "Belgeyi buraya bırakın" },
+    kinds: { en: "Text, PDF or Word · 8 MB a file at most", tr: "Metin, PDF ya da Word · dosya başına en fazla 8 MB" },
+    wrongType: { en: "not a text, PDF or Word file", tr: "metin, PDF ya da Word dosyası değil" },
+    list: { en: "Your plans", tr: "Planlarınız" },
+    empty: { en: "No plan yet: write a few lines above.", tr: "Henüz plan yok: yukarıya birkaç satır yazın." },
+    notSetUp: { en: "Set up the content planner first: it needs your platforms, how often you post and who's on camera.", tr: "Önce içerik planını kurun: platformlarınızı, ne sıklıkla paylaştığınızı ve kameraya kimin çıkacağını bilmesi gerekiyor." },
+  },
+  creatives: {
+    title: { en: "Your creative matrix", tr: "Kreatif matrisiniz" },
+    lede: {
+      en: "Write what this round is about (a product, an offer, a season) and the bot builds the matrix of your audiences and angles and writes every ad, checked against the platforms' limits. You set them up in your own ad account.",
+      tr: "Bu turun konusunu yazın (ürün, teklif, sezon); bot kitleleriniz ve açılarınızdan matrisi kurar, her reklamı yazar ve platform sınırlarına göre kontrol eder. Reklamları kendi hesabınızda siz kurarsınız.",
+    },
+    what: [
+      { en: "What you're advertising this time", tr: "Bu sefer neyin reklamını yaptığınız" },
+      { en: "What customers say about you (real words only)", tr: "Müşterilerin sizin için söyledikleri (yalnızca gerçek sözler)" },
+      { en: "Or a brief document (PDF, Word)", tr: "Ya da bir brif belgesi (PDF, Word)" },
+    ],
+    drop: { en: "Drop a document here", tr: "Belgeyi buraya bırakın" },
+    kinds: { en: "Text, PDF or Word · 8 MB a file at most", tr: "Metin, PDF ya da Word · dosya başına en fazla 8 MB" },
+    wrongType: { en: "not a text, PDF or Word file", tr: "metin, PDF ya da Word dosyası değil" },
+    list: { en: "Your matrices", tr: "Matrisleriniz" },
+    empty: { en: "No matrix yet: write a few lines above.", tr: "Henüz matris yok: yukarıya birkaç satır yazın." },
+    notSetUp: { en: "Set up the creative matrix first: it needs your audiences and angles.", tr: "Önce kreatif matrisini kurun: kitlelerinizi ve açılarınızı bilmesi gerekiyor." },
   },
 };
+
+/** The brief box on the brand bots' desks: a few lines, saved as a text file and sent like one. */
+export const briefCopy = {
+  label: { en: "Your note for this time", tr: "Bu seferki notunuz" },
+  placeholder: {
+    website: { en: "e.g. We opened a second shop in Karşıyaka; weekdays 9–19.", tr: "ör. Karşıyaka'da ikinci şubemizi açtık; hafta içi 9–19." },
+    emails: { en: "e.g. New winter mugs arrive on 5 January; 15% off for subscribers.", tr: "ör. Yeni kış kupaları 5 Ocak'ta geliyor; abonelere %15 indirim." },
+    content: { en: "e.g. January: new season launch on the 10th, a workshop on the 20th.", tr: "ör. Ocak: 10'unda yeni sezon lansmanı, 20'sinde atölye etkinliği." },
+    creatives: { en: "e.g. Valentine's gift set, 2 mugs in a box, until 14 February.", tr: "ör. Sevgililer Günü hediye seti, kutuda 2 kupa, 14 Şubat'a kadar." },
+  },
+  make: { en: "Make it", tr: "Hazırla" },
+  making: { en: "Sending…", tr: "Gönderiliyor…" },
+  short: { en: "Write at least a sentence.", tr: "En az bir cümle yazın." },
+  or: { en: "or upload a document", tr: "ya da bir belge yükleyin" },
+} as const;
+
+export const brandBots = ["website", "emails", "content", "creatives"] as const;
+export type BrandBot = (typeof brandBots)[number];
+export const isBrandBot = (bot: string): bot is BrandBot => (brandBots as readonly string[]).includes(bot);
 
 /** The customer assistant's connect page (components/bots/AssistantConnect.tsx). */
 export const assistantConnectCopy = {

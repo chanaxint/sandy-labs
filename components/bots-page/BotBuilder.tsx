@@ -30,7 +30,7 @@ export function BotBuilder({ picked, lang, index, fits = false }: { picked: stri
     <article
       data-bot-package="own"
       data-fits={fits || undefined}
-      className={`bot-package relative flex flex-col rounded-[1.75rem] border p-6 xl:p-5 ${fits ? "border-[#f2c18d] bg-[#f2c18d]/[0.07]" : "border-dashed border-[#f2c18d]/45 bg-[#f2c18d]/[0.035]"}`}
+      className={`bot-package relative flex flex-col rounded-[1.75rem] border p-6 md:col-span-2 xl:col-span-4 ${fits ? "border-[#f2c18d] bg-[#f2c18d]/[0.07]" : "border-dashed border-[#f2c18d]/45 bg-[#f2c18d]/[0.035]"}`}
       style={{ "--i": index } as CSSProperties}
     >
       {/* Their picks spread over several sets: this card already holds them all. */}
@@ -42,7 +42,7 @@ export function BotBuilder({ picked, lang, index, fits = false }: { picked: stri
       <p className="text-[0.78rem] tracking-[0.16em] text-[#f2c18d]/85 uppercase">{c.build[lang]}</p>
       <h3 className="mt-4 font-serif text-[1.65rem] leading-[1.12] text-snow">{c.buildFeeling[lang]}</h3>
       <p className="mt-3 text-[0.85rem] leading-snug text-snow/60">{c.buildHint[lang]}</p>
-      <div role="group" aria-label={c.build[lang]} className="mt-5 grid gap-1.5">
+      <div role="group" aria-label={c.build[lang]} className="mt-5 grid gap-1.5 sm:grid-cols-2 xl:grid-cols-4">
         {businessBots.map((b, i) => {
           const on = chosen.includes(b.id);
           return (
@@ -81,7 +81,7 @@ export function BotBuilder({ picked, lang, index, fits = false }: { picked: stri
         <Link
           href={setupHref(chosen)}
           data-start-package="own"
-          className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-[#f2c18d] px-4 py-3 text-[0.92rem] font-medium whitespace-nowrap text-[#1a140c] transition-colors hover:bg-[#f6d2ab]"
+          className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-[#f2c18d] px-6 py-3 md:min-w-[16rem] md:self-start text-[0.92rem] font-medium whitespace-nowrap text-[#1a140c] transition-colors hover:bg-[#f6d2ab]"
         >
           {c.buildStart[lang]}
           <span aria-hidden>→</span>
@@ -90,7 +90,7 @@ export function BotBuilder({ picked, lang, index, fits = false }: { picked: stri
         <span
           aria-disabled="true"
           data-start-package="own"
-          className="mt-3 inline-flex items-center justify-center rounded-full border border-snow/15 px-4 py-3 text-[0.92rem] whitespace-nowrap text-snow/45"
+          className="mt-3 inline-flex items-center justify-center rounded-full border border-snow/15 px-6 py-3 md:min-w-[16rem] md:self-start text-[0.92rem] whitespace-nowrap text-snow/45"
         >
           {c.buildEmpty[lang]}
         </span>

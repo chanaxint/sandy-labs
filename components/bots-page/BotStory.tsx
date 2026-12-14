@@ -1,7 +1,7 @@
 "use client";
 
 import { useGSAP } from "@gsap/react";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BotPackages } from "@/components/bots-page/BotPackages";
 import { ScrollScene } from "@/components/scroll/ScrollScene";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -435,6 +435,139 @@ const scenes: Record<string, (lang: Lang) => ReactNode> = {
             </span>
           </div>
         ))}
+      </div>
+    </>
+  ),
+
+  website: (lang) => (
+    <>
+      {/* A few notes… */}
+      <div className={`absolute top-[26%] left-[8%] w-[26%] p-3 ${paper}`} style={{ opacity: `calc(1 - ${ramp(0.45, 0.7)} * 0.6)` }}>
+        <div className="space-y-2">
+          {line(85)}
+          {line(60)}
+          {line(75)}
+          {line(50)}
+        </div>
+      </div>
+      <Flow at={0.38} />
+      {/* …becoming a page in a browser, built from the top. */}
+      <div className="absolute top-[12%] right-[6%] w-[50%] overflow-hidden rounded-[12px] border border-snow/12 bg-[#141414]" style={fadeUp(0.4, 0.55, 16)}>
+        <div className="flex items-center gap-1.5 border-b border-snow/10 px-3 py-2">
+          {[0, 1, 2].map((i) => (
+            <i key={i} className="block size-1.5 rounded-full bg-snow/25" />
+          ))}
+          <span className="ml-2 text-[9px] text-snow/45 md:text-[10px]">{w.yourSite[lang]}</span>
+        </div>
+        <div className="space-y-2.5 p-3">
+          <div className="rounded-[8px] bg-[#f2c18d]/15 p-3" style={{ opacity: ramp(0.5, 0.62) }}>
+            <i className="block h-[7px] w-[70%] rounded-full bg-snow/60" />
+            <i className="mt-2 block h-[4px] w-[50%] rounded-full bg-snow/25" />
+            <i className="mt-3 block h-[14px] w-[34%] rounded-full bg-[#f2c18d]" />
+          </div>
+          <div className="grid grid-cols-3 gap-2" style={{ opacity: ramp(0.62, 0.74) }}>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-[34px] rounded-[6px] border border-snow/10 md:h-[42px]" />
+            ))}
+          </div>
+          <div className="space-y-1.5" style={{ opacity: ramp(0.74, 0.86) }}>
+            <i className="block h-[4px] w-[90%] rounded-full bg-snow/15" />
+            <i className="block h-[4px] w-[65%] rounded-full bg-snow/15" />
+          </div>
+        </div>
+      </div>
+    </>
+  ),
+
+  emails: (lang) => (
+    <>
+      {/* Envelopes, one for each moment… */}
+      <div className="absolute top-[30%] left-[8%] w-[24%]">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={`absolute inset-x-0 h-[56px] md:h-[66px] ${paper}`} style={{ top: i * 12, left: i * 8, transform: `translateX(calc(${ramp(0.3 + i * 0.08, 0.5 + i * 0.08)} * 30px))`, opacity: `calc(1 - ${ramp(0.35 + i * 0.08, 0.55 + i * 0.08)} * 0.65)` }}>
+            <i className="absolute inset-x-0 top-0 h-1/2 border-b border-[#2b2620]/20 [clip-path:polygon(0_0,100%_0,50%_100%)] bg-[#2b2620]/10" />
+          </div>
+        ))}
+      </div>
+      <Flow at={0.42} />
+      {/* …arriving in the inbox, each one checked. */}
+      <div className="absolute top-[12%] right-[6%] w-[48%] rounded-[12px] border border-snow/12 bg-[#141414] p-3">
+        <span className="text-[10px] text-snow/50 md:text-[11px]">{w.inbox[lang]}</span>
+        <div className="mt-2 space-y-2">
+          {w.mails[lang].split("|").map((m, i) => (
+            <div key={m} className="flex items-center gap-2 rounded-[8px] border border-snow/8 px-2.5 py-2" style={fadeUp(0.45 + i * 0.1, 0.58 + i * 0.1, 10)}>
+              <i className="block size-2 rounded-full bg-[#f2c18d]" />
+              <span className="truncate text-[10px] text-snow/85 md:text-[11px]">{m}</span>
+              <span className="ml-auto shrink-0 rounded-full border border-[#f2c18d]/40 px-1.5 text-[8px] text-[#f2c18d] md:text-[9px]">✓ {w.spamFree[lang]}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  ),
+
+  content: (lang) => (
+    <>
+      {/* A month, filling day by day… */}
+      <div className="absolute top-[12%] left-[7%] w-[54%] rounded-[12px] border border-snow/12 bg-[#141414] p-3">
+        <div className="grid grid-cols-7 gap-1 text-center text-[8px] text-snow/40 md:text-[9px]">
+          {w.week[lang].split("|").map((d, i) => (
+            <span key={i}>{d}</span>
+          ))}
+        </div>
+        <div className="mt-1.5 grid grid-cols-7 gap-1">
+          {Array.from({ length: 28 }, (_, i) => {
+            const post = [0, 2, 4].includes(i % 7);
+            return (
+              <div
+                key={i}
+                className={`aspect-square rounded-[4px] ${post ? "bg-[#f2c18d]" : "bg-snow/[0.06]"}`}
+                style={post ? { opacity: ramp(0.2 + (i / 28) * 0.5, 0.3 + (i / 28) * 0.5) } : undefined}
+              />
+            );
+          })}
+        </div>
+      </div>
+      {/* …and one shoot day holding every shot. */}
+      <div className="absolute right-[6%] bottom-[12%] w-[34%] rounded-[12px] border border-[#f2c18d]/35 bg-[#f2c18d]/[0.06] p-3" style={fadeUp(0.7, 0.85, 14)}>
+        <span className="text-[10px] text-[#f2c18d] md:text-[11px]">🎬 {w.shoot[lang]}</span>
+        <div className="mt-2 space-y-1.5">
+          {[80, 60, 70].map((x, i) => (
+            <i key={i} className="block h-[4px] rounded-full bg-snow/25" style={{ width: `${x}%` }} />
+          ))}
+        </div>
+      </div>
+    </>
+  ),
+
+  creatives: (lang) => (
+    <>
+      {/* Audiences across, angles down: every square an ad. */}
+      <div className="absolute top-[12%] left-1/2 w-[78%] -translate-x-1/2">
+        <div className="grid grid-cols-[3.2rem_repeat(3,1fr)] gap-1.5 md:grid-cols-[4rem_repeat(3,1fr)]">
+          <span />
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="grid h-5 place-items-center" style={{ opacity: ramp(0.15 + i * 0.05, 0.25 + i * 0.05) }}>
+              <i className="block size-3 rounded-full bg-snow/35" />
+            </span>
+          ))}
+          {w.angles[lang].split("|").map((a, r) => (
+            <Fragment key={a}>
+              <span className="self-center truncate text-[9px] text-snow/50 md:text-[10px]">{a}</span>
+              {[0, 1, 2].map((c) => {
+                const at = 0.3 + (r * 3 + c) * 0.05;
+                const flagged = r === 2 && c === 1;
+                return (
+                  <div key={c} className={`rounded-[8px] border p-1.5 ${flagged ? "border-[#e8a07a]/60" : "border-snow/10"} bg-[#141414]`} style={fadeUp(at, at + 0.1, 8)}>
+                    <i className="block h-[16px] rounded-[4px] bg-snow/10 md:h-[22px]" />
+                    <i className="mt-1 block h-[3px] w-[80%] rounded-full bg-snow/35" />
+                    <i className="mt-1 block h-[3px] w-[55%] rounded-full bg-snow/15" />
+                  </div>
+                );
+              })}
+            </Fragment>
+          ))}
+        </div>
       </div>
     </>
   ),

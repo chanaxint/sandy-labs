@@ -6,6 +6,7 @@ import {
   Bot,
   Briefcase,
   Building2,
+  CalendarDays,
   Crown,
   FileText,
   Globe,
@@ -14,6 +15,7 @@ import {
   House,
   Landmark,
   Leaf,
+  Mail,
   MapPin,
   Megaphone,
   MessageCircle,
@@ -65,6 +67,8 @@ const icons: Record<string, LucideIcon> = {
   images: Images,
   megaphone: Megaphone,
   bot: Bot,
+  mail: Mail,
+  calendar: CalendarDays,
 };
 
 /** `wide`: the card takes the whole row (an odd "Other" at the end). */

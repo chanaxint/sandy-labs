@@ -1286,6 +1286,8 @@ html.create-mode [data-shooting-stars] {
 [data-ico="images"] { --ico: ico-print; }
 [data-ico="megaphone"] { --ico: ico-chat; transform-origin: 20% 60%; }
 [data-ico="bot"] { --ico: ico-hop; }
+[data-ico="mail"] { --ico: ico-print; }
+[data-ico="calendar"] { --ico: ico-flip; }
 @keyframes ico-twinkle {
   50% { transform: scale(1.25) rotate(18deg); }
 }

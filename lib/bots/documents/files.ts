@@ -43,6 +43,11 @@ export const botFileExtensions: Record<BusinessBotId, string[]> = {
   quotes: [...sheets, "pdf", "png", "jpg", "jpeg"],
   // Company documents, often scanned.
   grants: ["pdf", "docx", "doc", "xlsx", "xls", ...photos],
+  // The brand bots: a typed brief (saved as .txt) or a document to work from.
+  website: ["txt", "pdf", "docx"],
+  emails: ["txt", "pdf", "docx", ...sheets],
+  content: ["txt", "pdf", "docx"],
+  creatives: ["txt", "pdf", "docx"],
 };
 
 export const takesFiles = (bot: BusinessBotId) => botFileExtensions[bot].length > 0;

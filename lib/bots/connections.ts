@@ -10,6 +10,7 @@ export type BotConnections = { simple: Localized[]; later: Localized[] };
 
 const upload: Localized = { en: "Upload files", tr: "Dosya yükleme" };
 const excel: Localized = { en: "Excel upload", tr: "Excel yükleme" };
+const brief: Localized = { en: "A short note or a document", tr: "Kısa bir not ya da belge" };
 const parasut: Localized = { en: "Paraşüt", tr: "Paraşüt" };
 
 export const botConnections: Record<BusinessBotId, BotConnections> = {
@@ -32,6 +33,10 @@ export const botConnections: Record<BusinessBotId, BotConnections> = {
   products: { simple: [excel], later: [{ en: "ikas, Shopify, Trendyol", tr: "ikas, Shopify, Trendyol" }] },
   quotes: { simple: [upload], later: [parasut] },
   grants: { simple: [upload], later: [] },
+  website: { simple: [brief, { en: "A page to download (index.html)", tr: "İndirilecek sayfa (index.html)" }], later: [{ en: "Publishing on your domain", tr: "Alan adınızda yayın" }] },
+  emails: { simple: [brief, { en: "Copy into your e-mail service", tr: "E-posta servisinize kopyalama" }], later: [{ en: "Mailchimp, Klaviyo, Brevo", tr: "Mailchimp, Klaviyo, Brevo" }] },
+  content: { simple: [brief], later: [{ en: "Scheduling to Instagram and TikTok", tr: "Instagram ve TikTok'a zamanlama" }] },
+  creatives: { simple: [brief], later: [{ en: "Meta and Google ad accounts", tr: "Meta ve Google reklam hesapları" }] },
 };
 
 export const connectionsCopy = {

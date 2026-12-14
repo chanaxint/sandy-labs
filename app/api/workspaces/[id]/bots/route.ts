@@ -7,8 +7,8 @@ import { memberContext } from "@/lib/data/context";
 import { fail, readJson, sameOrigin } from "@/lib/data/http";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-/** Room for eight setups (each answers object is capped at 64 KB in the database). */
-const maxBytes = 256 * 1024;
+/** Room for every bot's setup at once (each answers object is capped at 64 KB in the database). */
+const maxBytes = 384 * 1024;
 
 /**
  * Saves bot setups (from /bots/setup) into this workspace: each bot's answers checked with

@@ -12,8 +12,8 @@ export const storyCopy = {
     tr: "Siz evdeyken, ofisteki işler yürümeye devam etsin.",
   },
   openingNote: {
-    en: "Eight ready-made bots. Each is set up with your own files and rules, and tried on your real documents before you start.",
-    tr: "Sekiz hazır bot. Her biri sizin dosyalarınız ve kurallarınızla kurulur, başlamadan önce gerçek belgelerinizle denenir.",
+    en: "Twelve ready-made bots. Each is set up with your own files and rules, and tried on your real documents before you start.",
+    tr: "On iki hazır bot. Her biri sizin dosyalarınız ve kurallarınızla kurulur, başlamadan önce gerçek belgelerinizle denenir.",
   },
   give: { en: "You give", tr: "Siz verirsiniz" },
   get: { en: "You get", tr: "Siz alırsınız" },
@@ -78,6 +78,34 @@ export const botStories: Record<string, { headline: Localized; body: Localized }
       tr: "Programın rehberini ve firma bilgilerinizi verin; sayfa numaralı şart listesi ve taslak başvuru gelsin.",
     },
   },
+  website: {
+    headline: { en: "Your business, open on the internet too.", tr: "İşletmeniz internette de açık olsun." },
+    body: {
+      en: "Tell it what you do and how to reach you; a one-page website comes back, written and built in your colours, ready to put online.",
+      tr: "Ne yaptığınızı ve size nasıl ulaşılacağını anlatın; renklerinizle yazılmış ve kurulmuş, yayına hazır tek sayfalık bir site gelsin.",
+    },
+  },
+  emails: {
+    headline: { en: "The right e-mail, at the right moment, in the inbox.", tr: "Doğru e-posta, doğru anda, gelen kutusunda." },
+    body: {
+      en: "Welcome, the forgotten cart, after the purchase, running low, a long silence, the newsletter, the campaign: each one written, checked for spam signs, and your domain checked too.",
+      tr: "Hoş geldin, unutulan sepet, satın alma sonrası, biten ürün, uzun sessizlik, bülten, kampanya: her biri yazılır, spam işaretlerine karşı kontrol edilir; alan adınız da.",
+    },
+  },
+  content: {
+    headline: { en: "A month of content, planned in one sitting.", tr: "Bir aylık içerik, tek oturuşta planlı." },
+    body: {
+      en: "Day by day: the idea, the first three seconds, the edit, the words to say and what to film, with every shot of the month on one list.",
+      tr: "Gün gün: fikir, ilk üç saniye, kurgu, söylenecek metin ve çekilecekler; ayın bütün çekimleri tek listede.",
+    },
+  },
+  creatives: {
+    headline: { en: "Test your ads, don't guess them.", tr: "Reklamlarınızı tahmin etmeyin, test edin." },
+    body: {
+      en: "Your audiences across, your angles down: each square a written ad with its hook, text and visual, checked against the platforms' limits.",
+      tr: "Kitleleriniz yan yana, açılarınız alt alta: her kare kancası, metni ve görseliyle yazılmış bir reklam; platform sınırlarına göre kontrol edilmiş.",
+    },
+  },
 };
 
 /** The few words drawn inside the scenes. */
@@ -96,4 +124,11 @@ export const sceneWords = {
   market: { en: "Marketplace", tr: "Pazaryeri" },
   guide: { en: "Programme guide", tr: "Program rehberi" },
   page: { en: "p.", tr: "s." },
+  yourSite: { en: "yourbusiness.com", tr: "isletmeniz.com" },
+  inbox: { en: "Inbox", tr: "Gelen kutusu" },
+  spamFree: { en: "not spam", tr: "spam değil" },
+  mails: { en: "Welcome|Your cart|Thank you|Running low", tr: "Hoş geldiniz|Sepetiniz|Teşekkürler|Bitmek üzere" },
+  week: { en: "M|T|W|T|F|S|S", tr: "P|S|Ç|P|C|C|P" },
+  shoot: { en: "Shoot day", tr: "Çekim günü" },
+  angles: { en: "Pain|Benefit|Proof", tr: "Dert|Fayda|Kanıt" },
 } satisfies Record<string, Localized>;

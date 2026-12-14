@@ -75,4 +75,31 @@ export const businessBots: BusinessBot[] = [
     input: { en: "A support programme's guide and the company's details", tr: "Bir destek programının rehberi ve firma bilgileri" },
     output: { en: "The conditions as a checklist with page references, and a draft application", tr: "Sayfa numaralı şart listesi ve taslak başvuru" },
   },
+  {
+    id: "website",
+    name: { en: "Website maker", tr: "Web sitesi botu" },
+    input: { en: "Your business, contact details and colours", tr: "İşletmen, iletişim bilgilerin ve renklerin" },
+    output: { en: "A one-page website, written and built, ready to download", tr: "Yazılmış ve kurulmuş, indirmeye hazır tek sayfalık site" },
+  },
+  {
+    id: "emails",
+    name: { en: "E-mail flows", tr: "E-posta akışları" },
+    input: { en: "What you sell, your sender address, what's new", tr: "Ne sattığın, gönderen adresin, yenilikler" },
+    output: {
+      en: "Welcome, cart, after-purchase, low-stock, win-back, newsletter and campaign e-mails, checked for spam, with your domain's records",
+      tr: "Hoş geldin, sepet, satın alma sonrası, stok, geri kazanma, bülten ve kampanya e-postaları; spam kontrollü, alan adı kayıtlarıyla",
+    },
+  },
+  {
+    id: "content",
+    name: { en: "Content planner", tr: "İçerik planı" },
+    input: { en: "Your platforms and the month's news", tr: "Platformların ve ayın gündemi" },
+    output: { en: "A month of posts: idea, hook, edit, words to say, shot list and caption", tr: "Bir aylık paylaşım: fikir, kanca, kurgu, konuşma metni, çekim listesi ve açıklama" },
+  },
+  {
+    id: "creatives",
+    name: { en: "Creative matrix", tr: "Kreatif matrisi" },
+    input: { en: "Your audiences, angles and offer", tr: "Kitlelerin, açıların ve teklifin" },
+    output: { en: "Ads to test, each audience × angle written and checked against the platforms' limits", tr: "Test edilecek reklamlar: her kitle × açı yazılmış, platform sınırlarına göre kontrol edilmiş" },
+  },
 ];
