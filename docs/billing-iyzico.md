@@ -134,7 +134,7 @@ Bots tab opened, last check over an hour ago ─▶ the same read (a missed noti
    - `NEXT_PUBLIC_SITE_URL`, which the callback address is built from.
 5. In iyzico's panel, set the notification (webhook) address to
    `https://<site>/api/billing/iyzico/webhook`.
-6. Apply `db/migrations/0006_billing.sql` to Supabase.
+6. Apply `db/migrations/0006_billing.sql` and `0007_trial_reminder.sql` to Supabase.
 7. Try the whole path in the sandbox:
    - a trial;
    - a subscription with iyzico's test cards;
