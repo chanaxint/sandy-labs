@@ -1,0 +1,135 @@
+{
+ "first": {
+  "day": "2026-12-14",
+  "ready": true,
+  "reason": null,
+  "rows": [
+   {
+    "place_id": "ChIJ_place_0000",
+    "province": "Konya",
+    "category": "gıda toptancısı",
+    "status": "new",
+    "name": "Toptancı 0",
+    "phone": "0332 000 00 00",
+    "website": "https://toptanci0.example",
+    "address": "Sanayi Cd. No:0, 42050 Karatay/Konya",
+    "area": "Konya"
+   },
+   {
+    "place_id": "ChIJ_place_0002",
+    "province": "Konya",
+    "category": "gıda toptancısı",
+    "status": "new",
+    "name": "Toptancı 2",
+    "phone": "0332 000 00 02",
+    "website": "https://toptanci2.example",
+    "address": "Sanayi Cd. No:2, 42050 Karatay/Konya",
+    "area": "Konya"
+   },
+   {
+    "place_id": "ChIJ_place_0003",
+    "province": "Konya",
+    "category": "gıda toptancısı",
+    "status": "new",
+    "name": "Toptancı 3",
+    "phone": "0332 000 00 03",
+    "website": null,
+    "address": "Sanayi Cd. No:3, 42050 Karatay/Konya",
+    "area": "Konya"
+   },
+   {
+    "place_id": "ChIJ_place_0004",
+    "province": "Konya",
+    "category": "gıda toptancısı",
+    "status": "new",
+    "name": "Toptancı 4",
+    "phone": "0332 000 00 04",
+    "website": "https://toptanci4.example",
+    "address": "Sanayi Cd. No:4, 42050 Karatay/Konya",
+    "area": "Konya"
+   }
+  ],
+  "quota": {
+   "used": 5,
+   "cap": 950,
+   "stopped": false
+  },
+  "skipped": {
+   "closed": 1,
+   "no_phone": 0
+  },
+  "fetches": 1
+ },
+ "again": {
+  "day": "2026-12-14",
+  "ready": true,
+  "reason": null,
+  "rows": [
+   {
+    "place_id": "ChIJ_place_0000",
+    "province": "Konya",
+    "category": "gıda toptancısı",
+    "status": "called"
+   },
+   {
+    "place_id": "ChIJ_place_0002",
+    "province": "Konya",
+    "category": "gıda toptancısı",
+    "status": "new",
+    "name": "Toptancı 2",
+    "phone": "0332 000 00 02",
+    "website": "https://toptanci2.example",
+    "address": "Sanayi Cd. No:2, 42050 Karatay/Konya",
+    "area": "Konya"
+   },
+   {
+    "place_id": "ChIJ_place_0003",
+    "province": "Konya",
+    "category": "gıda toptancısı",
+    "status": "new",
+    "name": "Toptancı 3",
+    "phone": "0332 000 00 03",
+    "website": null,
+    "address": "Sanayi Cd. No:3, 42050 Karatay/Konya",
+    "area": "Konya"
+   },
+   {
+    "place_id": "ChIJ_place_0004",
+    "province": "Konya",
+    "category": "gıda toptancısı",
+    "status": "new",
+    "name": "Toptancı 4",
+    "phone": "0332 000 00 04",
+    "website": "https://toptanci4.example",
+    "address": "Sanayi Cd. No:4, 42050 Karatay/Konya",
+    "area": "Konya"
+   }
+  ],
+  "quota": {
+   "used": 8,
+   "cap": 950,
+   "stopped": false
+  },
+  "skipped": {
+   "closed": 0,
+   "no_phone": 0
+  },
+  "fetches": 2
+ },
+ "weekend": {
+  "day": "2026-12-19",
+  "ready": false,
+  "reason": "weekend",
+  "rows": [],
+  "quota": {
+   "used": 0,
+   "cap": 950,
+   "stopped": false
+  },
+  "skipped": {
+   "closed": 0,
+   "no_phone": 0
+  },
+  "fetches": 0
+ }
+}

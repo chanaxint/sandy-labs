@@ -299,6 +299,13 @@ Rules:
   `0006_billing.sql` (tests `scripts/db/billing-test.sql`); access in `lib/billing/status.ts` (trial or paid only) gates
   what is sent to the bot engine (`botsAllowed`); unit `tests/unit/billing.spec.ts`.
   Unit tests: `tests/unit/bot-setup.spec.ts`; e2e walks a set's setup.
+- The daily call list (internal, owner's brief December 2026; `docs/call-list.md`): not a bot. The engine's
+  night search (Google Places, place IDs only) fills `call_leads`; weekdays the day's 35 IDs are picked; `/internal/calls`
+  (`components/internal/CallList.tsx`, phone-first) asks the engine (`lib/internal/calls/engine.ts`, act "calls") for
+  each place's details live and keeps them only in the page (Google forbids storing or pre-fetching them); outcomes
+  through `record_call` ("don't call again" is for good), discovery notes, `/internal/calls/summary` (weekly log,
+  CSV). Migration `0009_call_list.sql` (RLS: `internal_staff` only, added by hand), tests `scripts/db/calls-test.sql`,
+  unit `tests/unit/calls.spec.ts`, preview `/studio/calls`. Place Details stop at 950 a month (Google's free 1,000).
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone
   cost ~12 MB instead of ~29 MB; the rest follows the scroll.

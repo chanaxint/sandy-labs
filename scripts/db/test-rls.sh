@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Applies db/migrations/ to a throwaway local PostgreSQL 16 (with minimal Supabase stubs)
 # and runs the row-level security tests in scripts/db/rls-test.sql, the launch integration
-# tests in scripts/db/launch-test.sql (0003), the business bots' (bots-test.sql, 0004), billing (billing-test.sql, 0006 and 0007) and two concurrency races (two connections).
+# tests in scripts/db/launch-test.sql (0003), the business bots' (bots-test.sql, 0004), billing (billing-test.sql, 0006 and 0007), the call list (calls-test.sql, 0009) and two concurrency races (two connections).
 #
 #   bash scripts/db/test-rls.sh
 #
@@ -91,6 +91,11 @@ fi
 if [[ "$status" == "0" ]]; then
   echo "== Billing tests (0006)"
   run_sql "$ROOT/scripts/db/billing-test.sql" 2>&1 | tee -a "$WORK/test.log" | sed -e 's/^psql:[^ ]*: NOTICE:  //'
+  status=${PIPESTATUS[0]}
+fi
+if [[ "$status" == "0" ]]; then
+  echo "== Call list tests (0009)"
+  run_sql "$ROOT/scripts/db/calls-test.sql" 2>&1 | tee -a "$WORK/test.log" | sed -e 's/^psql:[^ ]*: NOTICE:  //'
   status=${PIPESTATUS[0]}
 fi
 set -e

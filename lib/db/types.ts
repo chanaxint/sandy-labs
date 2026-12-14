@@ -249,6 +249,46 @@ export type BillingCheckoutRow = {
   updated_at: string;
 };
 
+// The daily call list (0009, docs/call-list.md): owner-only, place IDs and our own notes only.
+export type CallLeadStatus = "new" | "called" | "meeting" | "customer" | "closed" | "no_phone" | "refused";
+export type CallOutcome = "no_answer" | "busy" | "meeting_set" | "no" | "do_not_call" | "customer";
+export type InternalStaffRow = { user_id: string; added_at: string };
+export type CallLeadRow = {
+  place_id: string;
+  province: string;
+  category: string;
+  found_at: string;
+  status: CallLeadStatus;
+  last_called_at: string | null;
+};
+export type CallLogRow = {
+  id: number;
+  place_id: string;
+  called_at: string;
+  outcome: CallOutcome;
+  no_reason: string | null;
+  next_step: string | null;
+  notes: string | null;
+  created_by: string | null;
+};
+export type CallDiscoveryNoteRow = {
+  id: number;
+  place_id: string;
+  noted_at: string;
+  last_problem: string | null;
+  current_solution: string | null;
+  its_cost: string | null;
+  last_stockout: string | null;
+  how_orders_are_calculated: string | null;
+  accounting_software: string | null;
+  can_export_excel: "yes" | "no" | "unknown" | null;
+  created_by: string | null;
+};
+export type PlacesApiUsageRow = { month: string; details_count: number };
+export type CallScanProgressRow = { province: string; category: string; last_scanned_at: string | null; found: number; page_token: string | null };
+export type CallDayRow = { day: string; picked_at: string; details_fetches: number };
+export type CallDayListRow = { day: string; place_id: string; position: number };
+
 export type Database = {
   public: {
     Tables: {
@@ -273,6 +313,14 @@ export type Database = {
       bot_subscriptions: Table<BotSubscriptionRow, "workspace_id" | "offer" | "bots" | "status">;
       billing_trials: Table<BillingTrialRow, "user_id" | "workspace_id">;
       billing_checkouts: Table<BillingCheckoutRow, "workspace_id" | "offer" | "bots" | "plan_ref" | "token" | "expires_at">;
+      internal_staff: Table<InternalStaffRow, "user_id">;
+      call_leads: Table<CallLeadRow, "place_id" | "province" | "category">;
+      call_logs: Table<CallLogRow, "place_id" | "outcome">;
+      call_discovery_notes: Table<CallDiscoveryNoteRow, "place_id">;
+      places_api_usage: Table<PlacesApiUsageRow, "month">;
+      call_scan_progress: Table<CallScanProgressRow, "province" | "category">;
+      call_days: Table<CallDayRow, "day">;
+      call_day_list: Table<CallDayListRow, "day" | "place_id" | "position">;
     };
     Views: Record<string, never>;
     Functions: {
@@ -339,6 +387,12 @@ export type Database = {
       };
       sync_bot_subscription: { Args: { p_ref: string; p_status: Exclude<BotSubscriptionStatus, "trialing">; p_period_end: string | null }; Returns: boolean };
       confirm_bot_engine: { Args: { p_install: string; p_revision: number; p_status: "testing" | "live" | "paused"; p_note?: string | null }; Returns: boolean };
+      /** 0009: staff only; the log and the place's status together ("refused" is for good). */
+      is_internal_staff: { Args: Record<string, never>; Returns: boolean };
+      record_call: {
+        Args: { p_place: string; p_outcome: CallOutcome; p_no_reason?: string | null; p_next_step?: string | null; p_notes?: string | null };
+        Returns: CallLeadStatus;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
