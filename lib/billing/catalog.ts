@@ -38,17 +38,26 @@ export type Offer = {
   name: Localized;
   feeling: Localized;
   bots: BusinessBotId[];
-  /** Monthly, as shown; null until the owner sets it (never made up). */
-  price: { amount: number; currency: "TRY" } | null;
+  /**
+   * Monthly, VAT included; null until the owner sets it (never made up). `eur` is the list
+   * price; `try` is what iyzico charges (Turkish cards pay in lira, and a contract with a
+   * Turkish resident is kept in lira, Decision 32), set from `eurTry` and rounded to 10 TL.
+   */
+  price: { eur: number; try: number } | null;
   limits: Limits;
 };
 
-/** Monthly prices by package id, VAT included (docs/bot-pricing.md). */
-const prices: Partial<Record<string, { amount: number; currency: "TRY" }>> = {
-  money: { amount: 1490, currency: "TRY" },
-  people: { amount: 990, currency: "TRY" },
-  growth: { amount: 1190, currency: "TRY" },
-};
+/**
+ * The euro rate the lira prices are set from (ECB reference, 11 December 2026: 55.41). Reviewed
+ * before launch and every quarter; a new lira price needs a new iyzico plan (docs/bot-pricing.md).
+ */
+export const eurTry = 55.4;
+
+/** The lira charged for a euro list price: at `eurTry`, rounded to 10 TL. */
+export const liraFor = (eur: number) => Math.round((eur * eurTry) / 10) * 10;
+
+/** Monthly list prices in euro by package id, VAT included (docs/bot-pricing.md). */
+const prices: Partial<Record<string, number>> = { money: 29, people: 19, growth: 24 };
 
 /** Monthly limits by package id (docs/bot-pricing.md). */
 const limits: Record<string, Limits> = {
@@ -62,7 +71,7 @@ export const offers: Offer[] = botPackages.map((p) => ({
   name: p.name,
   feeling: p.feeling,
   bots: p.bots as BusinessBotId[],
-  price: prices[p.id] ?? null,
+  price: prices[p.id] ? { eur: prices[p.id]!, try: liraFor(prices[p.id]!) } : null,
   limits: limits[p.id] ?? noLimits,
 }));
 

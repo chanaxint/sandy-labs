@@ -5,7 +5,9 @@
 //
 //   IYZICO_API_KEY=... IYZICO_SECRET_KEY=... node scripts/billing/iyzico-plans.mjs prices.json
 //
-// prices.json: monthly prices in TRY, by offer id, e.g. {"bots-money": 1490, "bots-people": 990}
+// prices.json: the monthly lira charged, by offer id: the `try` of each package in
+// lib/billing/catalog.ts (its euro list price at `eurTry`), e.g. {"bots-money": 1610, "bots-people": 1050}.
+// Plans stay in TRY: iyzico's EUR plans take only cards issued abroad.
 // Only the offers listed are made. Sandbox by default (https://sandbox-api.iyzipay.com);
 // production needs IYZICO_BASE_URL=https://api.iyzipay.com AND --live. No trial on the plan:
 // the 7-day trial runs on our side, without a card (lib/billing/catalog.ts).
@@ -67,4 +69,4 @@ for (const [offer, amount] of Object.entries(prices)) {
   console.error(`${offer}: product ${product.referenceCode}, plan ${plan.referenceCode} (${amount} TRY / month)`);
 }
 console.log(`IYZICO_PRICING_PLANS=${JSON.stringify(plans)}`);
-console.error("Also set the same prices in lib/billing/catalog.ts (`prices`), so the page shows them.");
+console.error("These must equal the lira prices in lib/billing/catalog.ts (`price.try`), so the page shows what is charged.");

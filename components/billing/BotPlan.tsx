@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Limits } from "@/lib/billing/catalog";
-import { billingCopy as c } from "@/lib/billing/copy";
+import { billingCopy as c, priceLines } from "@/lib/billing/copy";
 import type { Standing } from "@/lib/billing/status";
 import { actionErrors, clientError } from "@/lib/account/copy";
 import { botSetups } from "@/lib/bots/setup";
@@ -17,7 +17,7 @@ export type PlanOffer = {
   name: Localized;
   feeling: Localized;
   bots: BusinessBotId[];
-  price: { amount: number; currency: "TRY" } | null;
+  price: { eur: number; try: number } | null;
   limits: Limits;
   forSale: boolean;
 };
@@ -148,9 +148,7 @@ function OfferCard({ offer, workspaceId, current, canTrial }: { offer: PlanOffer
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Shown once it can be bought: until payments open the price may still change.
-  const price = offer.price && offer.forSale
-    ? c.perMonth[lang].replace("{price}", new Intl.NumberFormat(lang === "tr" ? "tr-TR" : "en-GB", { style: "currency", currency: offer.price.currency, maximumFractionDigits: 0 }).format(offer.price.amount))
-    : null;
+  const price = offer.price && offer.forSale ? priceLines(offer.price, lang) : null;
   const trial = async () => {
     setBusy(true);
     setError(null);
@@ -179,7 +177,12 @@ function OfferCard({ offer, workspaceId, current, canTrial }: { offer: PlanOffer
         {offer.limits.documents > 0 ? <li>{c.limits.documents[lang].replace("{n}", count(offer.limits.documents, lang))}</li> : null}
         {offer.limits.chatReplies > 0 ? <li>{c.limits.chatReplies[lang].replace("{n}", count(offer.limits.chatReplies, lang))}</li> : null}
       </ul>
-      {price ? <p className="font-medium">{price}</p> : null}
+      {price ? (
+        <div data-offer-price>
+          <p className="font-medium">{price.list}</p>
+          <p className="text-[0.85rem] text-stone">{price.charged}</p>
+        </div>
+      ) : null}
       <div className="mt-auto flex flex-wrap gap-2">
         {canTrial ? (
           <button type="button" onClick={trial} disabled={busy} data-start-trial={offer.id} className="btn btn-solid disabled:opacity-50">

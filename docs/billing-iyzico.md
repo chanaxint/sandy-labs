@@ -116,9 +116,9 @@ Bots tab opened, last check over an hour ago ─▶ the same read (a missed noti
 
 1. Open an iyzico merchant account (it needs the company's details). Ask iyzico to enable
    **Subscription (Abonelik)** for the account. Sign in to the **sandbox** panel first.
-2. Confirm the monthly prices (proposed in `docs/bot-pricing.md`, already in
-   `lib/billing/catalog.ts`; change them there if you decide otherwise) and write the same in a
-   small file: `{"bots-money": 1490, "bots-people": 990, "bots-growth": 1190}`.
+2. Confirm the monthly prices (listed in euro, charged in lira; `docs/bot-pricing.md`, already in
+   `lib/billing/catalog.ts`; change the euro prices or `eurTry` there if you decide otherwise) and
+   write the lira amounts in a small file: `{"bots-money": 1610, "bots-people": 1050, "bots-growth": 1330}`.
 3. Make the packages in iyzico:
 
    ```

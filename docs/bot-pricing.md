@@ -3,7 +3,7 @@
 Proposed December 2026 from the bots' code and Anthropic's list prices. **The owner confirms
 the prices before the iyzico pricing plans are made** (`scripts/billing/iyzico-plans.mjs`); until
 payments are open the Bots tab shows the limits but not the price. The numbers live in
-`lib/billing/catalog.ts` (`prices`, `limits`, `trialLimits`).
+`lib/billing/catalog.ts` (`prices` in euro, `eurTry`, `limits`, `trialLimits`).
 
 ## Model prices (Anthropic first-party API, USD per 1M tokens)
 
@@ -29,19 +29,36 @@ the engine's `engine/spend.py`. Thinking tokens are billed as output.
 Worst cases are bounded: every call reserves `max_tokens` before it runs (engine `Spend`), so
 one call can't spend more than its reservation, and the month can't pass the plan's `aiUsd`.
 
-## Packages (monthly, TRY, VAT included)
+## Packages (monthly, listed in euro, VAT included)
 
-Planning rate: 1 USD = 45 TRY (recheck at launch; the margins below hold up to ~60 TRY).
+Listed in **euro**, charged in **Turkish lira** (owner's decision, December 2026):
+- iyzico's EUR pricing plans accept only cards issued outside Turkey, so Turkish customers must
+  be charged in lira (iyzico docs, pricing plan `currencyCode`).
+- Decision 32 (Türk Parasının Kıymetini Koruma) keeps contracts between Turkish residents in lira;
+  the exemption for software in foreign currency is written for software made abroad, and the
+  sources disagree on software made in Turkey. The contract and the invoice are therefore in lira,
+  and the euro is the list price the lira is set from. **Have the accountant/lawyer confirm this.**
+- Rate: ECB reference 11 December 2026, 1 EUR = 55.41 TRY → `eurTry = 55.4` in
+  `lib/billing/catalog.ts`; the lira is rounded to 10 TL (`liraFor`). Review it before launch and
+  every quarter: a changed lira price needs a new iyzico plan, and existing subscribers move only
+  with notice.
+- Model costs are in USD (Anthropic bills in USD); at about 1.15 USD per EUR (an assumption, check
+  at launch), $1 ≈ €0.87.
 
-| Package | Bots | Price | Limits a month | Model cost at full use | Typical use (40%) |
-| --- | --- | --- | --- | --- | --- |
-| Money matters (`bots-money`) | invoices, collections, quotes, reports | **1,490 TL** | 200 documents; spend stop $15 | ≤ $12 ≈ 540 TL | ~215 TL |
-| Customers & team (`bots-people`) | assistant, knowledge | **990 TL** | 2,000 assistant replies, 50 documents; spend stop $8 | ≤ $5 ≈ 225 TL | ~90 TL |
-| Sales & growth (`bots-growth`) | products, grants, reports | **1,190 TL** | 150 documents; spend stop $12 | ≤ $9 ≈ 405 TL | ~160 TL |
-| Free trial (7 days, once) | the chosen package | 0 | 20 documents, 200 replies; spend stop $2 | ≤ $2 ≈ 90 TL | |
+| Package | Bots | List price | Charged | Limits a month | Model cost at full use | Typical use (40%) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Money matters (`bots-money`) | invoices, collections, quotes, reports | **€29** | 1,610 TL | 200 documents; spend stop $15 | ≤ $12 ≈ €10.4 | ~€4.2 |
+| Customers & team (`bots-people`) | assistant, knowledge | **€19** | 1,050 TL | 2,000 assistant replies, 50 documents; spend stop $8 | ≤ $5 ≈ €4.4 | ~€1.7 |
+| Sales & growth (`bots-growth`) | products, grants, reports | **€24** | 1,330 TL | 150 documents; spend stop $12 | ≤ $9 ≈ €7.8 | ~€3.1 |
+| Free trial (7 days, once) | the chosen package | 0 | 0 | 20 documents, 200 replies; spend stop $2 | ≤ $2 ≈ €1.7 | |
+
+Why these euro prices: the earlier lira proposal (1,490 / 990 / 1,190 TL) at today's rate is
+€26.9 / €17.9 / €21.5; each is rounded up to a clean price point (€29 / €19 / €24), which also
+gives about 8% room against the lira falling before the next review. Net of VAT (20%), the model
+cost at full use stays under ~45% of the net price (€24.2 / €15.8 / €20.0 net).
 
 Per subscriber a month, besides the models: iyzico's commission (about 3% + a fixed fee, per the
-owner's iyzico agreement), VAT (20% inside the price: 1,490 TL is 1,242 TL + VAT), and a share of
+owner's iyzico agreement), VAT (20% inside the price: 1,610 TL is 1,342 TL + VAT), and a share of
 the fixed costs (site hosting, Supabase, the engine's server, e-mail), which falls as subscribers
 grow. At full use a package still keeps more than half its net price; at typical use about 80%.
 
@@ -61,5 +78,5 @@ Why these numbers:
   settings and with each "Put it to work" (`engineLimits`); months in Istanbul time.
 - In the preview (payments not open, every bot allowed) the trial's limits hold.
 
-Changing a price: set it in `lib/billing/catalog.ts` and make a new iyzico pricing plan (an
+Changing a price or the rate: set it in `lib/billing/catalog.ts`, run `scripts/billing/iyzico-plans.mjs` with the new `price.try` values to make new iyzico pricing plans (an
 existing plan's price can't change); existing subscribers stay on their plan until moved.

@@ -65,6 +65,8 @@ export const billingCopy = {
   subscribe: { en: "Subscribe", tr: "Abone ol" },
   current: { en: "Your package", tr: "Paketiniz" },
   perMonth: { en: "{price} / month", tr: "{price} / ay" },
+  /** Under the euro price: what iyzico charges (lib/billing/catalog.ts `liraFor`). */
+  chargedIn: { en: "Charged in Turkish lira: {try} a month, VAT included", tr: "Türk lirası ile tahsil edilir: ayda {try}, KDV dahil" },
   /** A package's monthly limits (lib/billing/catalog.ts). */
   limits: {
     documents: { en: "{n} documents a month", tr: "Ayda {n} belge" },
@@ -144,3 +146,13 @@ export const billingCopy = {
     back: { en: "Back to your bots", tr: "Botlarınıza dönün" },
   },
 } as const;
+
+/** A package's price as shown: the euro list price, then the lira iyzico charges. */
+export function priceLines(price: { eur: number; try: number }, lang: "en" | "tr"): { list: string; charged: string } {
+  const locale = lang === "tr" ? "tr-TR" : "en-GB";
+  const money = (amount: number, currency: "EUR" | "TRY") => new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+  return {
+    list: billingCopy.perMonth[lang].replace("{price}", money(price.eur, "EUR")),
+    charged: billingCopy.chargedIn[lang].replace("{try}", money(price.try, "TRY")),
+  };
+}

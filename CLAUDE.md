@@ -288,7 +288,7 @@ Rules:
   their iyzico subscription is cancelled, the engine forgets each install (act "remove") and their stored files go; any
   failed step stops it before the account goes; brands with another owner are only left). Single-bot preview at `/studio/bots/<bot>` (Studio lock).
   Bot subscriptions with iyzico (built, not connected; `docs/billing-iyzico.md`): the Bots tab's plan (`BotPlan.tsx`):
-  the packages (`lib/billing/catalog.ts`: proposed prices 1,490 / 990 / 1,190 TL and monthly limits, `docs/bot-pricing.md`, shown once payments open; documents counted by the site, assistant replies and a spend stop by the engine from the `limits` sent with settings and each start, `lib/billing/limits.ts`), a 7-day free trial without a card
+  the packages (`lib/billing/catalog.ts`: proposed prices listed in euro, €29 / €19 / €24, charged in lira at `eurTry` (1,610 / 1,050 / 1,330 TL; iyzico EUR plans take only foreign cards, Decision 32) and monthly limits, `docs/bot-pricing.md`, shown once payments open; documents counted by the site, assistant replies and a spend stop by the engine from the `limits` sent with settings and each start, `lib/billing/limits.ts`), a 7-day free trial without a card
   (once per person and brand), "Subscribe" only with a price + iyzico keys + its pricing plan (`IYZICO_PRICING_PLANS`,
   made by `scripts/billing/iyzico-plans.mjs`); the subscribe page (`/workspace/{id}/bots/subscribe`, `Subscribe.tsx`):
   billing details (never stored) then iyzico's own form (CSP opened for `*.iyzipay.com` on that page only). iyzico's

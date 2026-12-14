@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { noLimits, offerById, offers, trialDays, trialLimits } from "@/lib/billing/catalog";
+import { eurTry, liraFor, noLimits, offerById, offers, trialDays, trialLimits } from "@/lib/billing/catalog";
 import { engineLimits, limitsFor, monthStart } from "@/lib/billing/limits";
 import { billingDetailsSchema, trMobile, validTckn } from "@/lib/billing/customer";
 import { iyzicoAuthorization } from "@/lib/billing/iyzicoAuth";
@@ -22,8 +22,10 @@ test("the iyzico signature is the one its official SDK makes (iyzipay-node 2.0.7
 test("the packages: three, a 7-day trial, prices and limits from docs/bot-pricing.md", () => {
   expect(trialDays).toBe(7);
   expect(offers.map((o) => o.id)).toEqual(["bots-money", "bots-people", "bots-growth"]);
-  expect(offers.map((o) => o.price?.amount)).toEqual([1490, 990, 1190]);
-  expect(offers.every((o) => o.price?.currency === "TRY")).toBe(true);
+  // Listed in euro; charged in lira at the planning rate, rounded to 10 TL.
+  expect(offers.map((o) => o.price?.eur)).toEqual([29, 19, 24]);
+  expect(offers.map((o) => o.price?.try)).toEqual([1610, 1050, 1330]);
+  expect(liraFor(29)).toBe(Math.round((29 * eurTry) / 10) * 10);
   // Every package can do the work of its bots: files for the file bots, replies for the assistant.
   for (const o of offers) {
     expect(o.limits.aiUsd).toBeGreaterThan(0);

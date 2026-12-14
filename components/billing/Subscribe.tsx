@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { actionErrors, clientError } from "@/lib/account/copy";
-import { billingCopy as c } from "@/lib/billing/copy";
+import { billingCopy as c, priceLines } from "@/lib/billing/copy";
 import { billingDetailsSchema } from "@/lib/billing/customer";
 import { useLang } from "@/lib/i18n/lang";
 import { IyzicoForm } from "./IyzicoForm";
@@ -25,7 +25,7 @@ const fields: { id: Field; label: "name" | "surname" | "gsm" | "identity" | "cit
  * our server, then iyzico's card form shown on this page. iyzico takes the card and sends the
  * customer back to /api/billing/iyzico/callback; nothing is believed until iyzico's API says so.
  */
-export function Subscribe({ workspaceId, offer, open, sandbox }: { workspaceId: string; offer: { id: string; name: Localized; price: { amount: number; currency: "TRY" } | null } | null; open: boolean; sandbox: boolean }) {
+export function Subscribe({ workspaceId, offer, open, sandbox }: { workspaceId: string; offer: { id: string; name: Localized; price: { eur: number; try: number } | null } | null; open: boolean; sandbox: boolean }) {
   const { lang } = useLang();
   const [values, setValues] = useState<Record<Field, string>>({ name: "", surname: "", gsm: "", identityNumber: "", city: "", address: "", zipCode: "" });
   const [errors, setErrors] = useState<Partial<Record<Field, true>>>({});
@@ -46,9 +46,7 @@ export function Subscribe({ workspaceId, offer, open, sandbox }: { workspaceId: 
     );
   }
 
-  const price = offer.price
-    ? c.perMonth[lang].replace("{price}", new Intl.NumberFormat(lang === "tr" ? "tr-TR" : "en-GB", { style: "currency", currency: offer.price.currency, maximumFractionDigits: 0 }).format(offer.price.amount))
-    : "";
+  const price = offer.price ? priceLines(offer.price, lang) : null;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -82,7 +80,12 @@ export function Subscribe({ workspaceId, offer, open, sandbox }: { workspaceId: 
       <header>
         <p className="eyebrow">{c.checkout.eyebrow[lang]}</p>
         <h2 className="display-3 mt-4">{offer.name[lang]}</h2>
-        {price ? <p className="mt-2 text-[1.1rem]">{price}</p> : null}
+        {price ? (
+          <>
+            <p className="mt-2 text-[1.1rem]">{price.list}</p>
+            <p className="text-[0.92rem] text-stone">{price.charged}</p>
+          </>
+        ) : null}
         <p className="mt-4 max-w-[44rem] leading-relaxed text-ink/80">{c.checkout.lede[lang]}</p>
         {sandbox ? <p className="mt-3 text-[0.92rem] text-stone">{c.checkout.sandbox[lang]}</p> : null}
       </header>
