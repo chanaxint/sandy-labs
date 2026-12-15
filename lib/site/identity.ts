@@ -61,6 +61,7 @@ export const tasks = [
   { bot: "collections", icon: "wallet", label: { en: "Chasing payments", tr: "Alacak takibi" } },
   { bot: "quotes", icon: "file", label: { en: "Writing quotes", tr: "Teklif hazırlamak" } },
   { bot: "reports", icon: "chart", label: { en: "Putting reports together", tr: "Rapor çıkarmak" } },
+  { bot: "orders", icon: "boxes", label: { en: "Working out what to order", tr: "Ne kadar sipariş vereceğimi hesaplamak" } },
   { bot: "assistant", icon: "message", label: { en: "Keeping up with customer messages", tr: "Müşteri mesajlarına yetişmek" } },
   { bot: "knowledge", icon: "book", label: { en: "The team's same old questions", tr: "Ekibin hep aynı soruları" } },
   { bot: "products", icon: "tag", label: { en: "Writing product copy", tr: "Ürün metinleri yazmak" } },

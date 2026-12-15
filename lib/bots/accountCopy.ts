@@ -88,6 +88,7 @@ export const workspaceBotsCopy = {
     emails: { en: "Write my e-mails", tr: "E-postalarımı yaz" },
     content: { en: "Plan my month", tr: "Ayımı planla" },
     creatives: { en: "Build the matrix", tr: "Matrisi kur" },
+    orders: { en: "Open the order desk", tr: "Sipariş masasını aç" },
   } satisfies Record<BusinessBotId, { en: string; tr: string }>,
   finish: { en: "Finish setup", tr: "Kurulumu tamamla" },
   inbox: { en: "Requests", tr: "Talepler" },

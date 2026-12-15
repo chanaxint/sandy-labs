@@ -99,6 +99,13 @@ export const botStories: Record<string, { headline: Localized; body: Localized }
       tr: "Gün gün: fikir, ilk üç saniye, kurgu, söylenecek metin ve çekilecekler; ayın bütün çekimleri tek listede.",
     },
   },
+  orders: {
+    headline: { en: "No more money sitting on the shelf, no more empty shelves.", tr: "Ne rafta bekleyen para kalsın, ne boş raf." },
+    body: {
+      en: "From your past sales and your stock it works out how much of each product to order this month, season included, and shows the arithmetic. In beta: you check it before you order.",
+      tr: "Geçmiş satışlarınızdan ve stoğunuzdan, mevsimi de hesaba katarak her üründen bu ay ne kadar sipariş vermeniz gerektiğini çıkarır ve hesabını gösterir. Beta: sipariş vermeden önce siz kontrol edersiniz.",
+    },
+  },
   creatives: {
     headline: { en: "Test your ads, don't guess them.", tr: "Reklamlarınızı tahmin etmeyin, test edin." },
     body: {
@@ -131,4 +138,6 @@ export const sceneWords = {
   week: { en: "M|T|W|T|F|S|S", tr: "P|S|Ç|P|C|C|P" },
   shoot: { en: "Shoot day", tr: "Çekim günü" },
   angles: { en: "Pain|Benefit|Proof", tr: "Dert|Fayda|Kanıt" },
+  order: { en: "Order", tr: "Sipariş" },
+  orderLines: { en: "Flour|Sugar|Oil|Cones", tr: "Un|Şeker|Yağ|Külah" },
 } satisfies Record<string, Localized>;

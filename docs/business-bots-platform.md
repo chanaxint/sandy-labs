@@ -301,6 +301,40 @@ website, phone. Bot-specific questions follow.
   every engine query filtered by `workspace_id`).
 - The bot code stays out of this repo; this repo holds the questions, the pages and the calls.
 
+## The order suggestion bot (beta, built, December 2026)
+
+The thirteenth bot, in "Money matters" (owner's brief, December 2026). From a wholesaler's or
+shop's real sales history, stock, orders on the way and product settings it works out, product
+by product, how much to order this month, and shows every step. It never invents a figure: with
+too little data it says so and suggests nothing.
+
+- **Setup** (`lib/bots/setup/orders.ts`): usual lead time, minimum order, units in a case,
+  service level 90/95/98% (z 1.28/1.65/2.05), a deliberate increase % (its own column).
+- **The desk** (`/workspace/{id}/bots/orders`, `components/bots/OrderDesk.tsx`): four files
+  (sales and stock needed; on the way and product settings optional), Excel (.xlsx) or CSV from
+  Logo, Mikro, Netsis or anything else, read **in the browser** (`lib/bots/orders/sheet.ts`,
+  `xlsx.ts` on fflate; an old .xls is asked to be saved as .xlsx). Each column is matched to what
+  it holds (`columns.ts`: guessed from Turkish and English names, corrected by hand). Columns
+  about people (customer, phone, address, tax no…) are never read and never sent. The sales are
+  summed per product and month in the browser (`aggregate.ts`), so the document sent is one small
+  JSON (`sandy-orders-v1`, type json in `documents/files.ts`) through the usual document calls.
+- **The engine** (`engine/bots/orders/` in the engine repo): 24+ months → seasonal index (the
+  product's own when it sold in ≥ 20 of 24 months or its two years correlate ≥ 0.6, else the
+  shop's) × the deseasonalised mean of the last 3 months; 12–23 months → the last 3 months
+  weighted 3:2:1, "season not taken into account"; under 12 → "not enough data". Months with no
+  sales across the whole shop are left out as gaps. Safety stock = z × σ (deseasonalised) ×
+  the lead time's season × √(LT/30); need = expected sales over LT + 30 days + safety; order =
+  need − on hand − on the way, at least 0, rounded up to the minimum and the case. Flags: not
+  selling (6 months, with its value), at risk, too much (> 3 months, with value), not in the stock
+  file, late delivery, returns. Backtest: the last 3 months hidden and forecast, WAPE against
+  simply repeating the 3 months before, shown as it is. A short note (≤ 5 lines) by the model,
+  every number in it checked against the table (lines with others are dropped).
+- **The result** (`lib/bots/orders/result.ts`, `components/bots/OrderResult.tsx`): totals,
+  the note, what to check, the backtest, the table with filters and "Why this much?" for every
+  product, an Excel download written in the browser. "Beta" everywhere.
+- Synthetic test data: the engine's `engine/bots/orders/sample.py` (a 24-month wholesaler),
+  dumped to `tests/unit/fixtures/orders/`; preview `/studio/orders`. Migration `0010_order_bot.sql`.
+
 ## The brand bots (built, December 2026)
 
 Four more bots, asked for by the owner: the website maker, e-mail flows, the content planner

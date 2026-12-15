@@ -40,7 +40,7 @@ test("the home is the start screen alone; contact and the bots have their own pa
   await expect(page.locator("#contact-title")).toBeVisible();
   await page.goto("/bots");
   await expect(page.locator("[data-bots-page]")).toHaveText("The routine work, handed to bots.");
-  await expect(page.locator("[data-bot-scene]")).toHaveCount(12);
+  await expect(page.locator("[data-bot-scene]")).toHaveCount(13);
   expect(errors).toEqual([]);
 });
 
@@ -159,7 +159,7 @@ test("SandyFlow lists the business bots; the other service pages do not", async 
   await page.goto("/flow");
   const bots = page.locator("section[aria-labelledby='bots-title']");
   await expect(bots.locator("h2")).toHaveText("Ready-made bots for the routine office work.");
-  await expect(bots.locator("li")).toHaveCount(12);
+  await expect(bots.locator("li")).toHaveCount(13);
   await page.goto("/sites");
   await expect(page.locator("#bots-title")).toHaveCount(0);
 });

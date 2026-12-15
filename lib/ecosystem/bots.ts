@@ -52,6 +52,12 @@ export const businessBots: BusinessBot[] = [
     output: { en: "A report with charts and a short commentary, by e-mail every Monday", tr: "Grafikli ve kısa yorumlu bir rapor; her pazartesi e-postanda" },
   },
   {
+    id: "orders",
+    name: { en: "Order suggestion (beta)", tr: "Sipariş önerisi (beta)" },
+    input: { en: "Your past sales and your stock, from your accounting program's Excel", tr: "Muhasebe programının Excel'inden geçmiş satışların ve stoğun" },
+    output: { en: "How much to order of each product this month, and why: calculated, not guessed", tr: "Her üründen bu ay ne kadar sipariş vermen gerektiği ve nedeni: tahmin değil, hesap" },
+  },
+  {
     id: "assistant",
     name: { en: "Customer assistant", tr: "Müşteri asistanı" },
     input: { en: "Your customers' messages on your website or WhatsApp", tr: "Müşterilerinin web sitende ya da WhatsApp'ta yazdıkları" },

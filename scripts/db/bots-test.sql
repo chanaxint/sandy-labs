@@ -163,5 +163,18 @@ begin
   perform public.mark_bot_document((r.document).id, 'read', jsonb_build_object('output', jsonb_build_object('title', 'Site', 'page', repeat('<p>x</p>', 60000))));
   perform t.check('brand bots: a 480 kB result is kept', format('(select status = ''read'' from public.bot_documents where id = %L)', (r.document).id));
 end $$;
+-- The order suggestion bot (0010): a thirteenth bot; its documents are the order desk's data files.
+do $$
+declare
+  ws uuid := t.id('ws_a');
+  a uuid := t.id('user_a');
+  r record;
+begin
+  perform public.save_bot_install(a, ws, 'orders', '{"name": "Alpha Coffee"}', '{"tedarik_suresi_gun": 30}', true, 'tr');
+  select * into r from public.add_bot_document(a, ws, 'orders', ws || '/bots/orders/1-data.json', 'siparis-verisi.json', 'application/json', 5000, repeat('f', 64));
+  perform public.mark_bot_document((r.document).id, 'queued');
+  perform public.mark_bot_document((r.document).id, 'read', jsonb_build_object('summary', 'Sipariş önerisi', 'orders', jsonb_build_object('rows', '[]'::jsonb)));
+  perform t.check('orders: installed, its data file read', format('(select status = ''read'' from public.bot_documents where id = %L)', (r.document).id));
+end $$;
 select t.raises('brand bots: an unknown bot is refused',
   format('select public.save_bot_install(%L, %L, ''astrology'', ''{}'', ''{}'', true, ''en'')', t.id('user_a'), t.id('ws_a')), '23514');

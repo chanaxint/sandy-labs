@@ -51,7 +51,7 @@ Listed in **euro**, charged in **Turkish lira** (owner's decision, December 2026
 
 | Package | Bots | List price | Charged | Limits a month | Model cost at full use | Typical use (40%) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Money matters (`bots-money`) | invoices, collections, quotes, reports | **€29** | 1,610 TL | 200 documents; spend stop $15 | ≤ $12 ≈ €10.4 | ~€4.2 |
+| Money matters (`bots-money`) | invoices, collections, quotes, reports, orders (beta) | **€29** | 1,610 TL | 200 documents; spend stop $15 | ≤ $12 ≈ €10.4 | ~€4.2 |
 | Customers & team (`bots-people`) | assistant, knowledge | **€19** | 1,050 TL | 2,000 assistant replies, 50 documents; spend stop $8 | ≤ $5 ≈ €4.4 | ~€1.7 |
 | Sales & growth (`bots-growth`) | products, grants, reports | **€24** | 1,330 TL | 150 documents; spend stop $12 | ≤ $9 ≈ €7.8 | ~€3.1 |
 | Brand & marketing (`bots-brand`) | website, emails, content, creatives | **€39** (proposed) | 2,160 TL | 30 briefs; spend stop $15 | ≤ $13 ≈ €11.3 (30 content plans) | ~€4.5 |

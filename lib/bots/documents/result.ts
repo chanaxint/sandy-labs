@@ -7,6 +7,7 @@
 import { z } from "zod";
 import type { BusinessBotId } from "@/lib/bots/ids";
 import { invoiceResultSchema } from "@/lib/bots/invoices/result";
+import { orderResultSchema } from "@/lib/bots/orders/result";
 
 const line = (max: number) => z.string().trim().min(1).max(max);
 
@@ -70,4 +71,4 @@ export function readFileResult(json: unknown): FileResult {
 }
 
 /** The shape a read document's result must have, by bot. */
-export const resultSchemaFor = (bot: BusinessBotId) => (bot === "invoices" ? invoiceResultSchema : fileResultSchema);
+export const resultSchemaFor = (bot: BusinessBotId) => (bot === "invoices" ? invoiceResultSchema : bot === "orders" ? orderResultSchema : fileResultSchema);

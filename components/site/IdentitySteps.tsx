@@ -1,36 +1,6 @@
 "use client";
 
-import {
-  BarChart3,
-  BookOpen,
-  Bot,
-  Briefcase,
-  Building2,
-  CalendarDays,
-  Crown,
-  FileText,
-  Globe,
-  Images,
-  Gem,
-  House,
-  Landmark,
-  Leaf,
-  Mail,
-  MapPin,
-  Megaphone,
-  MessageCircle,
-  Palette,
-  PenLine,
-  Receipt,
-  Shield,
-  Smile,
-  Sparkles,
-  Sun,
-  Tag,
-  Wallet,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { BarChart3, BookOpen, Bot, Boxes, Briefcase, Building2, CalendarDays, Crown, FileText, Gem, Globe, House, Images, Landmark, Leaf, Mail, MapPin, Megaphone, MessageCircle, Palette, PenLine, Receipt, Shield, Smile, Sparkles, Sun, Tag, Wallet, Zap, type LucideIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import { OwnWords } from "@/components/site/OwnWords";
 import { wordy } from "@/lib/text/wordy";
@@ -69,6 +39,7 @@ const icons: Record<string, LucideIcon> = {
   bot: Bot,
   mail: Mail,
   calendar: CalendarDays,
+  boxes: Boxes,
 };
 
 /** `wide`: the card takes the whole row (an odd "Other" at the end). */

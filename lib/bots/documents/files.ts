@@ -5,7 +5,7 @@
  */
 import type { BusinessBotId } from "@/lib/bots/ids";
 
-type Kind = { type: string; reported: string[]; magic: "pdf" | "jpeg" | "png" | "webp" | "heic" | "xml" | "zip" | "ole" | "text" };
+type Kind = { type: string; reported: string[]; magic: "pdf" | "jpeg" | "png" | "webp" | "heic" | "xml" | "zip" | "ole" | "text" | "json" };
 
 const xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 const docx = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -26,6 +26,8 @@ const kinds: Record<string, Kind> = {
   docx: { type: docx, reported: [docx], magic: "zip" },
   doc: { type: "application/msword", reported: ["application/msword"], magic: "ole" },
   txt: { type: "text/plain", reported: ["text/plain"], magic: "text" },
+  // The order desk's data file, made in the browser (lib/bots/orders/aggregate.ts).
+  json: { type: "application/json", reported: ["application/json"], magic: "json" },
 };
 
 const sheets = ["xlsx", "xls", "csv"];
@@ -48,6 +50,8 @@ export const botFileExtensions: Record<BusinessBotId, string[]> = {
   emails: ["txt", "pdf", "docx", ...sheets],
   content: ["txt", "pdf", "docx"],
   creatives: ["txt", "pdf", "docx"],
+  // Sums per product and month, made in the customer's browser from their own files.
+  orders: ["json"],
 };
 
 export const takesFiles = (bot: BusinessBotId) => botFileExtensions[bot].length > 0;
@@ -96,6 +100,8 @@ export function looksLike(type: string, head: Uint8Array): boolean {
       return head[0] === 0x50 && head[1] === 0x4b && head[2] === 0x03 && head[3] === 0x04;
     case "ole":
       return [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((b, i) => head[i] === b);
+    case "json":
+      return text.startsWith("{");
     case "text": {
       // Plain text (any of the Turkish encodings): no zero bytes, and not another kind renamed.
       const start = head.slice(0, 512);

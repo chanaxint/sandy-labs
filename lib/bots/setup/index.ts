@@ -7,6 +7,7 @@ import { emailsSetup } from "@/lib/bots/setup/emails";
 import { grantsSetup } from "@/lib/bots/setup/grants";
 import { invoicesSetup } from "@/lib/bots/setup/invoices";
 import { knowledgeSetup } from "@/lib/bots/setup/knowledge";
+import { ordersSetup } from "@/lib/bots/setup/orders";
 import { productsSetup } from "@/lib/bots/setup/products";
 import { quotesSetup } from "@/lib/bots/setup/quotes";
 import { reportsSetup } from "@/lib/bots/setup/reports";
@@ -26,4 +27,5 @@ export const botSetups: Record<string, BotSetup> = {
   emails: emailsSetup,
   content: contentSetup,
   creatives: creativesSetup,
+  orders: ordersSetup,
 };

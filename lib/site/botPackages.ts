@@ -16,7 +16,7 @@ export const botPackages: BotPackage[] = [
     id: "money",
     name: { en: "Money matters", tr: "Para işleri" },
     feeling: { en: "Your evenings back from the paperwork.", tr: "Akşamlarınız evraktan kurtulsun." },
-    bots: ["invoices", "collections", "quotes", "reports"],
+    bots: ["invoices", "collections", "quotes", "reports", "orders"],
   },
   {
     id: "people",

@@ -97,7 +97,7 @@ export type FileDeskCopy = {
 const sheetKinds: Localized = { en: "Excel (XLSX, XLS) or CSV · 8 MB a file at most", tr: "Excel (XLSX, XLS) ya da CSV · dosya başına en fazla 8 MB" };
 const notSheet: Localized = { en: "not an Excel or CSV file", tr: "Excel ya da CSV dosyası değil" };
 
-export const fileDeskCopy: Record<Exclude<BusinessBotId, "assistant" | "invoices">, FileDeskCopy> = {
+export const fileDeskCopy: Record<Exclude<BusinessBotId, "assistant" | "invoices" | "orders">, FileDeskCopy> = {
   collections: {
     title: { en: "Your balances list", tr: "Cari bakiye listeniz" },
     lede: {

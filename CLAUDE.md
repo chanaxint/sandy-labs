@@ -242,7 +242,7 @@ Rules:
   by the customer in a one-question-per-screen flow (`components/bots/SetupFlow.tsx`, inputs in
   `SetupFields.tsx`); questions are data in `lib/bots/setup/<bot>.ts` (shared opening in `shared.ts`),
   and each bot's `toSettings` turns the answers into the bot engine's settings (its former YAML
-  shape; keys follow the doc's draft, to be checked against the engine). All twelve bots are written (the four brand bots, website, emails, content, creatives: doc "The brand bots", migration `0008_brand_bots.sql`; their desk has a brief box sent as a .txt, and drafts may carry a `file` to download, the website's `index.html` with a sandboxed preview)
+  shape; keys follow the doc's draft, to be checked against the engine). All twelve bots are written (thirteen with the order bot) (the four brand bots, website, emails, content, creatives: doc "The brand bots", migration `0008_brand_bots.sql`; their desk has a brief box sent as a .txt, and drafts may carry a `file` to download, the website's `index.html` with a sandboxed preview)
   (helpers in `read.ts`). A set is one flow (`combine.ts`: the business asked once, then each bot's own
   questions under its name, ids `<bot>.<id>`; `split`/`join`). Customers reach it from /bots: every package's
   start and "Start with my set" open `/bots/setup?bots=…` (`components/bots/BotSetupPage.tsx`, noindex; earlier
@@ -272,7 +272,11 @@ Rules:
   duplicates caught by SHA-256 (`add_bot_document`, `db/migrations/0005_bot_documents.sql`, `lib/data/botDocuments.ts`),
   real statuses only, read results validated (`lib/bots/invoices/result.ts`), CSV for Turkish Excel; the engine gets each
   file by a signed link and answers at `POST /api/bots/engine/results` (its own signed token, act "result").
-  SQL tests: `scripts/db/bots-test.sql` (run by test-rls.sh); unit `tests/unit/invoices.spec.ts`. The other bots'
+  SQL tests: `scripts/db/bots-test.sql` (run by test-rls.sh); unit `tests/unit/invoices.spec.ts`. The order suggestion bot (beta, the
+  13th, in "Money matters"; doc "The order suggestion bot"): `/workspace/{id}/bots/orders` (`OrderDesk.tsx`, `OrderResult.tsx`,
+  `lib/bots/orders/`): four Excel/CSV files read in the browser, columns matched, personal columns never sent, sales summed per
+  product and month here and sent as one JSON; the engine's arithmetic shown step by step, Excel download; migration
+  `0010_order_bot.sql`, unit `tests/unit/orders.spec.ts`, e2e `tests/e2e/orders.spec.ts`, preview `/studio/orders`. The other bots'
   connect pages (doc "The other bots' connect pages"): `/workspace/{id}/bots/{bot}`, opened from each card on the Bots
   tab; the file bots (collections, reports, products, knowledge, quotes, grants) upload on the same table and calls
   (`FileDesk.tsx`, shared parts `DocumentParts.tsx`, kinds per bot `lib/bots/documents/files.ts`, results

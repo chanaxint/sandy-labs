@@ -32,7 +32,7 @@ test("the packages: three, a 7-day trial, prices and limits from docs/bot-pricin
     if (o.bots.some((b) => b !== "assistant")) expect(o.limits.documents).toBeGreaterThan(0);
     expect(o.limits.chatReplies > 0).toBe(o.bots.includes("assistant"));
   }
-  expect(offerById("bots-money")?.bots).toEqual(["invoices", "collections", "quotes", "reports"]);
+  expect(offerById("bots-money")?.bots).toEqual(["invoices", "collections", "quotes", "reports", "orders"]);
   expect(offerById("nope")).toBeNull();
 });
 

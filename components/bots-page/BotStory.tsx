@@ -540,6 +540,29 @@ const scenes: Record<string, (lang: Lang) => ReactNode> = {
     </>
   ),
 
+  orders: (lang) => (
+    <>
+      {/* Two years of months rising and falling with the season, then this month's order, line by line. */}
+      <svg viewBox="0 0 240 110" className="absolute top-[14%] left-[6%] h-[46%] w-[52%] overflow-visible">
+        {[0.9, 1.3, 1.45, 1.4, 0.9, 0.7, 0.6, 0.7, 0.9, 1.0, 1.15, 1.3, 1.0, 1.4, 1.5, 1.45, 0.95, 0.75, 0.65, 0.75, 0.95, 1.05, 1.2, 1.35].map((h, i) => (
+          <rect key={i} x={i * 10} y={110 - h * 60} width="6.5" height={h * 60} rx="2" fill="#f6f7f4" fillOpacity={0.08 + (i >= 21 ? 0.1 : 0)} style={{ opacity: ramp(0.05 + i * 0.01, 0.15 + i * 0.01) }} />
+        ))}
+        <path d="M3 64 C 30 30, 60 40, 75 70 S 110 80, 125 60 S 160 30, 180 40 S 220 70, 238 30" fill="none" stroke="#f2c18d" strokeWidth="2.5" strokeLinecap="round" pathLength={1} style={{ strokeDasharray: 1, strokeDashoffset: `calc(1 - ${ramp(0.3, 0.6)})` }} />
+      </svg>
+      <div className="absolute inset-y-[12%] right-[6%] w-[36%] rounded-[14px] border border-snow/12 bg-[#121212] p-3 md:p-4" style={fadeUp(0.45, 0.65, 24)}>
+        <p className="text-[10px] font-semibold tracking-[0.18em] text-snow/60 md:text-[11px]">{w.order[lang].toLocaleUpperCase(lang === "tr" ? "tr-TR" : "en-GB")}</p>
+        <div className="mt-3 space-y-2.5">
+          {w.orderLines[lang].split("|").map((name, r) => (
+            <div key={name} className="flex items-center gap-2 text-[10px] text-snow/70 md:text-[11px]" style={{ opacity: ramp(0.6 + r * 0.07, 0.7 + r * 0.07) }}>
+              <span className="truncate">{name}</span>
+              <i className="ml-auto block h-[5px] rounded-full bg-[#f2c18d]/70" style={{ width: `${[46, 30, 58, 8][r]}%` }} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  ),
+
   creatives: (lang) => (
     <>
       {/* Audiences across, angles down: every square an ad. */}

@@ -1,0 +1,591 @@
+{
+ "summary": "Sipariş önerisi (beta): 3 ürün, 383.520,00 TL",
+ "warnings": [
+  "2025-07 aylarında hiç satış yok: dosyada eksik ay olabilir mi?",
+  "Eksi miktarlı 2 satır (iade) kendi ayından düşüldü.",
+  "2 satır birebir aynı iki kez geçiyor: olduğu gibi sayıldı; dışa aktarımı kontrol edin.",
+  "Yazılı not henüz açık değil; rakamlar eksiksiz."
+ ],
+ "orders": {
+  "made_on": "2026-12-15",
+  "settings": {
+   "lead_days": 30.0,
+   "moq": 0,
+   "pack": 1,
+   "z": 1.65,
+   "service": 95,
+   "boost_pct": 10.0
+  },
+  "data": {
+   "first_month": "2024-12",
+   "last_month": "2026-11",
+   "months": 24,
+   "rows": 379,
+   "shop_index": {
+    "12": 1.118,
+    "1": 1.048,
+    "2": 1.139,
+    "3": 1.072,
+    "4": 0.921,
+    "5": 0.919,
+    "6": 0.919,
+    "8": 0.987,
+    "9": 0.982,
+    "10": 0.954,
+    "11": 1.024,
+    "7": 0.917
+   }
+  },
+  "quality": {
+   "missing_months": [
+    "2025-07"
+   ],
+   "negative_rows": 2,
+   "duplicate_rows": 2,
+   "stale_days": null,
+   "no_stock_row": 0,
+   "incoming_late": 1,
+   "dropped_columns": [
+    "Cari Adı",
+    "Telefon"
+   ]
+  },
+  "totals": {
+   "products": 7,
+   "to_order": 3,
+   "order_value": 383520.0,
+   "unpriced": 0,
+   "order_value_boost": 433530.0,
+   "at_risk": 2,
+   "dead": 1,
+   "dead_value": 24400.0,
+   "excess": 1,
+   "excess_value": 20732.56,
+   "not_enough_data": 1,
+   "no_season": 0
+  },
+  "rows": [
+   {
+    "code": "UN-50",
+    "name": "Un 50 kg",
+    "method": "seasonal_own",
+    "months": 24,
+    "on_hand": 60.0,
+    "incoming": 40.0,
+    "flags": [
+     "returns",
+     "risk"
+    ],
+    "expected": 265.22,
+    "lead_demand": 110.01,
+    "monthly": 163.84,
+    "safety": 5.9,
+    "need": 271.12,
+    "raw": 171.12,
+    "order": 180.0,
+    "order_boost": 200.0,
+    "unit_cost": 900.0,
+    "cost_source": "stock",
+    "value": 162000.0,
+    "value_boost": 180000.0,
+    "cover_days": 18.3,
+    "why": {
+     "last3": [
+      {
+       "month": "2026-09",
+       "qty": 125.0,
+       "index": 0.953,
+       "deseasonalised": 131.18
+      },
+      {
+       "month": "2026-10",
+       "qty": 122.0,
+       "index": 0.949,
+       "deseasonalised": 128.57
+      },
+      {
+       "month": "2026-11",
+       "qty": 147.0,
+       "index": 1.186,
+       "deseasonalised": 123.93
+      }
+     ],
+     "base": 127.89,
+     "index_next": 1.281,
+     "horizon": [
+      {
+       "month": "2026-12",
+       "days": 17,
+       "forecast": 163.84,
+       "qty": 89.85
+      },
+      {
+       "month": "2027-01",
+       "days": 31,
+       "forecast": 156.25,
+       "qty": 156.25
+      },
+      {
+       "month": "2027-02",
+       "days": 3,
+       "forecast": 178.5,
+       "qty": 19.13
+      }
+     ],
+     "horizon_days": 51,
+     "lead_days": 21.0,
+     "sigma": 3.37,
+     "season_lead": 1.27,
+     "z": 1.65,
+     "moq": 20.0,
+     "pack": 10.0
+    }
+   },
+   {
+    "code": "RISK-1",
+    "name": "Ayçiçek yağı 5 lt",
+    "method": "seasonal_own",
+    "months": 24,
+    "on_hand": 5.0,
+    "incoming": 0,
+    "flags": [
+     "risk"
+    ],
+    "expected": 365.52,
+    "lead_demand": 208.15,
+    "monthly": 143.39,
+    "safety": 6.67,
+    "need": 372.19,
+    "raw": 367.19,
+    "order": 372.0,
+    "order_boost": 408.0,
+    "unit_cost": 410.0,
+    "cost_source": "stock",
+    "value": 152520.0,
+    "value_boost": 167280.0,
+    "cover_days": 1.0,
+    "why": {
+     "last3": [
+      {
+       "month": "2026-09",
+       "qty": 148.0,
+       "index": 1.013,
+       "deseasonalised": 146.16
+      },
+      {
+       "month": "2026-10",
+       "qty": 145.0,
+       "index": 0.992,
+       "deseasonalised": 146.1
+      },
+      {
+       "month": "2026-11",
+       "qty": 148.0,
+       "index": 0.996,
+       "deseasonalised": 148.62
+      }
+     ],
+     "base": 146.96,
+     "index_next": 0.976,
+     "horizon": [
+      {
+       "month": "2026-12",
+       "days": 17,
+       "forecast": 143.39,
+       "qty": 78.63
+      },
+      {
+       "month": "2027-01",
+       "days": 31,
+       "forecast": 143.39,
+       "qty": 143.39
+      },
+      {
+       "month": "2027-02",
+       "days": 27,
+       "forecast": 148.81,
+       "qty": 143.5
+      }
+     ],
+     "horizon_days": 75,
+     "lead_days": 45.0,
+     "sigma": 3.38,
+     "season_lead": 0.976,
+     "z": 1.65,
+     "moq": 0,
+     "pack": 6.0
+    }
+   },
+   {
+    "code": "SEKER",
+    "name": "Toz şeker 25 kg",
+    "method": "seasonal_own",
+    "months": 24,
+    "on_hand": 70.0,
+    "incoming": 50.0,
+    "flags": [
+     "returns",
+     "incoming_late"
+    ],
+    "expected": 169.63,
+    "lead_demand": 85.79,
+    "monthly": 93.9,
+    "safety": 5.97,
+    "need": 175.61,
+    "raw": 55.61,
+    "order": 60.0,
+    "order_boost": 75.0,
+    "unit_cost": 1150.0,
+    "cost_source": "stock",
+    "value": 69000.0,
+    "value_boost": 86250.0,
+    "cover_days": 38.3,
+    "why": {
+     "last3": [
+      {
+       "month": "2026-09",
+       "qty": 84.0,
+       "index": 0.999,
+       "deseasonalised": 84.04
+      },
+      {
+       "month": "2026-10",
+       "qty": 82.0,
+       "index": 1.006,
+       "deseasonalised": 81.54
+      },
+      {
+       "month": "2026-11",
+       "qty": 73.0,
+       "index": 0.931,
+       "deseasonalised": 78.39
+      }
+     ],
+     "base": 81.32,
+     "index_next": 1.155,
+     "horizon": [
+      {
+       "month": "2026-12",
+       "days": 17,
+       "forecast": 93.9,
+       "qty": 51.5
+      },
+      {
+       "month": "2027-01",
+       "days": 31,
+       "forecast": 81.79,
+       "qty": 81.79
+      },
+      {
+       "month": "2027-02",
+       "days": 12,
+       "forecast": 84.82,
+       "qty": 36.35
+      }
+     ],
+     "horizon_days": 60,
+     "lead_days": 30.0,
+     "sigma": 3.32,
+     "season_lead": 1.09,
+     "z": 1.65,
+     "moq": 0,
+     "pack": 5.0
+    }
+   },
+   {
+    "code": "ESKI-01",
+    "name": "Eski model tencere",
+    "method": "seasonal_shop",
+    "months": 24,
+    "on_hand": 40.0,
+    "incoming": 0,
+    "flags": [
+     "dead"
+    ],
+    "expected": 0.0,
+    "lead_demand": 0.0,
+    "monthly": 0.0,
+    "safety": 0.0,
+    "need": 0.0,
+    "raw": -40.0,
+    "order": 0.0,
+    "order_boost": 0.0,
+    "unit_cost": 610.0,
+    "cost_source": "stock",
+    "value": 0.0,
+    "value_boost": 0.0,
+    "dead_value": 24400.0,
+    "why": {
+     "last3": [
+      {
+       "month": "2026-09",
+       "qty": 0.0,
+       "index": 0.982,
+       "deseasonalised": 0.0
+      },
+      {
+       "month": "2026-10",
+       "qty": 0.0,
+       "index": 0.954,
+       "deseasonalised": 0.0
+      },
+      {
+       "month": "2026-11",
+       "qty": 0.0,
+       "index": 1.024,
+       "deseasonalised": 0.0
+      }
+     ],
+     "base": 0.0,
+     "index_next": 1.118,
+     "horizon": [
+      {
+       "month": "2026-12",
+       "days": 17,
+       "forecast": 0.0,
+       "qty": 0.0
+      },
+      {
+       "month": "2027-01",
+       "days": 31,
+       "forecast": 0.0,
+       "qty": 0.0
+      },
+      {
+       "month": "2027-02",
+       "days": 12,
+       "forecast": 0.0,
+       "qty": 0.0
+      }
+     ],
+     "horizon_days": 60,
+     "lead_days": 30.0,
+     "sigma": 0.0,
+     "season_lead": 1.088,
+     "z": 1.65,
+     "moq": 0,
+     "pack": 1
+    }
+   },
+   {
+    "code": "FAZLA-1",
+    "name": "Peçete 100'lü",
+    "method": "seasonal_own",
+    "months": 24,
+    "on_hand": 900.0,
+    "incoming": 0,
+    "flags": [
+     "excess"
+    ],
+    "expected": 197.91,
+    "lead_demand": 93.78,
+    "monthly": 98.37,
+    "safety": 10.42,
+    "need": 208.33,
+    "raw": -691.67,
+    "order": 0.0,
+    "order_boost": 0.0,
+    "unit_cost": 35.0,
+    "cost_source": "stock",
+    "value": 0.0,
+    "value_boost": 0.0,
+    "excess_value": 20732.56,
+    "cover_days": 274.5,
+    "why": {
+     "last3": [
+      {
+       "month": "2026-09",
+       "qty": 98.0,
+       "index": 0.979,
+       "deseasonalised": 100.13
+      },
+      {
+       "month": "2026-10",
+       "qty": 94.0,
+       "index": 0.994,
+       "deseasonalised": 94.59
+      },
+      {
+       "month": "2026-11",
+       "qty": 92.0,
+       "index": 0.969,
+       "deseasonalised": 94.96
+      }
+     ],
+     "base": 96.56,
+     "index_next": 1.019,
+     "horizon": [
+      {
+       "month": "2026-12",
+       "days": 17,
+       "forecast": 98.37,
+       "qty": 53.94
+      },
+      {
+       "month": "2027-01",
+       "days": 31,
+       "forecast": 94.99,
+       "qty": 94.99
+      },
+      {
+       "month": "2027-02",
+       "days": 12,
+       "forecast": 114.28,
+       "qty": 48.98
+      }
+     ],
+     "horizon_days": 60,
+     "lead_days": 30.0,
+     "sigma": 6.29,
+     "season_lead": 1.004,
+     "z": 1.65,
+     "moq": 0,
+     "pack": 1
+    }
+   },
+   {
+    "code": "YENI-01",
+    "name": "Yeni çay bardağı seti",
+    "method": "too_little",
+    "months": 8,
+    "on_hand": 25.0,
+    "incoming": 0,
+    "flags": [
+     "not_enough_data"
+    ],
+    "unit_cost": 220.0,
+    "cost_source": "stock"
+   },
+   {
+    "code": "KULAH",
+    "name": "Dondurma külahı (koli)",
+    "method": "seasonal_own",
+    "months": 24,
+    "on_hand": 10.0,
+    "incoming": 0,
+    "expected": 0.0,
+    "lead_demand": 0.0,
+    "monthly": 0.0,
+    "safety": 0.0,
+    "need": 0.0,
+    "raw": -10.0,
+    "order": 0.0,
+    "order_boost": 0.0,
+    "unit_cost": 340.0,
+    "cost_source": "stock",
+    "value": 0.0,
+    "value_boost": 0.0,
+    "why": {
+     "last3": [
+      {
+       "month": "2026-09",
+       "qty": 21.0,
+       "index": 0.847,
+       "deseasonalised": 24.78
+      },
+      {
+       "month": "2026-10",
+       "qty": 0.0,
+       "index": 0.0,
+       "deseasonalised": 0.0
+      },
+      {
+       "month": "2026-11",
+       "qty": 0.0,
+       "index": 0.0,
+       "deseasonalised": 0.0
+      }
+     ],
+     "base": 8.26,
+     "index_next": 0.0,
+     "horizon": [
+      {
+       "month": "2026-12",
+       "days": 17,
+       "forecast": 0.0,
+       "qty": 0.0
+      },
+      {
+       "month": "2027-01",
+       "days": 31,
+       "forecast": 0.0,
+       "qty": 0.0
+      },
+      {
+       "month": "2027-02",
+       "days": 12,
+       "forecast": 0.0,
+       "qty": 0.0
+      }
+     ],
+     "horizon_days": 60,
+     "lead_days": 30.0,
+     "sigma": 13.01,
+     "season_lead": 0.0,
+     "z": 1.65,
+     "moq": 0,
+     "pack": 1
+    }
+   }
+  ],
+  "truncated": false,
+  "backtest": {
+   "possible": true,
+   "months": [
+    "2026-09",
+    "2026-10",
+    "2026-11"
+   ],
+   "months_used": 21,
+   "wape": 29.0,
+   "naive_wape": 28.5,
+   "products": 5,
+   "within_20": 3,
+   "per_product": [
+    {
+     "code": "RISK-1",
+     "name": "Ayçiçek yağı 5 lt",
+     "actual": 441.0,
+     "forecast": 440.5,
+     "wape": 0.9
+    },
+    {
+     "code": "UN-50",
+     "name": "Un 50 kg",
+     "actual": 394.0,
+     "forecast": 269.5,
+     "wape": 31.6
+    },
+    {
+     "code": "FAZLA-1",
+     "name": "Peçete 100'lü",
+     "actual": 284.0,
+     "forecast": 300.5,
+     "wape": 5.8
+    },
+    {
+     "code": "SEKER",
+     "name": "Toz şeker 25 kg",
+     "actual": 239.0,
+     "forecast": 237.5,
+     "wape": 5.8
+    },
+    {
+     "code": "KULAH",
+     "name": "Dondurma külahı (koli)",
+     "actual": 21.0,
+     "forecast": 262.5,
+     "wape": 1150.0
+    },
+    {
+     "code": "ESKI-01",
+     "name": "Eski model tencere",
+     "actual": 0.0,
+     "forecast": 0.0,
+     "wape": null
+    }
+   ]
+  },
+  "note": []
+ }
+}

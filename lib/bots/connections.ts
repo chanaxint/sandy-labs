@@ -37,6 +37,11 @@ export const botConnections: Record<BusinessBotId, BotConnections> = {
   emails: { simple: [brief, { en: "Copy into your e-mail service", tr: "E-posta servisinize kopyalama" }], later: [{ en: "Mailchimp, Klaviyo, Brevo", tr: "Mailchimp, Klaviyo, Brevo" }] },
   content: { simple: [brief], later: [{ en: "Scheduling to Instagram and TikTok", tr: "Instagram ve TikTok'a zamanlama" }] },
   creatives: { simple: [brief], later: [{ en: "Meta and Google ad accounts", tr: "Meta ve Google reklam hesapları" }] },
+  // Read in the customer's browser; only sums per product and month are sent (doc "The order suggestion bot").
+  orders: {
+    simple: [{ en: "Excel or CSV exports, read in your browser", tr: "Excel ya da CSV dışa aktarımları, tarayıcınızda okunur" }],
+    later: [{ en: "Logo, Mikro, Netsis", tr: "Logo, Mikro, Netsis" }],
+  },
 };
 
 export const connectionsCopy = {
