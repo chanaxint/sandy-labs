@@ -28,7 +28,7 @@ export function CallSummary({
     [c.customers[lang], w.customers],
   ];
   return (
-    <div className="mx-auto w-full max-w-[56rem] px-4 pt-10 pb-16 sm:px-6" data-call-summary>
+    <div className="mx-auto w-full max-w-[56rem] px-4 lg:mx-0 lg:px-0 pt-10 pb-16 sm:px-6" data-call-summary>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-[clamp(1.3rem,4.5vw,1.7rem)] leading-tight font-medium">{c.summaryTitle[lang]}</h2>
         <a href="/api/internal/calls/export" className="text-link text-[0.95rem]" download>

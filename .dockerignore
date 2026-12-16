@@ -1,0 +1,15 @@
+.git
+node_modules
+.next
+.env*
+!.env.example
+tests/e2e
+tests/unit/*.ts
+test-results
+playwright-report
+design
+scripts
+docs
+public/media/intro
+public/media/hero
+*.log

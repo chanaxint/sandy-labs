@@ -14,6 +14,7 @@ import {
   statusLabels,
   type OutcomeButton,
 } from "@/lib/internal/calls/copy";
+import { callSaved, MyDay } from "@/components/internal/InternalShell";
 import { teamCopy as t } from "@/lib/internal/calls/team";
 import { siteLabel, telHref, type Today, type TodayRow } from "@/lib/internal/calls/today";
 import { useLang } from "@/lib/i18n/lang";
@@ -69,7 +70,7 @@ export function CallList({ preview, closers }: { preview?: Today; closers: Close
   }, [open, preview]);
 
   return (
-    <div className="mx-auto w-full max-w-[44rem] px-4 pt-6 pb-16 sm:px-6 sm:pt-8" data-call-list>
+    <div className="mx-auto w-full max-w-[56rem] px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:mx-0 lg:px-0" data-call-list>
       <header>
         <h1 className="text-[clamp(1.6rem,6vw,2.2rem)] leading-tight font-medium">{c.title[lang]}</h1>
         {load.state === "ok" ? <p className="mt-1 text-stone">{dayLabel(load.today.day, lang)}</p> : null}
@@ -125,11 +126,15 @@ function dayLabel(day: string, lang: "en" | "tr") {
 
 function Day({ today, preview, closers }: { today: Today; preview: boolean; closers: Closer[] }) {
   const { lang } = useLang();
+  // Places saved on this page (what is left on the list for "Your day").
+  const [done, setDone] = useState<Set<string>>(() => new Set());
+  const mark = useCallback((id: string) => setDone((d) => (d.has(id) ? d : new Set(d).add(id))), []);
   if (!today.ready && today.reason === "weekend") return <p className="mt-8 text-stone">{c.weekend[lang]}</p>;
   const fill = (s: string, v: Record<string, number>) => Object.entries(v).reduce((t, [k, n]) => t.replace(`{${k}}`, String(n)), s);
   const skipped = today.skipped.closed + today.skipped.no_phone;
   return (
     <>
+      <MyDay left={today.rows.length - done.size} />
       <div className="mt-5 grid gap-1.5 text-[0.92rem]">
         <p data-call-quota className={today.quota.used >= today.quota.cap * 0.9 ? "text-[#9a3b2e]" : "text-stone"}>
           {fill(c.quota[lang], { used: today.quota.used, cap: today.quota.cap })}
@@ -145,7 +150,7 @@ function Day({ today, preview, closers }: { today: Today; preview: boolean; clos
       {today.rows.length === 0 ? <p className="mt-8 text-stone">{c.empty[lang]}</p> : null}
       <ol className="mt-6 grid gap-4">
         {today.rows.map((row, i) => (
-          <Row key={row.place_id} row={row} n={i + 1} preview={preview} closers={closers} buttons={outcomes} />
+          <Row key={row.place_id} row={row} n={i + 1} preview={preview} closers={closers} buttons={outcomes} onSaved={mark} />
         ))}
       </ol>
     </>
@@ -232,6 +237,7 @@ export function Row({
   buttons,
   closers = [],
   below,
+  onSaved,
 }: {
   row: TodayRow;
   n?: number;
@@ -239,6 +245,8 @@ export function Row({
   buttons: OutcomeButton[];
   closers?: Closer[];
   below?: React.ReactNode;
+  /** After an outcome is saved (the list counts what is left). */
+  onSaved?: (placeId: string) => void;
 }) {
   const { lang } = useLang();
   const [saved, setSaved] = useState<Saved>(null);
@@ -263,6 +271,8 @@ export function Row({
     setSaved({ outcome, status: got.status ?? guessStatus[outcome] ?? (closerMode ? row.status : "called") });
     setPanel(null);
     if (outcome === "meeting_set") setNotes(true);
+    onSaved?.(row.place_id);
+    callSaved();
   };
 
   const tap = (o: CallOutcome) => {

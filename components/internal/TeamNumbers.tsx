@@ -30,7 +30,7 @@ export function TeamNumbers({ logs, team, manager, me }: { logs: Log[]; team: Me
   const avg = (secs: number, n: number) => (n ? talkLabel(secs / n, lang) : t.noRate[lang]);
 
   return (
-    <section className="mx-auto w-full max-w-[56rem] px-4 pt-6 sm:px-6 sm:pt-8" data-team-numbers>
+    <section className="mx-auto w-full max-w-[56rem] px-4 lg:mx-0 lg:px-0 pt-6 sm:px-6 sm:pt-8" data-team-numbers>
       <h1 className="text-[clamp(1.6rem,6vw,2.2rem)] leading-tight font-medium">{manager ? t.numbersTitle[lang] : t.myNumbersTitle[lang]}</h1>
       <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={t.numbersTitle[lang]}>
         {(Object.keys(t.periods) as Period[]).map((p) => (

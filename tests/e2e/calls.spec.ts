@@ -15,6 +15,7 @@ test("the call list is hidden while accounts aren't connected", async ({ request
   expect(await today.json()).toEqual({ error: "not_configured" });
   expect((await request.post("/api/internal/calls/log", { data: { place_id: "ChIJ_place_0001", outcome: "busy" } })).status()).toBe(503);
   expect((await request.get("/api/internal/calls/export")).status()).toBe(503);
+  expect((await request.get("/api/internal/calls/board?period=week")).status()).toBe(503);
   expect((await request.post("/api/internal/calls/places", { data: { ids: ["ChIJ_place_0001"] } })).status()).toBe(503);
   expect((await request.post("/api/internal/team", { data: { email: "a@example.test", role: "caller" } })).status()).toBe(503);
 });
@@ -59,6 +60,29 @@ test("a caller's list: tel links, a call-back, the reason for a no, handing over
   await third.locator("[data-call-refuse] .btn-solid").click();
   await expect(third).toHaveAttribute("data-saved", "do_not_call");
   await expect(third.locator("[data-call-saved] button")).toHaveCount(0);
+  // "Your day": what is left on the list goes down with every saved call.
+  await expect(page.locator('[data-my-day-cell="left"] dd')).toHaveText("1");
+  expect(errors).toEqual([]);
+});
+
+test("the leaderboard: everyone's calls, most first, today or this week; on a phone it folds into one line", async ({ page, isMobile }) => {
+  const errors = collectErrors(page);
+  await page.goto("/studio/calls");
+  const board = page.locator("[data-board]").filter({ visible: true });
+  if (isMobile) {
+    const strip = page.locator("[data-board-strip]");
+    await expect(strip.locator("summary")).toContainText("27");
+    await strip.locator("summary").click();
+  }
+  const rows = board.locator("[data-board-row]");
+  await expect(rows).toHaveCount(5);
+  await expect(rows.first()).toHaveAttribute("data-board-row", "Mert");
+  await expect(board.locator('[aria-current="true"]')).toHaveAttribute("data-board-row", "Ayşe");
+  const calls = await rows.evaluateAll((els) => els.map((e) => Number(e.querySelector(".text-right span")?.textContent)));
+  expect(calls).toEqual([...calls].sort((a, b) => b - a));
+  await page.locator('[data-board-period="week"]').filter({ visible: true }).click();
+  await expect(rows.first()).toContainText("143");
+  await expect(page.locator('[data-my-day-cell="calls"] dd')).toHaveText("27"); // "Your day" stays today
   expect(errors).toEqual([]);
 });
 

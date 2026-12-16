@@ -36,7 +36,7 @@ export const accountCopy = {
   },
 } satisfies Record<string, Copy | Record<string, Copy>>;
 
-export type AuthError = "invalid_email" | "password_short" | "password_mismatch" | "credentials" | "generic" | "link" | "session" | "rate_limited";
+export type AuthError = "invalid_email" | "password_short" | "password_mismatch" | "credentials" | "generic" | "link" | "session" | "rate_limited" | "code";
 
 /** The one answer every rate limit gives (no hint whether an account or address exists). */
 export const rateLimitedCopy: Copy = { en: "Too many attempts. Please try again later.", tr: "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin." };
@@ -55,6 +55,16 @@ export const authCopy = {
     title: { en: "Welcome back.", tr: "Tekrar hoş geldiniz." },
     lede: { en: "Sign in to your brand workspaces and the team working on them.", tr: "Marka çalışma alanlarınıza ve onlar üzerinde çalışan ekibe ulaşmak için giriş yapın." },
     submit: { en: "Sign in", tr: "Giriş yap" },
+    withPassword: { en: "Password", tr: "Şifreyle" },
+    withCode: { en: "E-mail code", tr: "Kodla" },
+    sendCode: { en: "Send me a code", tr: "Kodu gönder" },
+    codeLabel: { en: "Code from the e-mail", tr: "E-postadaki kod" },
+    codeSent: {
+      en: "If {email} has an account, a code is on its way. It works once and for a short time.",
+      tr: "{email} adresinin bir hesabı varsa kod yolda. Kod bir kez ve kısa bir süre geçerli.",
+    },
+    codeSubmit: { en: "Sign in with the code", tr: "Kodla giriş yap" },
+    codeAgain: { en: "Use another address or send again", tr: "Başka adres kullan ya da yeniden gönder" },
   },
   signUp: {
     eyebrow: { en: "Your account", tr: "Hesabınız" },
@@ -106,6 +116,7 @@ export const authCopy = {
     link: { en: "That link is invalid or has expired. Please ask for a new one.", tr: "Bu bağlantı geçersiz ya da süresi dolmuş. Lütfen yeni bir bağlantı isteyin." },
     session: { en: "Your session has ended. Sign in again.", tr: "Oturumunuz sona erdi. Tekrar giriş yapın." },
     rate_limited: rateLimitedCopy,
+    code: { en: "That code is wrong or has expired. Check it, or ask for a new one.", tr: "Kod yanlış ya da süresi dolmuş. Kontrol edin ya da yeni kod isteyin." },
   } satisfies Record<AuthError, Copy>,
 };
 

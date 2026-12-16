@@ -66,6 +66,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // A self-contained server for the Docker image (Dockerfile; docs/server-setup.md); Vercel ignores it.
+  ...(process.env.SANDY_STANDALONE === "1" ? { output: "standalone" as const } : {}),
   reactStrictMode: true,
   // Hide the floating Next.js "N" badge shown in development.
   devIndicators: false,

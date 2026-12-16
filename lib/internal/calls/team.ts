@@ -95,6 +95,16 @@ export const roleLabels: Record<CallRole, Localized> = {
 
 export const teamCopy = {
   navList: { en: "My list", tr: "Listem" },
+  boardTitle: { en: "Leaderboard", tr: "Sıralama" },
+  boardToday: { en: "Today", tr: "Bugün" },
+  boardWeek: { en: "This week", tr: "Bu hafta" },
+  boardEmpty: { en: "No one on the team yet.", tr: "Ekipte henüz kimse yok." },
+  boardYou: { en: "You're {rank} of {n} · {calls} calls", tr: "{n} kişide {rank}. · {calls} arama" },
+  boardReached: { en: "reached", tr: "ulaşılan" },
+  boardHanded: { en: "handed over", tr: "devredilen" },
+  boardWon: { en: "sales", tr: "satış" },
+  myDay: { en: "Your day", tr: "Senin günün" },
+  left: { en: "left on the list", tr: "listede kalan" },
   navQueue: { en: "Closer queue", tr: "Closer kuyruğu" },
   navNumbers: { en: "Numbers", tr: "Rakamlar" },
   navTeam: { en: "Team", tr: "Ekip" },

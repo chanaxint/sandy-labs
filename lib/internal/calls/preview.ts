@@ -111,3 +111,25 @@ export const previewPlaces: Places = {
   quota: { used: 414, cap: 8000, stopped: false },
   refused: 0,
 };
+
+/** The leaderboard with made-up numbers (most calls first, as `call_leaderboard` gives it). */
+export const previewIds = ids;
+export function previewBoard(period: "today" | "week" = "today"): import("./board").Board {
+  const k = period === "week" ? 4.6 : 1;
+  const rows = [
+    { id: ids.mert, calls: 31, reached: 19, interested: 4, meetings: 0, won: 0, talk: 3480 },
+    { id: ids.ayse, calls: 27, reached: 15, interested: 3, meetings: 0, won: 0, talk: 2940 },
+    { id: ids.selin, calls: 18, reached: 11, interested: 2, meetings: 0, won: 0, talk: 1860 },
+    { id: ids.deniz, calls: 9, reached: 7, interested: 0, meetings: 3, won: 1, talk: 4200 },
+    { id: ids.owner, calls: 0, reached: 0, interested: 0, meetings: 0, won: 0, talk: 0 },
+  ];
+  return {
+    period,
+    at: "2026-12-16T09:00:00.000Z",
+    rows: rows.map((r) => {
+      const m = previewTeam.find((t) => t.user_id === r.id)!;
+      const n = (v: number) => Math.round(v * k);
+      return { user_id: r.id, display_name: m.display_name, role: m.role, calls: n(r.calls), reached: n(r.reached), interested: n(r.interested), meetings: n(r.meetings), won: n(r.won), talk_seconds: n(r.talk) };
+    }),
+  };
+}

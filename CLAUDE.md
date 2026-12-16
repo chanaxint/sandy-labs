@@ -317,7 +317,10 @@ Rules:
   (`/internal/calls/queue`, `CloserQueue.tsx`, details on request via `/api/internal/calls/places`), a place's history
   (`/internal/calls/place/<id>`), each person's numbers (`TeamNumbers.tsx`, `lib/internal/calls/team.ts`); RLS by role
   (`can_see_call_place`), `record_call` checks the role; minutes talked on every answered call (`0012_call_duration.sql`,
-  suggested from the time since "Call" was pressed). Preview `/studio/calls?view=queue|summary|team`.
+  suggested from the time since "Call" was pressed). Every call-team page sits in `InternalShell`: the team's
+  leaderboard on the left (most calls first, today/this week, `call_leaderboard` in `0013_call_board.sql`,
+  `/api/internal/calls/board`, `lib/internal/calls/board.ts`; one line that opens on phones) and "Your day" (`MyDay`)
+  over the list and the queue. Sign-in: password or a code by e-mail (`codeSignInAction`, existing accounts only). Preview `/studio/calls?view=queue|summary|team`.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone
   cost ~12 MB instead of ~29 MB; the rest follows the scroll.

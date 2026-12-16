@@ -44,7 +44,7 @@ export function TeamManager({ members, me }: { members: Member[]; me: string }) 
   };
 
   return (
-    <div className="mx-auto w-full max-w-[56rem] px-4 pt-6 pb-16 sm:px-6 sm:pt-8" data-team>
+    <div className="mx-auto w-full max-w-[56rem] px-4 lg:mx-0 lg:px-0 pt-6 pb-16 sm:px-6 sm:pt-8" data-team>
       <h1 className="text-[clamp(1.6rem,6vw,2.2rem)] leading-tight font-medium">{t.teamTitle[lang]}</h1>
       <p className="mt-3 max-w-[40rem] leading-relaxed text-ink/80">{t.teamLede[lang]}</p>
 

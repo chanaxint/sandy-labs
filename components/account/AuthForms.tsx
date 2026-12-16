@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { requestResetAction, signInAction, signUpAction, updatePasswordAction, type AuthState } from "@/app/(account)/auth/actions";
+import { codeSignInAction, requestResetAction, signInAction, signUpAction, updatePasswordAction, type AuthState } from "@/app/(account)/auth/actions";
 import { accountCopy, authCopy, type AuthError } from "@/lib/account/copy";
 import { useLang } from "@/lib/i18n/lang";
 import type { Localized } from "@/lib/i18n/types";
@@ -66,17 +66,36 @@ function FormShell({ action, children, submit, initialError }: { action: Action;
 export function SignInForm({ next, initialError }: { next: string; initialError?: AuthError }) {
   const { lang } = useLang();
   const c = authCopy;
+  const [mode, setMode] = useState<"password" | "code">("password");
   return (
     <div className="grid gap-6">
-      <FormShell action={signInAction} submit={c.signIn.submit} initialError={initialError}>
-        {(s) => (
-          <>
-            <input type="hidden" name="next" value={next} />
-            <Field id="email" type="email" label={c.email[lang]} autoComplete="email" required defaultValue={s.email} />
-            <Field id="password" type="password" label={c.password[lang]} autoComplete="current-password" required />
-          </>
-        )}
-      </FormShell>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={c.signIn.submit[lang]}>
+        {(["password", "code"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={mode === m}
+            onClick={() => setMode(m)}
+            data-sign-in-mode={m}
+            className={`min-h-10 rounded-full border px-4 text-[0.95rem] ${mode === m ? "border-ink bg-ink text-cream" : "border-line hover:border-ink/40"}`}
+          >
+            {m === "password" ? c.signIn.withPassword[lang] : c.signIn.withCode[lang]}
+          </button>
+        ))}
+      </div>
+      {mode === "password" ? (
+        <FormShell action={signInAction} submit={c.signIn.submit} initialError={initialError}>
+          {(s) => (
+            <>
+              <input type="hidden" name="next" value={next} />
+              <Field id="email" type="email" label={c.email[lang]} autoComplete="email" required defaultValue={s.email} />
+              <Field id="password" type="password" label={c.password[lang]} autoComplete="current-password" required />
+            </>
+          )}
+        </FormShell>
+      ) : (
+        <CodeSignIn next={next} />
+      )}
       <div className="grid gap-2 border-t border-line pt-5 text-[0.95rem]">
         <Link href="/auth/reset" className="text-link justify-self-start">
           {c.forgot[lang]}
@@ -138,5 +157,40 @@ export function UpdatePasswordForm() {
         </>
       )}
     </FormShell>
+  );
+}
+
+/** Sign-in with a one-time code sent by e-mail: the address first, then the code. */
+function CodeSignIn({ next }: { next: string }) {
+  const { lang } = useLang();
+  const c = authCopy;
+  const [state, formAction] = useActionState(codeSignInAction, {});
+  // "Use another address": back to the first step until the next answer comes.
+  const [dismissed, setDismissed] = useState<object | null>(null);
+  const sent = Boolean(state.sent && state.email) && state !== dismissed;
+  return (
+    <form action={formAction} className="grid gap-5" noValidate data-code-sign-in>
+      <input type="hidden" name="next" value={next} />
+      {sent ? (
+        <>
+          <input type="hidden" name="email" value={state.email} />
+          <p className="leading-relaxed text-ink/80" role="status" data-code-sent>
+            {c.signIn.codeSent[lang].replace("{email}", state.email!)}
+          </p>
+          <Field id="code" label={c.signIn.codeLabel[lang]} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={10} required autoFocus />
+        </>
+      ) : (
+        <Field id="email" type="email" label={c.email[lang]} autoComplete="email" required defaultValue={state.email} />
+      )}
+      <ErrorNote error={state.error} />
+      <div className="flex flex-wrap items-center gap-4">
+        <Submit label={sent ? c.signIn.codeSubmit : c.signIn.sendCode} />
+        {sent ? (
+          <button type="button" className="text-link text-[0.95rem]" onClick={() => setDismissed(state)}>
+            {c.signIn.codeAgain[lang]}
+          </button>
+        ) : null}
+      </div>
+    </form>
   );
 }

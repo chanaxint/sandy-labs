@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DiscoveryForm, PlacesFooter, Row } from "@/components/internal/CallList";
+import { MyDay } from "@/components/internal/InternalShell";
 import { callsCopy as c, closerOutcomes, discoveryFields, excelAnswers, excelQuestion, outcomeLabels, outcomes, statusLabels } from "@/lib/internal/calls/copy";
 import type { PlaceHistory } from "@/lib/internal/calls/history";
 import { roleLabels, talkLabel, teamCopy as t } from "@/lib/internal/calls/team";
@@ -127,8 +128,9 @@ export function CloserQueue({ items, names, manager, preview }: { items: PlaceHi
   const { lang } = useLang();
   const { load, fetchDetails } = useDetails(preview);
   return (
-    <div className="mx-auto w-full max-w-[44rem] px-4 pt-6 pb-16 sm:px-6 sm:pt-8" data-closer-queue>
+    <div className="mx-auto w-full max-w-[56rem] px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:mx-0 lg:px-0" data-closer-queue>
       <h1 className="text-[clamp(1.6rem,6vw,2.2rem)] leading-tight font-medium">{t.queueTitle[lang]}</h1>
+      <MyDay />
       {!items.length ? <p className="mt-6 text-stone">{manager ? t.queueAllEmpty[lang] : t.queueEmpty[lang]}</p> : null}
       <FetchBar load={load} count={items.length} onFetch={() => void fetchDetails(items.map((i) => i.lead.place_id))} />
       <ol className="mt-6 grid gap-4">
@@ -170,7 +172,7 @@ export function PlaceView({ item, names, role, closers, preview }: { item: Place
   const buttons = role === "closer" || (role === "manager" && closerStage) ? closerOutcomes : outcomes;
   const row: TodayRow = fetched ?? { place_id: item.lead.place_id, province: item.lead.province, category: item.lead.category, status: item.lead.status, name: `${item.lead.province} · ${item.lead.category}` };
   return (
-    <div className="mx-auto w-full max-w-[44rem] px-4 pt-6 pb-16 sm:px-6 sm:pt-8" data-place-view>
+    <div className="mx-auto w-full max-w-[56rem] px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:mx-0 lg:px-0" data-place-view>
       <h1 className="text-[clamp(1.4rem,5vw,1.9rem)] leading-tight font-medium">{fetched?.name ?? `${item.lead.province} · ${item.lead.category}`}</h1>
       <p className="mt-1 text-stone">{statusLabels[item.lead.status][lang]}</p>
       <FetchBar load={load} count={1} onFetch={() => void fetchDetails([item.lead.place_id])} />

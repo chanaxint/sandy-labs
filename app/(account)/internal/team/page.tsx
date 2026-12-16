@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { InternalNav } from "@/components/internal/InternalNav";
+import { InternalShell } from "@/components/internal/InternalShell";
+import { loadBoard } from "@/lib/internal/calls/boardServer";
 import { TeamManager } from "@/components/internal/TeamManager";
 import { staffContext } from "@/lib/internal/calls/staff";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -14,10 +15,10 @@ export default async function TeamPage() {
   const staff = await staffContext();
   if (!staff || staff.role !== "manager") notFound();
   const { data } = await staff.supabase.rpc("call_team");
+  const board = await loadBoard(staff);
   return (
-    <>
-      <InternalNav role="manager" current="team" />
+    <InternalShell role={"manager"} current={"team"} me={staff.user.id} board={board}>
       <TeamManager members={data ?? []} me={staff.user.id} />
-    </>
+    </InternalShell>
   );
 }

@@ -420,6 +420,21 @@ export type Database = {
       };
       call_team_names: { Args: Record<string, never>; Returns: { user_id: string; display_name: string; role: CallRole; active: boolean }[] };
       add_call_member: { Args: { p_email: string; p_role: CallRole; p_name?: string | null }; Returns: "added" | "no_account" };
+      /** 0013: everyone's counts since a day (Istanbul), most calls first; any active member. */
+      call_leaderboard: {
+        Args: { p_from: string };
+        Returns: {
+          user_id: string;
+          display_name: string;
+          role: CallRole;
+          calls: number;
+          reached: number;
+          interested: number;
+          meetings: number;
+          won: number;
+          talk_seconds: number;
+        }[];
+      };
       set_call_member: { Args: { p_user: string; p_role?: CallRole | null; p_name?: string | null; p_active?: boolean | null }; Returns: null };
     };
     Enums: Record<string, never>;

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CallSummary } from "@/components/internal/CallSummary";
-import { InternalNav } from "@/components/internal/InternalNav";
+import { InternalShell } from "@/components/internal/InternalShell";
+import { loadBoard } from "@/lib/internal/calls/boardServer";
 import { TeamNumbers } from "@/components/internal/TeamNumbers";
 import type { CallLeadStatus } from "@/lib/db/types";
 import { staffContext, teamNames } from "@/lib/internal/calls/staff";
@@ -23,17 +24,16 @@ export default async function CallSummaryPage() {
   if (!staff) notFound();
   const db = staff.supabase;
   const manager = staff.role === "manager";
-  const team = await teamNames(staff);
+  const [team, board] = await Promise.all([teamNames(staff), loadBoard(staff)]);
   // The last 30 days for the people table (a member's own calls only, unless they manage).
   let recent = db.from("call_logs").select("called_at, outcome, created_by, closer_id, talk_seconds").gte("called_at", weeksAgo(31 / 7)).order("called_at", { ascending: false }).limit(20_000);
   if (!manager) recent = recent.eq("created_by", staff.user.id);
   const numbers = <TeamNumbers logs={(await recent).data ?? []} team={team} manager={manager} me={staff.user.id} />;
   if (!manager)
     return (
-      <>
-        <InternalNav role={staff.role} current="numbers" />
+      <InternalShell role={staff.role} current="numbers" me={staff.user.id} board={board}>
         {numbers}
-      </>
+      </InternalShell>
     );
 
   const [logs, usage, scanned, ...counts] = await Promise.all([
@@ -44,10 +44,9 @@ export default async function CallSummaryPage() {
   ]);
   const pipeline = Object.fromEntries(statuses.map((s, i) => [s, counts[i]?.count ?? 0])) as Record<CallLeadStatus, number>;
   return (
-    <>
-      <InternalNav role="manager" current="numbers" />
+    <InternalShell role="manager" current="numbers" me={staff.user.id} board={board}>
       {numbers}
       <CallSummary weeks={weeks(logs.data ?? [])} pipeline={pipeline} usage={usage.data?.[0] ?? null} searchesDone={scanned.count ?? 0} />
-    </>
+    </InternalShell>
   );
 }

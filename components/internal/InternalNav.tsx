@@ -17,7 +17,7 @@ export function InternalNav({ role, current }: { role: CallRole; current: Intern
     ...(role === "manager" ? [{ id: "team" as const, href: "/internal/team", label: t.navTeam[lang] }] : []),
   ];
   return (
-    <nav aria-label={t.navTeam[lang]} className="mx-auto w-full max-w-[56rem] px-4 pt-6 sm:px-6" data-internal-nav>
+    <nav aria-label={t.navTeam[lang]} className="mx-auto w-full max-w-[56rem] px-4 lg:mx-0 lg:px-0 pt-6 sm:px-6" data-internal-nav>
       <ul className="flex flex-wrap gap-2 text-[0.95rem]">
         {links.map((l) => (
           <li key={l.id}>

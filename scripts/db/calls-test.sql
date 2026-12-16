@@ -214,3 +214,16 @@ select t.check('team: C, taken off, is no longer staff', 'not public.is_internal
 select t.sees('team: C sees nothing any more', 'select * from public.call_leads', 0);
 select t.raises('team: C cannot record', 'select public.record_call(current_setting(''t.c2''), ''busy'')', '42501');
 reset role;
+
+-- The leaderboard (0013): everyone's counts, most calls first ---------------------------------
+set role authenticated;
+do $$ begin perform t.as_user('user_d'); end $$;
+select t.sees('board: D (closer) sees every active member (C was taken off)', 'select * from public.call_leaderboard(current_date - 1)', 2);
+select t.check('board: most calls first',
+  '(select bool_and(calls >= coalesce(next, 0)) from (select calls, lead(calls) over () as next from public.call_leaderboard(current_date - 1)) x)');
+select t.check('board: counts and talk time add up',
+  '(select calls = 3 and won = 1 and meetings = 1 and talk_seconds = 1500 from public.call_leaderboard(current_date - 1) where display_name = ''Deniz'')');
+select t.raises('board: no far-off days', 'select * from public.call_leaderboard(current_date - 1000)', '22023');
+do $$ begin perform t.as_user('user_b'); end $$;
+select t.raises('board: not for outsiders', 'select * from public.call_leaderboard(current_date)', '42501');
+reset role;

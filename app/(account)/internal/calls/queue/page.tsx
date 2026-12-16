@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { CloserQueue } from "@/components/internal/CloserQueue";
-import { InternalNav } from "@/components/internal/InternalNav";
+import { InternalShell } from "@/components/internal/InternalShell";
+import { loadBoard } from "@/lib/internal/calls/boardServer";
 import { closerQueue } from "@/lib/internal/calls/history";
 import { staffContext, teamNames } from "@/lib/internal/calls/staff";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -17,10 +18,10 @@ export default async function QueuePage() {
   if (staff.role === "caller") redirect("/internal/calls");
   const [items, team] = await Promise.all([closerQueue(staff), teamNames(staff)]);
   const names = Object.fromEntries(team.map((m) => [m.user_id, { name: m.display_name, role: m.role }]));
+  const board = await loadBoard(staff);
   return (
-    <>
-      <InternalNav role={staff.role} current="queue" />
+    <InternalShell role={staff.role} current={"queue"} me={staff.user.id} board={board}>
       <CloserQueue items={items} names={names} manager={staff.role === "manager"} />
-    </>
+    </InternalShell>
   );
 }

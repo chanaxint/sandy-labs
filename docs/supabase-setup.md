@@ -21,7 +21,7 @@ says, search the dashboard for the setting's name.
    can be resumed from the dashboard) and has small database and storage quotas. Check
    the current limits on Supabase's pricing page before launch.
 
-## 2. Apply the migrations (0001 → 0012, in order)
+## 2. Apply the migrations (0001 → 0013, in order)
 
 The schema lives in `db/migrations/`:
 
@@ -39,6 +39,7 @@ The schema lives in `db/migrations/`:
 | `0010_order_bot.sql` | The order suggestion bot (beta) |
 | `0011_call_team.sql` | The call team: roles, each caller's own list, handing over to closers, numbers per person |
 | `0012_call_duration.sql` | Minutes talked on each answered call |
+| `0013_call_board.sql` | The call team's leaderboard (`call_leaderboard`) |
 
 Never run `scripts/db/supabase-stubs.sql`, `rls-test.sql`, `launch-test.sql`, `bots-test.sql`
 or `billing-test.sql` on the real
@@ -119,6 +120,12 @@ Dashboard → **Authentication**:
    Keep the wording of the e-mails as you like; only the link changes. If the confirm
    link ever arrives without `?next=` (the redirect URL was not on the list), Supabase
    used the Site URL instead: add the missing redirect URL.
+   - **Magic Link** (sign-in with a code, `codeSignInAction`): the e-mail must show the
+     code, `{{ .Token }}` (for example "Your Sandy Labs code: {{ .Token }}"). The page asks
+     for the code, not a link. Code length: **Authentication → Providers → Email → Email
+     OTP length** (6 is fine; the page takes 6–10 digits). Codes reach only real inboxes
+     once a custom SMTP sender is set (step 4): the built-in sender writes only to the
+     Supabase organisation's own members.
 4. **SMTP**: the built-in sender is for testing only (a few e-mails per hour). Before
    launch, set a custom SMTP sender under **Authentication → Emails → SMTP Settings**
    (separate decision: it needs an e-mail provider account).

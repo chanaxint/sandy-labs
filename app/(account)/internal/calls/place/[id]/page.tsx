@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlaceView } from "@/components/internal/CloserQueue";
-import { InternalNav } from "@/components/internal/InternalNav";
+import { InternalShell } from "@/components/internal/InternalShell";
+import { loadBoard } from "@/lib/internal/calls/boardServer";
 import { placeHistory } from "@/lib/internal/calls/history";
 import { staffContext, teamNames } from "@/lib/internal/calls/staff";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -19,10 +20,10 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
   if (!item) notFound();
   const names = Object.fromEntries(team.map((m) => [m.user_id, { name: m.display_name, role: m.role }]));
   const closers = team.filter((m) => m.active && m.role === "closer").map(({ user_id, display_name }) => ({ user_id, display_name }));
+  const board = await loadBoard(staff);
   return (
-    <>
-      <InternalNav role={staff.role} current={staff.role === "caller" ? "list" : "queue"} />
+    <InternalShell role={staff.role} current={staff.role === "caller" ? "list" : "queue"} me={staff.user.id} board={board}>
       <PlaceView item={item} names={names} role={staff.role} closers={closers} />
-    </>
+    </InternalShell>
   );
 }

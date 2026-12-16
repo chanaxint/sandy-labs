@@ -1,3 +1,4 @@
+import { boardFrom } from "../../lib/internal/calls/board";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -96,4 +97,14 @@ test("each person's numbers: calls, reached, handed over, sales, the two rates",
   expect(stats.map((p) => p.role)).toEqual(["caller", "closer", "manager"]);
   expect(rate(ayse.interested, ayse.calls)).toBe(25);
   expect(rate(0, 0)).toBeNull();
+});
+
+test("the leaderboard's days: today and this week's Monday, Istanbul time", () => {
+  // Wednesday 16 December 2026, 23:30 UTC is already Thursday 17th in Istanbul.
+  const late = new Date("2026-12-16T23:30:00Z");
+  expect(boardFrom("today", late)).toBe("2026-12-17");
+  expect(boardFrom("week", late)).toBe("2026-12-14");
+  // A Monday is its own week's start; a Sunday belongs to the week before.
+  expect(boardFrom("week", new Date("2026-12-14T08:00:00Z"))).toBe("2026-12-14");
+  expect(boardFrom("week", new Date("2026-12-20T08:00:00Z"))).toBe("2026-12-14");
 });

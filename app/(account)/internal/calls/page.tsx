@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { CallList } from "@/components/internal/CallList";
-import { InternalNav } from "@/components/internal/InternalNav";
+import { InternalShell } from "@/components/internal/InternalShell";
+import { loadBoard } from "@/lib/internal/calls/boardServer";
 import { staffContext, teamNames } from "@/lib/internal/calls/staff";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -18,10 +19,10 @@ export default async function CallsPage() {
   if (!staff) notFound();
   if (staff.role === "closer") redirect("/internal/calls/queue");
   const closers = (await teamNames(staff)).filter((m) => m.active && m.role === "closer").map(({ user_id, display_name }) => ({ user_id, display_name }));
+  const board = await loadBoard(staff);
   return (
-    <>
-      <InternalNav role={staff.role} current="list" />
+    <InternalShell role={staff.role} current={"list"} me={staff.user.id} board={board}>
       <CallList closers={closers} />
-    </>
+    </InternalShell>
   );
 }

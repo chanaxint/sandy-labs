@@ -13,6 +13,16 @@ Built December 2026 at the owner's brief; the team (migration 0011) the same mon
 | Cold caller | List, Numbers (their own) | Their own 35 new places a day (`ENGINE_CALLS_PER_DAY`), nobody else has any of them that day, plus their call-backs due today first. Outcomes: no answer, busy, call back (a date), interested → a closer with a note, no (a reason), don't call again. |
 | Closer | Closer queue, Numbers (their own) | The places handed to them, meetings first by date, each with who handed it over and every call and note so far. Names and numbers are fetched only when they press the button (each place counts). Outcomes: no answer, busy, call back, meeting set (a date, then the discovery notes), customer, lost (a reason), don't call again. |
 
+- **The leaderboard** (migration 0013, `call_leaderboard`, `components/internal/InternalShell.tsx`):
+  on every call-team page the left column ranks everyone on the team by calls, most first,
+  today or this week (Monday, Istanbul time), with reached, handed over (a closer: sales) and
+  talk time; on phones it folds into one line ("2nd of 5 · 27 calls") that opens. Counts only:
+  who called which place stays visible by role. Over each list, "Your day": their own calls,
+  reached, handed over or sales, talk time and what is left on the list. Both refresh every
+  minute and after each saved call.
+- **Signing in**: with e-mail and password, or with a code sent by e-mail ("E-mail code",
+  existing accounts only; needs the custom SMTP sender and the Magic Link template showing
+  `{{ .Token }}`, docs/supabase-setup.md).
 - **How long they talked** (migration 0012, `call_logs.talk_seconds`): every outcome where
   someone answered asks "How many minutes did you talk?"; the page suggests it from the time
   since "Call" was pressed (it can't see the call itself) and the caller corrects it; no answer
