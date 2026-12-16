@@ -69,3 +69,30 @@ test("the CSV is safe in Excel", () => {
   const [, line] = csv.split("\r\n");
   expect(line).toBe('2026-12-14;ChIJ_place_0001;Konya;no;"\'=HYPERLINK(""x"")";;"a;b"');
 });
+
+test("each person's numbers: calls, reached, handed over, sales, the two rates", async () => {
+  const { personStats, rate } = await import("../../lib/internal/calls/team");
+  const team = [
+    { user_id: "c1", display_name: "Ayşe", role: "caller" as const, active: true },
+    { user_id: "d1", display_name: "Deniz", role: "closer" as const, active: true },
+    { user_id: "m1", display_name: "Yönetici", role: "manager" as const, active: true },
+  ];
+  const at = "2026-12-14T09:00:00Z";
+  const logs = [
+    { called_at: at, outcome: "no_answer" as const, created_by: "c1", closer_id: null },
+    { called_at: at, outcome: "no" as const, created_by: "c1", closer_id: null },
+    { called_at: at, outcome: "interested" as const, created_by: "c1", closer_id: "d1" },
+    { called_at: at, outcome: "callback" as const, created_by: "c1", closer_id: null },
+    { called_at: at, outcome: "meeting_set" as const, created_by: "d1", closer_id: null },
+    { called_at: at, outcome: "customer" as const, created_by: "d1", closer_id: null },
+    { called_at: "2026-12-01T09:00:00Z", outcome: "busy" as const, created_by: "c1", closer_id: null },
+  ];
+  const stats = personStats(logs, team, "2026-12-14");
+  const ayse = stats.find((p) => p.name === "Ayşe")!;
+  const deniz = stats.find((p) => p.name === "Deniz")!;
+  expect(ayse).toMatchObject({ calls: 4, reached: 3, interested: 1, callbacks: 1 });
+  expect(deniz).toMatchObject({ received: 1, calls: 2, meetings: 1, won: 1 });
+  expect(stats.map((p) => p.role)).toEqual(["caller", "closer", "manager"]);
+  expect(rate(ayse.interested, ayse.calls)).toBe(25);
+  expect(rate(0, 0)).toBeNull();
+});

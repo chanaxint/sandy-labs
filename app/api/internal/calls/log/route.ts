@@ -6,18 +6,23 @@ import { staffContext } from "@/lib/internal/calls/staff";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 /**
- * One call's outcome (record_call, migration 0009: the log and the place's status together;
- * "don't call again" is for good). Staff only.
+ * One call's outcome (record_call, migrations 0009 and 0011: the log and the place's status
+ * together, with who made it). The database decides what each role may record and which places
+ * are theirs; "don't call again" is for good. Team members only.
  */
 const body = z
   .object({
     place_id: z.string().regex(/^[A-Za-z0-9_-]{10,400}$/),
-    outcome: z.enum(["no_answer", "busy", "meeting_set", "no", "do_not_call", "customer"]),
+    outcome: z.enum(["no_answer", "busy", "meeting_set", "no", "do_not_call", "customer", "interested", "callback", "lost"]),
     no_reason: z.string().trim().max(200).optional(),
     next_step: z.string().trim().max(500).optional(),
     notes: z.string().trim().max(2000).optional(),
+    closer_id: z.uuid().optional(),
+    when: z.iso.datetime({ offset: true }).optional(),
   })
-  .refine((b) => b.outcome !== "no" || (b.no_reason ?? "").length >= 2, { path: ["no_reason"] });
+  .refine((b) => !["no", "lost"].includes(b.outcome) || (b.no_reason ?? "").length >= 2, { path: ["no_reason"] })
+  .refine((b) => b.outcome !== "interested" || Boolean(b.closer_id), { path: ["closer_id"] })
+  .refine((b) => !["callback", "meeting_set"].includes(b.outcome) || Boolean(b.when), { path: ["when"] });
 
 export const POST = guarded(async (request: NextRequest) => {
   if (!isSupabaseConfigured()) return fail("not_configured");
@@ -34,7 +39,9 @@ export const POST = guarded(async (request: NextRequest) => {
     p_no_reason: b.no_reason || null,
     p_next_step: b.next_step || null,
     p_notes: b.notes || null,
+    p_closer: b.closer_id ?? null,
+    p_when: b.when ?? null,
   });
-  if (error) return fail("invalid");
+  if (error) return fail(error.code === "42501" ? "forbidden" : "invalid");
   return NextResponse.json({ status: data });
 });

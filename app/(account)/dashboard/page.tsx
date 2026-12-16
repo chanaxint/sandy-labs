@@ -12,6 +12,7 @@ import { servicesWithAccess } from "@/lib/data/access";
 import { sessionContext } from "@/lib/data/context";
 import { workspaceSignals } from "@/lib/data/views";
 import { getMyWorkspaces } from "@/lib/data/workspaces";
+import { staffContext } from "@/lib/internal/calls/staff";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = { title: "Your brands · Sandy Labs" };
@@ -21,7 +22,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   if (!isSupabaseConfigured()) return <NotConnected />;
   const session = await sessionContext();
   if (!session) redirect("/auth/sign-in?next=/dashboard");
-  const workspaces = (await getMyWorkspaces()) ?? [];
+  const [mine, staff] = await Promise.all([getMyWorkspaces(), staffContext()]);
+  const workspaces = mine ?? [];
+  // The call team (docs/call-list.md): callers and closers with no brand of their own go straight to their list.
+  if (staff && staff.role !== "manager" && workspaces.length === 0) redirect("/internal/calls");
   // Only ids of workspaces the visitor is a member of (and RLS again in the query).
   const signals = await workspaceSignals(
     session.supabase,
@@ -32,6 +36,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
   return (
     <div className="mx-auto w-full max-w-[80rem] px-4 py-[clamp(3.5rem,8vw,6.5rem)] sm:px-6 md:px-10">
+      {staff ? (
+        <p className="mb-8">
+          <Link href="/internal/calls" className="text-link" data-to-calls>
+            <T c={{ en: "Open the call list", tr: "Arama listesini aç" }} />
+          </Link>
+        </p>
+      ) : null}
       <header className="grid gap-6 md:grid-cols-12 md:items-end">
         <div className="md:col-span-8">
           <p className="eyebrow">

@@ -249,10 +249,11 @@ export type BillingCheckoutRow = {
   updated_at: string;
 };
 
-// The daily call list (0009, docs/call-list.md): owner-only, place IDs and our own notes only.
-export type CallLeadStatus = "new" | "called" | "meeting" | "customer" | "closed" | "no_phone" | "refused";
-export type CallOutcome = "no_answer" | "busy" | "meeting_set" | "no" | "do_not_call" | "customer";
-export type InternalStaffRow = { user_id: string; added_at: string };
+// The daily call list (0009, the team in 0011; docs/call-list.md): place IDs and our own notes only.
+export type CallLeadStatus = "new" | "called" | "callback" | "interested" | "meeting" | "customer" | "lost" | "closed" | "no_phone" | "refused";
+export type CallOutcome = "no_answer" | "busy" | "meeting_set" | "no" | "do_not_call" | "customer" | "interested" | "callback" | "lost";
+export type CallRole = "manager" | "caller" | "closer";
+export type InternalStaffRow = { user_id: string; added_at: string; role: CallRole; display_name: string | null; active: boolean };
 export type CallLeadRow = {
   place_id: string;
   province: string;
@@ -260,6 +261,10 @@ export type CallLeadRow = {
   found_at: string;
   status: CallLeadStatus;
   last_called_at: string | null;
+  owner_id: string | null;
+  closer_id: string | null;
+  callback_at: string | null;
+  handed_at: string | null;
 };
 export type CallLogRow = {
   id: number;
@@ -270,6 +275,9 @@ export type CallLogRow = {
   next_step: string | null;
   notes: string | null;
   created_by: string | null;
+  role: CallRole | null;
+  closer_id: string | null;
+  callback_at: string | null;
 };
 export type CallDiscoveryNoteRow = {
   id: number;
@@ -286,8 +294,8 @@ export type CallDiscoveryNoteRow = {
 };
 export type PlacesApiUsageRow = { month: string; details_count: number };
 export type CallScanProgressRow = { province: string; category: string; last_scanned_at: string | null; found: number; page_token: string | null };
-export type CallDayRow = { day: string; picked_at: string; details_fetches: number };
-export type CallDayListRow = { day: string; place_id: string; position: number };
+export type CallDayRow = { day: string; user_id: string; picked_at: string; details_fetches: number };
+export type CallDayListRow = { day: string; user_id: string; place_id: string; position: number };
 
 export type Database = {
   public: {
@@ -319,8 +327,8 @@ export type Database = {
       call_discovery_notes: Table<CallDiscoveryNoteRow, "place_id">;
       places_api_usage: Table<PlacesApiUsageRow, "month">;
       call_scan_progress: Table<CallScanProgressRow, "province" | "category">;
-      call_days: Table<CallDayRow, "day">;
-      call_day_list: Table<CallDayListRow, "day" | "place_id" | "position">;
+      call_days: Table<CallDayRow, "day" | "user_id">;
+      call_day_list: Table<CallDayListRow, "day" | "user_id" | "place_id" | "position">;
     };
     Views: Record<string, never>;
     Functions: {
@@ -387,12 +395,29 @@ export type Database = {
       };
       sync_bot_subscription: { Args: { p_ref: string; p_status: Exclude<BotSubscriptionStatus, "trialing">; p_period_end: string | null }; Returns: boolean };
       confirm_bot_engine: { Args: { p_install: string; p_revision: number; p_status: "testing" | "live" | "paused"; p_note?: string | null }; Returns: boolean };
-      /** 0009: staff only; the log and the place's status together ("refused" is for good). */
+      /** 0009/0011: active team members only; the log and the place's status together ("refused" is for good). */
       is_internal_staff: { Args: Record<string, never>; Returns: boolean };
+      call_role: { Args: Record<string, never>; Returns: CallRole | null };
       record_call: {
-        Args: { p_place: string; p_outcome: CallOutcome; p_no_reason?: string | null; p_next_step?: string | null; p_notes?: string | null };
+        Args: {
+          p_place: string;
+          p_outcome: CallOutcome;
+          p_no_reason?: string | null;
+          p_next_step?: string | null;
+          p_notes?: string | null;
+          p_closer?: string | null;
+          p_when?: string | null;
+        };
         Returns: CallLeadStatus;
       };
+      /** 0011: the manager's view of the team (with e-mails). */
+      call_team: {
+        Args: Record<string, never>;
+        Returns: { user_id: string; email: string; display_name: string | null; role: CallRole; active: boolean; added_at: string }[];
+      };
+      call_team_names: { Args: Record<string, never>; Returns: { user_id: string; display_name: string; role: CallRole; active: boolean }[] };
+      add_call_member: { Args: { p_email: string; p_role: CallRole; p_name?: string | null }; Returns: "added" | "no_account" };
+      set_call_member: { Args: { p_user: string; p_role?: CallRole | null; p_name?: string | null; p_active?: boolean | null }; Returns: null };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

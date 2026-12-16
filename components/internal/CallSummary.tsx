@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { CallLeadStatus } from "@/lib/db/types";
 import { callsCopy as c, statusLabels } from "@/lib/internal/calls/copy";
 import type { Week } from "@/lib/internal/calls/summary";
@@ -29,24 +28,19 @@ export function CallSummary({
     [c.customers[lang], w.customers],
   ];
   return (
-    <div className="mx-auto w-full max-w-[56rem] px-4 pt-8 pb-16 sm:px-6 sm:pt-12" data-call-summary>
+    <div className="mx-auto w-full max-w-[56rem] px-4 pt-10 pb-16 sm:px-6" data-call-summary>
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[clamp(1.6rem,6vw,2.2rem)] leading-tight font-medium">{c.summaryTitle[lang]}</h1>
-        <div className="flex flex-wrap gap-4 text-[0.95rem]">
-          <Link href="/internal/calls" className="text-link">
-            {c.toList[lang]}
-          </Link>
-          <a href="/api/internal/calls/export" className="text-link" download>
-            {c.csv[lang]}
-          </a>
-        </div>
+        <h2 className="text-[clamp(1.3rem,4.5vw,1.7rem)] leading-tight font-medium">{c.summaryTitle[lang]}</h2>
+        <a href="/api/internal/calls/export" className="text-link text-[0.95rem]" download>
+          {c.csv[lang]}
+        </a>
       </header>
 
       {weeks.length === 0 ? <p className="mt-8 text-stone">{c.noCalls[lang]}</p> : null}
       <ol className="mt-8 grid gap-4">
         {weeks.map((w) => (
           <li key={w.start} className="rounded-2xl border border-line bg-cream p-5" data-week={w.start}>
-            <h2 className="text-[1.1rem] font-medium">{c.week[lang].replace("{d}", date(w.start))}</h2>
+            <h3 className="text-[1.1rem] font-medium">{c.week[lang].replace("{d}", date(w.start))}</h3>
             <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {figures(w).map(([k, v]) => (
                 <div key={k} className="rounded-xl bg-white/60 px-4 py-3">
@@ -55,7 +49,7 @@ export function CallSummary({
                 </div>
               ))}
             </dl>
-            <h3 className="mt-5 text-[0.95rem] font-medium">{c.topReasons[lang]}</h3>
+            <h4 className="mt-5 text-[0.95rem] font-medium">{c.topReasons[lang]}</h4>
             {w.reasons.length ? (
               <ol className="mt-2 grid gap-1 text-[0.95rem]">
                 {w.reasons.map((r) => (
@@ -73,7 +67,7 @@ export function CallSummary({
       </ol>
 
       <section className="mt-10 grid gap-3">
-        <h2 className="text-[1.1rem] font-medium">{c.pipeline[lang]}</h2>
+        <h3 className="text-[1.1rem] font-medium">{c.pipeline[lang]}</h3>
         <ul className="flex flex-wrap gap-2 text-[0.92rem]">
           {(Object.keys(statusLabels) as CallLeadStatus[]).map((s) => (
             <li key={s} className="rounded-full border border-line px-3.5 py-1.5">
@@ -83,7 +77,7 @@ export function CallSummary({
         </ul>
         <p className="text-[0.92rem] text-stone">
           {c.searches[lang].replace("{done}", String(searchesDone)).replace("{all}", String(allSearches))}
-          {usage ? ` · ${c.quota[lang].replace("{used}", String(usage.details_count)).replace("{cap}", "950")} (${usage.month})` : ""}
+          {usage ? ` · ${c.quotaUsed[lang].replace("{used}", String(usage.details_count))} (${usage.month})` : ""}
         </p>
       </section>
     </div>

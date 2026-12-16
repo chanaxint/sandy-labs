@@ -21,7 +21,7 @@ says, search the dashboard for the setting's name.
    can be resumed from the dashboard) and has small database and storage quotas. Check
    the current limits on Supabase's pricing page before launch.
 
-## 2. Apply the migrations (0001 → 0008, in order)
+## 2. Apply the migrations (0001 → 0011, in order)
 
 The schema lives in `db/migrations/`:
 
@@ -35,6 +35,9 @@ The schema lives in `db/migrations/`:
 | `0006_billing.sql` | Bot subscriptions with iyzico: the free trial, checkouts, `record_bot_subscription`, `sync_bot_subscription` (docs/billing-iyzico.md) |
 | `0007_trial_reminder.sql` | The trial-ending e-mail, once per trial: `claim_trial_reminder`, `release_trial_reminder` |
 | `0008_brand_bots.sql` | Four more bots (website, emails, content, creatives) and results up to 1 MB |
+| `0009_call_list.sql` | The internal daily call list (place IDs only; docs/call-list.md) |
+| `0010_order_bot.sql` | The order suggestion bot (beta) |
+| `0011_call_team.sql` | The call team: roles, each caller's own list, handing over to closers, numbers per person |
 
 Never run `scripts/db/supabase-stubs.sql`, `rls-test.sql`, `launch-test.sql`, `bots-test.sql`
 or `billing-test.sql` on the real

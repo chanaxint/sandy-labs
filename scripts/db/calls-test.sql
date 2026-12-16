@@ -1,4 +1,4 @@
--- Tests for db/migrations/0009_call_list.sql (run by scripts/db/test-rls.sh after the billing
+-- Tests for db/migrations/0009_call_list.sql and 0011_call_team.sql (run by scripts/db/test-rls.sh after the billing
 -- tests, in the same database: users A/B and the `t` helpers are there). Every check prints
 -- "PASS: ..."; the first failure stops psql with a non-zero exit.
 
@@ -7,8 +7,8 @@
 set client_min_messages = notice;
 reset role;
 
--- A is staff (added by hand, as the doc says); B is a signed-in customer.
-insert into public.internal_staff (user_id) values (t.id('user_a'));
+-- A is the manager (added by hand, as the doc says); B is a signed-in customer.
+insert into public.internal_staff (user_id, role) values (t.id('user_a'), 'manager');
 
 -- The engine (service role) finds places and picks a day -------------------------------------------
 set role service_role;
@@ -27,16 +27,16 @@ select t.raises('leads: no name, address or phone can be kept', 'insert into pub
 do $$
 declare got text[];
 begin
-  select array_agg(place_id order by position) into got from public.pick_call_day('2026-12-14', 3);
+  select array_agg(place_id order by position) into got from public.pick_call_day('2026-12-14', t.id('user_a'), 3);
   -- The first of each province before the second of any.
   if got <> array['ChIJ_konya_000001', 'ChIJ_izmir_000001', 'ChIJ_bursa_000001'] then
     raise exception 'FAIL: picked %', got;
   end if;
   perform t.pass('pick: spread over the provinces, oldest first');
-  select array_agg(place_id order by position) into got from public.pick_call_day('2026-12-14', 30);
+  select array_agg(place_id order by position) into got from public.pick_call_day('2026-12-14', t.id('user_a'), 30);
   if cardinality(got) <> 3 then raise exception 'FAIL: a second pick changed the day: %', got; end if;
   perform t.pass('pick: the day is picked once, later calls return it');
-  select array_agg(place_id order by position) into got from public.extend_call_day('2026-12-14', 1);
+  select array_agg(place_id order by position) into got from public.extend_call_day('2026-12-14', t.id('user_a'), 1);
   if got <> array['ChIJ_konya_000002'] then raise exception 'FAIL: extended with %', got; end if;
   perform t.check('extend: added after the others', '(select position from public.call_day_list where place_id = ''ChIJ_konya_000002'') = 4');
 end $$;
@@ -63,7 +63,7 @@ select t.raises('B cannot record a call', 'select public.record_call(''ChIJ_kony
 select t.denied('B cannot add a discovery note', 'insert into public.call_discovery_notes (place_id, last_problem) values (''ChIJ_konya_000001'', ''x'')');
 select t.raises('B cannot make himself staff', format('insert into public.internal_staff (user_id) values (%L)', t.id('user_b')), '42501');
 select t.raises('B cannot take quota', 'select public.take_places_details(''2026-12'', 999)', '42501');
-select t.raises('B cannot pick a day', 'select * from public.pick_call_day(''2026-12-15'', 5)', '42501');
+select t.raises('B cannot pick a day', 'select * from public.pick_call_day(''2026-12-15'', t.id(''user_b''), 5)', '42501');
 
 do $$ begin perform t.as_user(null); end $$;
 set role anon;
@@ -83,7 +83,7 @@ select t.denied('A cannot touch the quota', 'update public.places_api_usage set 
 do $$
 begin
   if public.record_call('ChIJ_konya_000001', 'no_answer') <> 'called' then raise exception 'FAIL: no answer'; end if;
-  if public.record_call('ChIJ_izmir_000001', 'meeting_set', null, 'Demo Thursday 10:00') <> 'meeting' then raise exception 'FAIL: meeting'; end if;
+  if public.record_call('ChIJ_izmir_000001', 'meeting_set', null, 'Demo Thursday 10:00', null, null, now() + interval '2 day') <> 'meeting' then raise exception 'FAIL: meeting'; end if;
   if public.record_call('ChIJ_bursa_000001', 'do_not_call') <> 'refused' then raise exception 'FAIL: refused'; end if;
   -- Refused is for good: a later outcome doesn't bring it back.
   if public.record_call('ChIJ_bursa_000001', 'customer') <> 'refused' then raise exception 'FAIL: refused came back'; end if;
@@ -106,8 +106,108 @@ set role service_role;
 do $$
 declare got text[];
 begin
-  select array_agg(place_id) into got from public.pick_call_day('2026-12-15', 50);
+  select array_agg(place_id) into got from public.pick_call_day('2026-12-15', t.id('user_a'), 50);
   if got <> array['ChIJ_konya_000003'] then raise exception 'FAIL: the next day picked %', got; end if;
   perform t.pass('pick: only places still new (called, meeting and refused ones are not picked)');
 end $$;
+reset role;
+
+-- The team (0011): A manages, C calls, D closes; B is not on the team ------------------------------
+set role authenticated;
+do $$ begin perform t.as_user('user_a'); end $$;
+select t.check('team: A is the manager', 'public.call_role() = ''manager''');
+select t.check('team: an e-mail with no account is reported', 'public.add_call_member(''nobody@example.test'', ''caller'') = ''no_account''');
+select t.check('team: A adds C as a caller', 'public.add_call_member(''C@example.test'', ''caller'', ''Cem'') = ''added''');
+select t.check('team: A adds D as a closer', 'public.add_call_member(''d@example.test'', ''closer'', ''Deniz'') = ''added''');
+select t.raises('team: a bad role is refused', 'select public.add_call_member(''d@example.test'', ''boss'')', '22023');
+select t.raises('team: the manager cannot take themselves off', format('select public.set_call_member(%L, null, null, false)', t.id('user_a')), '22023');
+select t.sees('team: the manager sees the team with e-mails', 'select * from public.call_team()', 3);
+
+do $$ begin perform t.as_user('user_c'); end $$;
+select t.check('team: C is a caller', 'public.call_role() = ''caller''');
+select t.raises('team: a caller cannot see the e-mails', 'select * from public.call_team()', '42501');
+select t.raises('team: a caller cannot add people', 'select public.add_call_member(''b@example.test'', ''manager'')', '42501');
+select t.raises('team: a caller cannot change roles', format('select public.set_call_member(%L, ''manager'')', t.id('user_c')), '42501');
+select t.sees('team: everyone sees the names', 'select * from public.call_team_names()', 3);
+select t.sees('team: C sees only their own staff row', 'select * from public.internal_staff', 1);
+select t.sees('team: C sees no place yet', 'select * from public.call_leads', 0);
+
+do $$ begin perform t.as_user('user_b'); end $$;
+select t.raises('team: B (not on the team) sees no names', 'select * from public.call_team_names()', '42501');
+
+-- Each caller's own list: nobody gets a place someone else has that day ---------------------------
+reset role;
+set role service_role;
+insert into public.call_leads (place_id, province, category, found_at) values
+  ('ChIJ_adana_000001', 'Adana', 'ambalaj toptancısı', now() - interval '1 hour'),
+  ('ChIJ_adana_000002', 'Adana', 'ambalaj toptancısı', now() - interval '30 minutes'),
+  ('ChIJ_mersin_00001', 'Mersin', 'ambalaj toptancısı', now());
+do $$
+declare got_c text[]; got_a text[];
+begin
+  select array_agg(place_id order by position) into got_c from public.pick_call_day('2026-12-16', t.id('user_c'), 2);
+  select array_agg(place_id order by position) into got_a from public.pick_call_day('2026-12-16', t.id('user_a'), 5);
+  if cardinality(got_c) <> 2 or got_c && got_a then raise exception 'FAIL: C % and A % share places', got_c, got_a; end if;
+  if cardinality(got_c) + cardinality(got_a) <> 4 then raise exception 'FAIL: % + % places picked', got_c, got_a; end if;
+  perform t.pass('lists: each person their own, no place on two lists the same day');
+  select array_agg(place_id) into got_c from public.pick_call_day('2026-12-16', t.id('user_c'), 2);
+  if cardinality(got_c) <> 2 then raise exception 'FAIL: C''s day changed'; end if;
+  perform t.check('lists: a closer is a member, so the engine knows their role', format('public.call_member_role(%L) = ''closer''', t.id('user_d')));
+  perform t.check('lists: B is not', format('public.call_member_role(%L) is null', t.id('user_b')));
+end $$;
+select t.raises('lists: someone off the team gets no list', format('select * from public.pick_call_day(''2026-12-16'', %L, 5)', t.id('user_b')), '42501');
+
+-- A caller hands an interested place to a closer ---------------------------------------------------
+set role authenticated;
+do $$ begin perform t.as_user('user_c'); end $$;
+select t.sees('C sees the places on their list', 'select * from public.call_leads', 2);
+do $$
+declare mine text[]; other text;
+begin
+  select array_agg(place_id order by position) into mine from public.call_day_list where day = '2026-12-16';
+  select place_id into other from public.call_leads l where l.status = 'new' and l.place_id <> all (mine) limit 1;
+  perform set_config('t.c1', mine[1], false);
+  perform set_config('t.c2', mine[2], false);
+end $$;
+select t.raises('handoff: a closer must be picked', 'select public.record_call(current_setting(''t.c1''), ''interested'')', '22023');
+select t.raises('handoff: only to a closer', format('select public.record_call(current_setting(''t.c1''), ''interested'', null, null, null, %L)', t.id('user_b')), '22023');
+select t.raises('handoff: a caller cannot set the meeting', 'select public.record_call(current_setting(''t.c1''), ''meeting_set'', null, null, null, null, now() + interval ''1 day'')', '42501');
+select t.raises('callback: needs a date', 'select public.record_call(current_setting(''t.c2''), ''callback'')', '22023');
+select t.raises('calls: a place not on C''s list is not C''s', 'select public.record_call(''ChIJ_konya_000001'', ''busy'')', '42501');
+select t.check('handoff: C hands the first place to D',
+  format('public.record_call(current_setting(''t.c1''), ''interested'', null, null, ''Excel ile sipariş veriyor'', %L) = ''interested''', t.id('user_d')));
+select t.check('callback: C will call the second again tomorrow',
+  'public.record_call(current_setting(''t.c2''), ''callback'', null, null, null, null, now() + interval ''1 day'') = ''callback''');
+select t.raises('handoff: once handed over, it is the closer''s', 'select public.record_call(current_setting(''t.c1''), ''no_answer'')', '42501');
+select t.check('logs: each call carries who and in which role',
+  format('(select count(*) = 2 and bool_and(created_by = %L and role = ''caller'') from public.call_logs where created_by = %L)', t.id('user_c'), t.id('user_c')));
+
+reset role;
+set role service_role;
+select t.check('callback: due the next day, on C''s list then', format(
+  '(select count(*) from public.due_callbacks(%L, (now() + interval ''1 day'')::date)) = 1', t.id('user_c')));
+select t.check('callback: not due today', format(
+  '(select count(*) from public.due_callbacks(%L, (now() - interval ''1 day'')::date)) = 0', t.id('user_c')));
+select t.check('details: D may see the handed place only', format(
+  '(select count(*) from public.visible_call_places(%L, array[current_setting(''t.c1''), current_setting(''t.c2''), ''ChIJ_konya_000001''])) = 1', t.id('user_d')));
+
+set role authenticated;
+do $$ begin perform t.as_user('user_d'); end $$;
+select t.sees('D (closer) sees the place handed to them, with C''s note', 'select * from public.call_logs where notes = ''Excel ile sipariş veriyor''', 1);
+select t.sees('D sees no other place', 'select * from public.call_leads', 1);
+select t.raises('closer: cannot hand over', format('select public.record_call(current_setting(''t.c1''), ''interested'', null, null, null, %L)', t.id('user_d')), '42501');
+select t.check('closer: D sets the meeting', 'public.record_call(current_setting(''t.c1''), ''meeting_set'', null, null, null, null, now() + interval ''3 day'') = ''meeting''');
+select t.check('closer: no answer keeps it a meeting', 'public.record_call(current_setting(''t.c1''), ''no_answer'') = ''meeting''');
+select t.raises('closer: a lost deal needs its reason', 'select public.record_call(current_setting(''t.c1''), ''lost'')', '23514');
+select t.check('closer: D wins it', 'public.record_call(current_setting(''t.c1''), ''customer'') = ''customer''');
+select t.sees('D sees no usage', 'select * from public.places_api_usage', 0);
+
+-- Taken off: the history stays, the access goes ---------------------------------------------------
+do $$ begin perform t.as_user('user_a'); end $$;
+select t.allowed('team: the manager takes C off', format('select public.set_call_member(%L, null, null, false)', t.id('user_c')));
+select t.sees('team: the manager still sees C''s calls', format('select * from public.call_logs where created_by = %L', t.id('user_c')), 2);
+do $$ begin perform t.as_user('user_c'); end $$;
+select t.check('team: C, taken off, is no longer staff', 'not public.is_internal_staff()');
+select t.sees('team: C sees nothing any more', 'select * from public.call_leads', 0);
+select t.raises('team: C cannot record', 'select public.record_call(current_setting(''t.c2''), ''busy'')', '42501');
 reset role;

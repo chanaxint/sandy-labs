@@ -7,7 +7,7 @@ import { collectErrors } from "./helpers";
  * the list with made-up places, Google's attribution under it, and one-tap outcomes.
  */
 test("the call list is hidden while accounts aren't connected", async ({ request }) => {
-  for (const path of ["/internal/calls", "/internal/calls/summary"]) {
+  for (const path of ["/internal/calls", "/internal/calls/summary", "/internal/calls/queue", "/internal/calls/place/ChIJ_place_0001", "/internal/team"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
   const today = await request.post("/api/internal/calls/today", { data: {} });
@@ -15,9 +15,11 @@ test("the call list is hidden while accounts aren't connected", async ({ request
   expect(await today.json()).toEqual({ error: "not_configured" });
   expect((await request.post("/api/internal/calls/log", { data: { place_id: "ChIJ_place_0001", outcome: "busy" } })).status()).toBe(503);
   expect((await request.get("/api/internal/calls/export")).status()).toBe(503);
+  expect((await request.post("/api/internal/calls/places", { data: { ids: ["ChIJ_place_0001"] } })).status()).toBe(503);
+  expect((await request.post("/api/internal/team", { data: { email: "a@example.test", role: "caller" } })).status()).toBe(503);
 });
 
-test("the preview: tel links, outcomes, the reason for a no, the discovery notes, Google Maps", async ({ page }) => {
+test("a caller's list: tel links, a call-back, the reason for a no, handing over to a closer, Google Maps", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/studio/calls");
   const first = page.locator('[data-call-row="preview_place_0"]');
@@ -31,15 +33,59 @@ test("the preview: tel links, outcomes, the reason for a no, the discovery notes
   await second.locator("[data-call-no] button[aria-pressed]").first().click();
   await save.click();
   await expect(second).toHaveAttribute("data-saved", "no");
-  // A meeting opens the discovery notes.
-  await first.locator('[data-outcome="meeting_set"]').click();
-  await first.locator("[data-call-meeting] .btn-solid").click();
-  await expect(first.locator("[data-discovery]")).toBeVisible();
+  // The first is a call-back due today; "Interested" hands it to a closer with a note.
+  await expect(first.locator("[data-callback]")).toBeVisible();
+  await expect(first.locator('[data-outcome="meeting_set"]')).toHaveCount(0); // meetings are the closer's
+  await first.locator('[data-outcome="interested"]').click();
+  await expect(first.locator("[data-call-hand] [data-closer]")).toHaveAttribute("aria-pressed", "true");
+  await first.locator("[data-call-hand] textarea").fill("Excel ile sipariş veriyor");
+  await first.locator("[data-call-hand] .btn-solid").click();
+  await expect(first).toHaveAttribute("data-saved", "interested");
+  // "Call back" needs a date.
+  const fourth = page.locator('[data-call-row="preview_place_3"]');
+  await fourth.locator('[data-outcome="callback"]').click();
+  await expect(fourth.locator("[data-call-when] .btn-solid")).toBeDisabled();
+  await fourth.locator("[data-call-when] button[aria-pressed]").first().click();
+  await fourth.locator("[data-call-when] .btn-solid").click();
+  await expect(fourth).toHaveAttribute("data-saved", "callback");
   // "Don't call again" asks once more; then it can't be changed.
   const third = page.locator('[data-call-row="preview_place_2"]');
   await third.locator('[data-outcome="do_not_call"]').click();
   await third.locator("[data-call-refuse] .btn-solid").click();
   await expect(third).toHaveAttribute("data-saved", "do_not_call");
   await expect(third.locator("[data-call-saved] button")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("the closer queue: who handed it over, the history, details on request, the meeting and the notes", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/studio/calls?view=queue");
+  const first = page.locator('[data-call-row="preview_place_0"]');
+  await expect(first.locator("[data-history]")).toContainText("Excel");
+  await expect(first).toContainText("Ayşe");
+  await expect(first.locator("[data-call-tel]")).toBeVisible();
+  await expect(first.locator('[data-outcome="interested"]')).toHaveCount(0);
+  await first.locator('[data-outcome="meeting_set"]').click();
+  await first.locator("[data-call-when] button[aria-pressed]").first().click();
+  await first.locator("[data-call-when] .btn-solid").click();
+  await expect(first.locator("[data-discovery]")).toBeVisible();
+  const second = page.locator('[data-call-row="preview_place_1"]');
+  await second.locator('[data-outcome="lost"]').click();
+  await expect(second.locator("[data-call-no] .btn-solid")).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test("the manager's numbers and team", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/studio/calls?view=summary");
+  await expect(page.locator("[data-internal-nav] a")).toHaveCount(4);
+  await page.locator('[data-period="month"]').click();
+  for (const name of ["Ayşe", "Mert", "Selin", "Deniz"]) await expect(page.locator(`[data-person="${name}"]`).first()).toBeVisible();
+  await expect(page.locator("[data-call-summary]")).toBeVisible();
+  await page.goto("/studio/calls?view=team");
+  await expect(page.locator("[data-member]")).toHaveCount(5);
+  // The manager can't take themselves off or change their own role.
+  await expect(page.locator('[data-member="sahip@ornek.example"] [data-member-toggle]')).toHaveCount(0);
+  await expect(page.locator('[data-member="sahip@ornek.example"] [data-member-role]')).toBeDisabled();
   expect(errors).toEqual([]);
 });

@@ -8,7 +8,7 @@ export const callsCopy = {
   toSummary: { en: "Weekly summary", tr: "Haftalık özet" },
   toList: { en: "Today's list", tr: "Bugünün listesi" },
   loading: { en: "Fetching today's places…", tr: "Bugünün işletmeleri getiriliyor…" },
-  weekend: { en: "No list at the weekend. The next one is picked on Monday at 08:30.", tr: "Hafta sonu liste yok. Sıradaki pazartesi 08:30'da seçilir." },
+  weekend: { en: "No list at the weekend. Your next one is picked when you open this page on Monday.", tr: "Hafta sonu liste yok. Sıradaki listen pazartesi bu sayfayı açınca seçilir." },
   already: {
     en: "Today's list was opened already. Its names and numbers aren't kept, so opening it again fetches the places not called yet once more, and each counts against the month.",
     tr: "Bugünün listesi zaten açıldı. Adlar ve numaralar saklanmadığı için yeniden açmak henüz aranmamış işletmeleri yeniden getirir; her biri aylık sayıdan düşer.",
@@ -16,9 +16,10 @@ export const callsCopy = {
   openAgain: { en: "Open it again", tr: "Yeniden aç" },
   keepOpen: { en: "Keep this page open while you call: closing it means fetching again.", tr: "Arama yaparken bu sayfayı açık tutun: kapatırsanız yeniden getirmek gerekir." },
   quota: { en: "Place Details this month: {used} of {cap}", tr: "Bu ay Place Details: {used} / {cap}" },
+  quotaUsed: { en: "Place Details this month: {used}", tr: "Bu ay Place Details: {used}" },
   stopped: {
-    en: "This month's limit ({cap}) is reached, so the list stopped here. It goes on next month; Google's free 1,000 a month is never passed.",
-    tr: "Bu ayın sınırına ({cap}) gelindi, liste burada durdu. Gelecek ay devam eder; Google'ın aylık ücretsiz 1.000 sorgusu asla aşılmaz.",
+    en: "This month's limit ({cap}) is reached, so the list stopped here. It goes on next month, or when the manager raises the limit on the engine.",
+    tr: "Bu ayın sınırına ({cap}) gelindi, liste burada durdu. Gelecek ay ya da yönetici motordaki sınırı yükseltince devam eder.",
   },
   skipped: { en: "Skipped: {closed} closed, {noPhone} with no phone number (marked, not picked again).", tr: "Atlananlar: {closed} kapalı, {noPhone} telefonsuz (işaretlendi, bir daha seçilmez)." },
   empty: {
@@ -66,20 +67,52 @@ export const callsCopy = {
   csv: { en: "Download the call log (CSV)", tr: "Arama kayıtlarını indir (CSV)" },
 } satisfies Record<string, Localized>;
 
-export const outcomes: { id: CallOutcome; label: Localized; tone: "plain" | "good" | "stop" }[] = [
-  { id: "no_answer", label: { en: "No answer", tr: "Cevap yok" }, tone: "plain" },
-  { id: "busy", label: { en: "Busy", tr: "Meşgul" }, tone: "plain" },
-  { id: "meeting_set", label: { en: "Meeting set", tr: "Görüşme ayarlandı" }, tone: "good" },
-  { id: "no", label: { en: "No", tr: "Hayır" }, tone: "plain" },
-  { id: "do_not_call", label: { en: "Don't call again", tr: "Beni bir daha aramayın" }, tone: "stop" },
-  { id: "customer", label: { en: "Customer", tr: "Müşteri" }, tone: "good" },
+export type OutcomeButton = { id: CallOutcome; label: Localized; tone: "plain" | "good" | "stop" };
+
+/** Every outcome's label (the log, the timeline). */
+export const outcomeLabels: Record<CallOutcome, Localized> = {
+  no_answer: { en: "No answer", tr: "Cevap yok" },
+  busy: { en: "Busy", tr: "Meşgul" },
+  callback: { en: "Call back", tr: "Tekrar ara" },
+  interested: { en: "Interested → closer", tr: "İlgileniyor → closer'a" },
+  meeting_set: { en: "Meeting set", tr: "Görüşme ayarlandı" },
+  no: { en: "No", tr: "Hayır" },
+  lost: { en: "Lost", tr: "Olmadı" },
+  customer: { en: "Customer", tr: "Satış oldu" },
+  do_not_call: { en: "Don't call again", tr: "Beni bir daha aramayın" },
+};
+
+const button = (id: CallOutcome, tone: OutcomeButton["tone"] = "plain"): OutcomeButton => ({ id, label: outcomeLabels[id], tone });
+
+/** A cold caller's buttons (and the manager's on their own list). */
+export const outcomes: OutcomeButton[] = [
+  button("no_answer"),
+  button("busy"),
+  button("callback"),
+  button("interested", "good"),
+  button("no"),
+  button("do_not_call", "stop"),
+];
+
+/** A closer's buttons on a place handed to them. */
+export const closerOutcomes: OutcomeButton[] = [
+  button("no_answer"),
+  button("busy"),
+  button("callback"),
+  button("meeting_set", "good"),
+  button("customer", "good"),
+  button("lost"),
+  button("do_not_call", "stop"),
 ];
 
 export const statusLabels: Record<CallLeadStatus, Localized> = {
   new: { en: "Not called", tr: "Aranmadı" },
   called: { en: "Called", tr: "Arandı" },
+  callback: { en: "Call back", tr: "Tekrar aranacak" },
+  interested: { en: "With a closer", tr: "Closer'da" },
   meeting: { en: "Meeting", tr: "Görüşme" },
   customer: { en: "Customer", tr: "Müşteri" },
+  lost: { en: "Lost", tr: "Olmadı" },
   closed: { en: "Closed", tr: "Kapalı" },
   no_phone: { en: "No phone", tr: "Telefonsuz" },
   refused: { en: "Refused", tr: "Ret" },

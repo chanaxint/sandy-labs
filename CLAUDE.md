@@ -309,7 +309,14 @@ Rules:
   each place's details live and keeps them only in the page (Google forbids storing or pre-fetching them); outcomes
   through `record_call` ("don't call again" is for good), discovery notes, `/internal/calls/summary` (weekly log,
   CSV). Migration `0009_call_list.sql` (RLS: `internal_staff` only, added by hand), tests `scripts/db/calls-test.sql`,
-  unit `tests/unit/calls.spec.ts`, preview `/studio/calls`. Place Details stop at 950 a month (Google's free 1,000).
+  unit `tests/unit/calls.spec.ts`, preview `/studio/calls`. Place Details stop at `ENGINE_CALLS_DETAILS_CAP` a month.
+  The team (owner's brief December 2026; doc "The team", migration `0011_call_team.sql`): `internal_staff` has a role
+  (manager, caller, closer), a name and active; the manager adds people by their sign-up e-mail on `/internal/team`
+  (`TeamManager.tsx`, `/api/internal/team`); each caller gets their own 35 a day plus their call-backs (engine rev 2:
+  token `install` = user id); "interested" hands a place to a closer with a note; the closer queue
+  (`/internal/calls/queue`, `CloserQueue.tsx`, details on request via `/api/internal/calls/places`), a place's history
+  (`/internal/calls/place/<id>`), each person's numbers (`TeamNumbers.tsx`, `lib/internal/calls/team.ts`); RLS by role
+  (`can_see_call_place`), `record_call` checks the role. Preview `/studio/calls?view=queue|summary|team`.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone
   cost ~12 MB instead of ~29 MB; the rest follows the scroll.

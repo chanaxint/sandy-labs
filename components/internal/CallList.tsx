@@ -1,23 +1,36 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CallLeadStatus, CallOutcome } from "@/lib/db/types";
-import { callsCopy as c, discoveryFields, excelAnswers, excelQuestion, noReasons, outcomes, statusLabels } from "@/lib/internal/calls/copy";
+import {
+  callsCopy as c,
+  closerOutcomes,
+  discoveryFields,
+  excelAnswers,
+  excelQuestion,
+  noReasons,
+  outcomeLabels,
+  outcomes,
+  statusLabels,
+  type OutcomeButton,
+} from "@/lib/internal/calls/copy";
+import { teamCopy as t } from "@/lib/internal/calls/team";
 import { siteLabel, telHref, type Today, type TodayRow } from "@/lib/internal/calls/today";
 import { useLang } from "@/lib/i18n/lang";
 
 /**
- * The owner's daily call list (docs/call-list.md), made for a phone. Opening it asks the
- * engine for today's places with their details fetched live from Google; they live only in
- * this page's memory. Each outcome is saved with one tap ("No" asks why, "Meeting set" opens
- * the discovery notes, "Don't call again" asks once more because it is for good).
+ * A cold caller's list for the day (docs/call-list.md), made for a phone. Opening it asks the
+ * engine for their call-backs due today and their own new places, details fetched live from
+ * Google; they live only in this page's memory. Each outcome is saved with one tap ("No" asks
+ * why, "Call back" asks when, "Interested" hands the place to a closer with a note, "Don't
+ * call again" asks once more because it is for good).
  *
  * `preview`: the Studio's look at the page with made-up places, nothing sent anywhere.
  */
-type Load = { state: "loading" } | { state: "ok"; today: Today } | { state: "error"; message: string } | { state: "ask" };
+type Load = { state: "loading" } | { state: "ok"; today: Today } | { state: "error"; code: "engine_closed" | "failed" } | { state: "ask" };
+export type Closer = { user_id: string; display_name: string };
 
-export function CallList({ preview }: { preview?: Today }) {
+export function CallList({ preview, closers }: { preview?: Today; closers: Closer[] }) {
   const { lang } = useLang();
   const [load, setLoad] = useState<Load>(preview ? { state: "ok", today: preview } : { state: "loading" });
   const asked = useRef(false);
@@ -34,7 +47,7 @@ export function CallList({ preview }: { preview?: Today }) {
         });
         const body = (await res.json().catch(() => null)) as (Today & { error?: string }) | null;
         if (!res.ok || !body) {
-          setLoad({ state: "error", message: body?.error === "engine_closed" ? c.notConfigured[lang] : c.failed[lang] });
+          setLoad({ state: "error", code: body?.error === "engine_closed" ? "engine_closed" : "failed" });
           return;
         }
         if (body.reason === "already") {
@@ -43,10 +56,10 @@ export function CallList({ preview }: { preview?: Today }) {
         }
         setLoad({ state: "ok", today: body });
       } catch {
-        setLoad({ state: "error", message: c.failed[lang] });
+        setLoad({ state: "error", code: "failed" });
       }
     },
-    [lang],
+    [],
   );
 
   useEffect(() => {
@@ -56,15 +69,10 @@ export function CallList({ preview }: { preview?: Today }) {
   }, [open, preview]);
 
   return (
-    <div className="mx-auto w-full max-w-[44rem] px-4 pt-8 pb-16 sm:px-6 sm:pt-12" data-call-list>
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[clamp(1.6rem,6vw,2.2rem)] leading-tight font-medium">{c.title[lang]}</h1>
-          {load.state === "ok" ? <p className="mt-1 text-stone">{dayLabel(load.today.day, lang)}</p> : null}
-        </div>
-        <Link href="/internal/calls/summary" className="text-link text-[0.95rem]">
-          {c.toSummary[lang]}
-        </Link>
+    <div className="mx-auto w-full max-w-[44rem] px-4 pt-6 pb-16 sm:px-6 sm:pt-8" data-call-list>
+      <header>
+        <h1 className="text-[clamp(1.6rem,6vw,2.2rem)] leading-tight font-medium">{c.title[lang]}</h1>
+        {load.state === "ok" ? <p className="mt-1 text-stone">{dayLabel(load.today.day, lang)}</p> : null}
       </header>
 
       {load.state === "loading" ? (
@@ -74,7 +82,7 @@ export function CallList({ preview }: { preview?: Today }) {
       ) : null}
       {load.state === "error" ? (
         <p className="mt-8 text-[#9a3b2e]" role="alert" data-call-error>
-          {load.message}
+          {load.code === "engine_closed" ? c.notConfigured[lang] : c.failed[lang]}
         </p>
       ) : null}
       {load.state === "ask" ? (
@@ -85,8 +93,18 @@ export function CallList({ preview }: { preview?: Today }) {
           </button>
         </div>
       ) : null}
-      {load.state === "ok" ? <Day today={load.today} preview={Boolean(preview)} /> : null}
+      {load.state === "ok" ? <Day today={load.today} preview={Boolean(preview)} closers={closers} /> : null}
 
+      <PlacesFooter />
+    </div>
+  );
+}
+
+/** What is kept and Google's attribution, under every page that shows Places data. */
+export function PlacesFooter() {
+  const { lang } = useLang();
+  return (
+    <>
       <footer className="mt-10 grid gap-2 border-t border-line pt-5 text-[0.85rem] text-stone">
         <p>{c.privacy[lang]}</p>
         {/* Google's attribution for Places data shown without a map: the words "Google Maps", unchanged. */}
@@ -97,7 +115,7 @@ export function CallList({ preview }: { preview?: Today }) {
           </span>
         </p>
       </footer>
-    </div>
+    </>
   );
 }
 
@@ -105,7 +123,7 @@ function dayLabel(day: string, lang: "en" | "tr") {
   return new Intl.DateTimeFormat(lang === "tr" ? "tr-TR" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
 }
 
-function Day({ today, preview }: { today: Today; preview: boolean }) {
+function Day({ today, preview, closers }: { today: Today; preview: boolean; closers: Closer[] }) {
   const { lang } = useLang();
   if (!today.ready && today.reason === "weekend") return <p className="mt-8 text-stone">{c.weekend[lang]}</p>;
   const fill = (s: string, v: Record<string, number>) => Object.entries(v).reduce((t, [k, n]) => t.replace(`{${k}}`, String(n)), s);
@@ -127,7 +145,7 @@ function Day({ today, preview }: { today: Today; preview: boolean }) {
       {today.rows.length === 0 ? <p className="mt-8 text-stone">{c.empty[lang]}</p> : null}
       <ol className="mt-6 grid gap-4">
         {today.rows.map((row, i) => (
-          <Row key={row.place_id} row={row} n={i + 1} preview={preview} />
+          <Row key={row.place_id} row={row} n={i + 1} preview={preview} closers={closers} buttons={outcomes} />
         ))}
       </ol>
     </>
@@ -135,8 +153,9 @@ function Day({ today, preview }: { today: Today; preview: boolean }) {
 }
 
 type Saved = { outcome: CallOutcome; status: CallLeadStatus } | null;
+type Extra = { no_reason?: string; next_step?: string; notes?: string; closer_id?: string; when?: string };
 
-async function post(path: string, body: unknown, preview: boolean): Promise<{ ok: boolean; status?: CallLeadStatus }> {
+export async function post(path: string, body: unknown, preview: boolean): Promise<{ ok: boolean; status?: CallLeadStatus }> {
   if (preview) return { ok: true };
   try {
     const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -147,49 +166,87 @@ async function post(path: string, body: unknown, preview: boolean): Promise<{ ok
   }
 }
 
-function Row({ row, n, preview }: { row: TodayRow; n: number; preview: boolean }) {
+const guessStatus: Partial<Record<CallOutcome, CallLeadStatus>> = {
+  do_not_call: "refused",
+  meeting_set: "meeting",
+  customer: "customer",
+  interested: "interested",
+  callback: "callback",
+  lost: "lost",
+};
+
+/**
+ * One place with its outcome buttons: a caller's (`outcomes`) or a closer's (`closerOutcomes`).
+ * `below`: what the closer queue shows under it (who handed it over and their notes).
+ */
+export function Row({
+  row,
+  n,
+  preview,
+  buttons,
+  closers = [],
+  below,
+}: {
+  row: TodayRow;
+  n?: number;
+  preview: boolean;
+  buttons: OutcomeButton[];
+  closers?: Closer[];
+  below?: React.ReactNode;
+}) {
   const { lang } = useLang();
   const [saved, setSaved] = useState<Saved>(null);
-  const [panel, setPanel] = useState<null | "no" | "meeting" | "refuse">(null);
+  const [panel, setPanel] = useState<null | "no" | "lost" | "when" | "meeting" | "hand" | "refuse">(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [notes, setNotes] = useState(false);
-  const calledBefore = row.status !== "new";
+  const closerMode = buttons === closerOutcomes;
+  const calledBefore = !closerMode && row.status !== "new" && row.status !== "callback";
 
-  const record = async (outcome: CallOutcome, extra: { no_reason?: string; next_step?: string; notes?: string } = {}) => {
+  const record = async (outcome: CallOutcome, extra: Extra = {}) => {
     setBusy(true);
     setError(false);
     const got = await post("/api/internal/calls/log", { place_id: row.place_id, outcome, ...extra }, preview);
     setBusy(false);
     if (!got.ok) return setError(true);
-    setSaved({ outcome, status: got.status ?? (outcome === "do_not_call" ? "refused" : outcome === "meeting_set" ? "meeting" : outcome === "customer" ? "customer" : "called") });
+    setSaved({ outcome, status: got.status ?? guessStatus[outcome] ?? (closerMode ? row.status : "called") });
     setPanel(null);
     if (outcome === "meeting_set") setNotes(true);
   };
 
   const tap = (o: CallOutcome) => {
     if (o === "no") return setPanel("no");
+    if (o === "lost") return setPanel("lost");
+    if (o === "callback") return setPanel("when");
     if (o === "meeting_set") return setPanel("meeting");
+    if (o === "interested") return setPanel("hand");
     if (o === "do_not_call") return setPanel("refuse");
     void record(o);
   };
 
-  const label = outcomes.find((o) => o.id === saved?.outcome)?.label[lang];
+  const label = saved ? outcomeLabels[saved.outcome][lang] : null;
   const where = [row.area || row.province, row.category].filter(Boolean).join(" · ");
 
   return (
     <li data-call-row={row.place_id} data-saved={saved?.outcome ?? ""} className={`rounded-2xl border border-line p-4 sm:p-5 ${saved || calledBefore ? "bg-white/40" : "bg-cream"}`}>
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 w-6 shrink-0 text-right text-[0.85rem] text-stone tabular-nums">{n}</span>
+        {n !== undefined ? <span className="mt-0.5 w-6 shrink-0 text-right text-[0.85rem] text-stone tabular-nums">{n}</span> : null}
         <div className="min-w-0 flex-1">
-          <p className="text-[1.12rem] leading-snug font-medium break-words">{row.name ?? (calledBefore ? statusLabels[row.status][lang] : c.noName[lang])}</p>
+          <p className="text-[1.12rem] leading-snug font-medium break-words">
+            {row.name ?? (calledBefore ? statusLabels[row.status][lang] : c.noName[lang])}
+            {!closerMode && row.status === "callback" ? (
+              <span className="ml-2 inline-block rounded-full bg-[#e8d9b8] px-2.5 py-0.5 align-middle text-[0.78rem] font-normal" data-callback>
+                {t.callbackBadge[lang]}
+              </span>
+            ) : null}
+          </p>
           <p className="mt-0.5 text-[0.9rem] text-stone">{where}</p>
           {row.address ? <p className="mt-0.5 text-[0.85rem] break-words text-stone/90">{row.address}</p> : null}
         </div>
       </div>
 
       {row.phone || row.website ? (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 pl-9">
+        <div className={`mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 ${n !== undefined ? "pl-9" : ""}`}>
           {row.phone ? (
             <a href={telHref(row.phone)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-[1rem] font-medium text-cream tabular-nums" data-call-tel>
               {c.call[lang]} {row.phone}
@@ -203,14 +260,16 @@ function Row({ row, n, preview }: { row: TodayRow; n: number; preview: boolean }
         </div>
       ) : null}
 
-      <div className="mt-4 pl-9">
+      {below ? <div className={`mt-3 ${n !== undefined ? "pl-9" : ""}`}>{below}</div> : null}
+
+      <div className={`mt-4 ${n !== undefined ? "pl-9" : ""}`}>
         {saved ? (
           <div className="flex flex-wrap items-center gap-3 text-[0.95rem]" data-call-saved>
             <span className="rounded-full bg-ink/8 px-3 py-1">
               {c.done[lang]}: {label}
             </span>
             {saved.status === "refused" ? <span className="text-stone">{c.refusedNote[lang]}</span> : null}
-            {saved.status !== "refused" ? (
+            {saved.status !== "refused" && saved.status !== "interested" ? (
               <button type="button" className="text-link" onClick={() => setSaved(null)}>
                 {c.change[lang]}
               </button>
@@ -222,7 +281,7 @@ function Row({ row, n, preview }: { row: TodayRow; n: number; preview: boolean }
           </div>
         ) : panel === null ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label={c.title[lang]}>
-            {outcomes.map((o) => (
+            {buttons.map((o) => (
               <button
                 key={o.id}
                 type="button"
@@ -237,16 +296,18 @@ function Row({ row, n, preview }: { row: TodayRow; n: number; preview: boolean }
               </button>
             ))}
           </div>
-        ) : panel === "no" ? (
-          <NoPanel busy={busy} onCancel={() => setPanel(null)} onSave={(extra) => void record("no", extra)} />
-        ) : panel === "meeting" ? (
-          <MeetingPanel busy={busy} onCancel={() => setPanel(null)} onSave={(extra) => void record("meeting_set", extra)} />
+        ) : panel === "no" || panel === "lost" ? (
+          <NoPanel title={panel === "lost" ? t.lostReason[lang] : c.reasonTitle[lang]} busy={busy} onCancel={() => setPanel(null)} onSave={(extra) => void record(panel, extra)} />
+        ) : panel === "when" || panel === "meeting" ? (
+          <WhenPanel meeting={panel === "meeting"} busy={busy} onCancel={() => setPanel(null)} onSave={(extra) => void record(panel === "meeting" ? "meeting_set" : "callback", extra)} />
+        ) : panel === "hand" ? (
+          <HandPanel closers={closers} busy={busy} onCancel={() => setPanel(null)} onSave={(extra) => void record("interested", extra)} />
         ) : (
           <div className="grid gap-3 rounded-xl border border-[#9a3b2e]/40 p-3" data-call-refuse>
             <p>{c.refusedNote[lang]}</p>
             <div className="flex gap-2">
               <button type="button" disabled={busy} className="btn btn-solid" onClick={() => void record("do_not_call")}>
-                {outcomes.find((o) => o.id === "do_not_call")!.label[lang]}
+                {outcomeLabels.do_not_call[lang]}
               </button>
               <button type="button" className="btn btn-quiet" onClick={() => setPanel(null)}>
                 {c.cancel[lang]}
@@ -265,7 +326,114 @@ function Row({ row, n, preview }: { row: TodayRow; n: number; preview: boolean }
   );
 }
 
-function NoPanel({ busy, onCancel, onSave }: { busy: boolean; onCancel: () => void; onSave: (x: { no_reason: string; next_step?: string; notes?: string }) => void }) {
+/** A date and time a day or a few ahead (local time), as ISO with its offset. */
+function at(daysAhead: number, hour = 10): string {
+  const d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  d.setHours(hour, 0, 0, 0);
+  return d.toISOString();
+}
+
+function WhenPanel({ meeting, busy, onCancel, onSave }: { meeting: boolean; busy: boolean; onCancel: () => void; onSave: (x: Extra) => void }) {
+  const { lang } = useLang();
+  const [when, setWhen] = useState<string>("");
+  const [noteText, setNoteText] = useState("");
+  const quick: [string, string][] = [
+    [t.tomorrow[lang], at(1)],
+    [t.inTwoDays[lang], at(2)],
+    [t.nextWeek[lang], at(7)],
+  ];
+  const local = when ? new Date(when) : null;
+  const inputValue = local ? new Date(local.getTime() - local.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "";
+  return (
+    <div className="grid gap-3" data-call-when>
+      <p className="font-medium">{t.when[lang]}</p>
+      <div className="flex flex-wrap gap-2">
+        {quick.map(([label, iso]) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={when === iso}
+            onClick={() => setWhen(iso)}
+            className={`min-h-10 rounded-full border px-3.5 text-[0.92rem] ${when === iso ? "border-ink bg-ink text-cream" : "border-line"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <label className="grid gap-1 text-[0.92rem]">
+        <span>{t.pickDate[lang]}</span>
+        <input
+          type="datetime-local"
+          value={inputValue}
+          onChange={(e) => setWhen(e.target.value ? new Date(e.target.value).toISOString() : "")}
+          className="field"
+          data-call-date
+        />
+      </label>
+      <textarea rows={2} maxLength={meeting ? 500 : 2000} value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder={meeting ? c.nextStep[lang] : c.notes[lang]} aria-label={c.notes[lang]} className="field" />
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={!when || busy}
+          className="btn btn-solid disabled:opacity-50"
+          onClick={() => onSave(meeting ? { when, next_step: noteText.trim() || undefined } : { when, notes: noteText.trim() || undefined })}
+        >
+          {c.save[lang]}
+        </button>
+        <button type="button" className="btn btn-quiet" onClick={onCancel}>
+          {c.cancel[lang]}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function HandPanel({ closers, busy, onCancel, onSave }: { closers: Closer[]; busy: boolean; onCancel: () => void; onSave: (x: Extra) => void }) {
+  const { lang } = useLang();
+  // The closer with the fewest places is not known here; the first is picked, the caller changes it.
+  const [closer, setCloser] = useState(closers[0]?.user_id ?? "");
+  const [noteText, setNoteText] = useState("");
+  if (!closers.length)
+    return (
+      <div className="grid gap-3" data-call-hand>
+        <p className="text-stone">{t.noClosers[lang]}</p>
+        <button type="button" className="btn btn-quiet justify-self-start" onClick={onCancel}>
+          {c.cancel[lang]}
+        </button>
+      </div>
+    );
+  return (
+    <div className="grid gap-3" data-call-hand>
+      <p className="font-medium">{t.pickCloser[lang]}</p>
+      <div className="flex flex-wrap gap-2">
+        {closers.map((x) => (
+          <button
+            key={x.user_id}
+            type="button"
+            aria-pressed={closer === x.user_id}
+            onClick={() => setCloser(x.user_id)}
+            data-closer={x.user_id}
+            className={`min-h-10 rounded-full border px-3.5 text-[0.92rem] ${closer === x.user_id ? "border-ink bg-ink text-cream" : "border-line"}`}
+          >
+            {x.display_name}
+          </button>
+        ))}
+      </div>
+      <textarea rows={3} maxLength={2000} value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder={t.handNote[lang]} aria-label={t.handNote[lang]} className="field" />
+      <div className="flex gap-2">
+        <button type="button" disabled={!closer || busy} className="btn btn-solid disabled:opacity-50" onClick={() => onSave({ closer_id: closer, notes: noteText.trim() || undefined })}>
+          {t.handOver[lang]}
+        </button>
+        <button type="button" className="btn btn-quiet" onClick={onCancel}>
+          {c.cancel[lang]}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function NoPanel({ title, busy, onCancel, onSave }: { title: string; busy: boolean; onCancel: () => void; onSave: (x: { no_reason: string; next_step?: string; notes?: string }) => void }) {
   const { lang } = useLang();
   const [reason, setReason] = useState("");
   const [other, setOther] = useState(false);
@@ -273,7 +441,7 @@ function NoPanel({ busy, onCancel, onSave }: { busy: boolean; onCancel: () => vo
   const ok = reason.trim().length >= 2;
   return (
     <div className="grid gap-3" data-call-no>
-      <p className="font-medium">{c.reasonTitle[lang]}</p>
+      <p className="font-medium">{title}</p>
       <div className="flex flex-wrap gap-2">
         {noReasons.map((r) => (
           <button
@@ -315,25 +483,7 @@ function NoPanel({ busy, onCancel, onSave }: { busy: boolean; onCancel: () => vo
   );
 }
 
-function MeetingPanel({ busy, onCancel, onSave }: { busy: boolean; onCancel: () => void; onSave: (x: { next_step?: string; notes?: string }) => void }) {
-  const { lang } = useLang();
-  const [next, setNext] = useState("");
-  return (
-    <div className="grid gap-3" data-call-meeting>
-      <input maxLength={500} value={next} onChange={(e) => setNext(e.target.value)} placeholder={c.nextStep[lang]} aria-label={c.nextStep[lang]} className="field" />
-      <div className="flex gap-2">
-        <button type="button" disabled={busy} className="btn btn-solid disabled:opacity-50" onClick={() => onSave({ next_step: next.trim() || undefined })}>
-          {c.save[lang]}
-        </button>
-        <button type="button" className="btn btn-quiet" onClick={onCancel}>
-          {c.cancel[lang]}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function DiscoveryForm({ placeId, preview }: { placeId: string; preview: boolean }) {
+export function DiscoveryForm({ placeId, preview }: { placeId: string; preview: boolean }) {
   const { lang } = useLang();
   const [values, setValues] = useState<Record<string, string>>({});
   const [excel, setExcel] = useState<"yes" | "no" | "unknown" | null>(null);
