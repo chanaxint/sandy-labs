@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { CallLogRow, CallRole } from "@/lib/db/types";
-import { periodStart, personStats, rate, teamCopy as t, type Period, type PersonStats } from "@/lib/internal/calls/team";
+import { periodStart, personStats, rate, talkLabel, teamCopy as t, type Period, type PersonStats } from "@/lib/internal/calls/team";
 import { useLang } from "@/lib/i18n/lang";
 
 /**
@@ -11,7 +11,7 @@ import { useLang } from "@/lib/i18n/lang";
  * turned into interest; closers by places received, meetings, sales, lost and the rate of
  * handed places that became sales. A caller or closer sees only their own line.
  */
-type Log = Pick<CallLogRow, "called_at" | "outcome" | "created_by" | "closer_id">;
+type Log = Pick<CallLogRow, "called_at" | "outcome" | "created_by" | "closer_id"> & Partial<Pick<CallLogRow, "talk_seconds">>;
 type Member = { user_id: string; display_name: string; role: CallRole; active: boolean };
 
 export function TeamNumbers({ logs, team, manager, me }: { logs: Log[]; team: Member[]; manager: boolean; me: string }) {
@@ -26,6 +26,8 @@ export function TeamNumbers({ logs, team, manager, me }: { logs: Log[]; team: Me
   const closers = stats.filter((p) => p.role === "closer" || p.received > 0 || p.won > 0 || p.meetings > 0);
   const pct = (n: number | null) => (n === null ? t.noRate[lang] : lang === "tr" ? `%${n}` : `${n}%`);
   const sum = (rows: PersonStats[], k: keyof PersonStats) => rows.reduce((a, r) => a + (r[k] as number), 0);
+  const talk = (p: Pick<PersonStats, "talkSeconds">) => talkLabel(p.talkSeconds, lang);
+  const avg = (secs: number, n: number) => (n ? talkLabel(secs / n, lang) : t.noRate[lang]);
 
   return (
     <section className="mx-auto w-full max-w-[56rem] px-4 pt-6 sm:px-6 sm:pt-8" data-team-numbers>
@@ -48,9 +50,25 @@ export function TeamNumbers({ logs, team, manager, me }: { logs: Log[]; team: Me
       {callers.length ? (
         <Table
           title={t.callers[lang]}
-          cols={[t.calls[lang], t.reached[lang], t.callbacks[lang], t.interested[lang], t.toInterest[lang]]}
-          rows={callers.map((p) => ({ id: p.user_id, name: p.name, cells: [p.calls, p.reached, p.callbacks, p.interested, pct(rate(p.interested, p.calls))] }))}
-          total={manager && callers.length > 1 ? [sum(callers, "calls"), sum(callers, "reached"), sum(callers, "callbacks"), sum(callers, "interested"), pct(rate(sum(callers, "interested"), sum(callers, "calls")))] : null}
+          cols={[t.calls[lang], t.reached[lang], t.talk[lang], t.avgTalk[lang], t.callbacks[lang], t.interested[lang], t.toInterest[lang]]}
+          rows={callers.map((p) => ({
+            id: p.user_id,
+            name: p.name,
+            cells: [p.calls, p.reached, talk(p), avg(p.talkSeconds, p.talked), p.callbacks, p.interested, pct(rate(p.interested, p.calls))],
+          }))}
+          total={
+            manager && callers.length > 1
+              ? [
+                  sum(callers, "calls"),
+                  sum(callers, "reached"),
+                  talkLabel(sum(callers, "talkSeconds"), lang),
+                  avg(sum(callers, "talkSeconds"), sum(callers, "talked")),
+                  sum(callers, "callbacks"),
+                  sum(callers, "interested"),
+                  pct(rate(sum(callers, "interested"), sum(callers, "calls"))),
+                ]
+              : null
+          }
           totalLabel={t.totals[lang]}
           personLabel={t.person[lang]}
         />
@@ -58,11 +76,19 @@ export function TeamNumbers({ logs, team, manager, me }: { logs: Log[]; team: Me
       {closers.length ? (
         <Table
           title={t.closers[lang]}
-          cols={[t.received[lang], t.calls[lang], t.meetings[lang], t.won[lang], t.lost[lang], t.winRate[lang]]}
-          rows={closers.map((p) => ({ id: p.user_id, name: p.name, cells: [p.received, p.calls, p.meetings, p.won, p.lost, pct(rate(p.won, p.received))] }))}
+          cols={[t.received[lang], t.calls[lang], t.talk[lang], t.meetings[lang], t.won[lang], t.lost[lang], t.winRate[lang]]}
+          rows={closers.map((p) => ({ id: p.user_id, name: p.name, cells: [p.received, p.calls, talk(p), p.meetings, p.won, p.lost, pct(rate(p.won, p.received))] }))}
           total={
             manager && closers.length > 1
-              ? [sum(closers, "received"), sum(closers, "calls"), sum(closers, "meetings"), sum(closers, "won"), sum(closers, "lost"), pct(rate(sum(closers, "won"), sum(closers, "received")))]
+              ? [
+                  sum(closers, "received"),
+                  sum(closers, "calls"),
+                  talkLabel(sum(closers, "talkSeconds"), lang),
+                  sum(closers, "meetings"),
+                  sum(closers, "won"),
+                  sum(closers, "lost"),
+                  pct(rate(sum(closers, "won"), sum(closers, "received"))),
+                ]
               : null
           }
           totalLabel={t.totals[lang]}

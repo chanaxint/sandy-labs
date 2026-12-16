@@ -278,6 +278,8 @@ export type CallLogRow = {
   role: CallRole | null;
   closer_id: string | null;
   callback_at: string | null;
+  /** 0012: how long they talked (none for no answer / busy) */
+  talk_seconds: number | null;
 };
 export type CallDiscoveryNoteRow = {
   id: number;
@@ -407,6 +409,7 @@ export type Database = {
           p_notes?: string | null;
           p_closer?: string | null;
           p_when?: string | null;
+          p_talk_seconds?: number | null;
         };
         Returns: CallLeadStatus;
       };

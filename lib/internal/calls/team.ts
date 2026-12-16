@@ -21,6 +21,9 @@ export type PersonStats = {
   lost: number;
   /** places handed to this person (as a closer) in the period */
   received: number;
+  /** seconds talked, over the calls where someone answered */
+  talkSeconds: number;
+  talked: number;
 };
 
 export type Period = "today" | "week" | "month";
@@ -31,7 +34,7 @@ export function periodStart(period: Period, now = Date.now()): string {
   return istanbulDay(new Date(now - (periodDays[period] - 1) * 24 * 3600 * 1000).toISOString());
 }
 
-type Log = Pick<CallLogRow, "called_at" | "outcome" | "created_by" | "closer_id">;
+type Log = Pick<CallLogRow, "called_at" | "outcome" | "created_by" | "closer_id"> & Partial<Pick<CallLogRow, "talk_seconds">>;
 
 export function personStats(
   logs: Log[],
@@ -43,7 +46,7 @@ export function personStats(
     let p = by.get(id);
     if (!p) {
       const m = team.find((t) => t.user_id === id);
-      p = { user_id: id, name: m?.display_name ?? "?", role: m?.role ?? null, calls: 0, reached: 0, callbacks: 0, interested: 0, meetings: 0, won: 0, lost: 0, received: 0 };
+      p = { user_id: id, name: m?.display_name ?? "?", role: m?.role ?? null, calls: 0, reached: 0, callbacks: 0, interested: 0, meetings: 0, won: 0, lost: 0, received: 0, talkSeconds: 0, talked: 0 };
       by.set(id, p);
     }
     return p;
@@ -60,11 +63,23 @@ export function personStats(
       if (log.outcome === "meeting_set") p.meetings += 1;
       if (log.outcome === "customer") p.won += 1;
       if (log.outcome === "lost") p.lost += 1;
+      if (typeof log.talk_seconds === "number") {
+        p.talkSeconds += log.talk_seconds;
+        p.talked += 1;
+      }
     }
     if (log.outcome === "interested" && log.closer_id) person(log.closer_id).received += 1;
   }
   const order: Record<string, number> = { caller: 0, closer: 1, manager: 2 };
   return [...by.values()].sort((a, b) => (order[a.role ?? ""] ?? 3) - (order[b.role ?? ""] ?? 3) || b.calls - a.calls || a.name.localeCompare(b.name, "tr"));
+}
+
+/** Talk time as "1 sa 5 dk" / "1 h 5 min" (minutes rounded). */
+export function talkLabel(seconds: number, lang: "en" | "tr"): string {
+  const m = Math.round(seconds / 60);
+  const h = Math.floor(m / 60);
+  const unit = lang === "tr" ? ["sa", "dk"] : ["h", "min"];
+  return h ? `${h} ${unit[0]} ${m % 60} ${unit[1]}` : `${m} ${unit[1]}`;
 }
 
 /** A rate as a whole percent, or null when there is nothing to divide by. */
@@ -94,6 +109,11 @@ export const teamCopy = {
   nextWeek: { en: "Next week", tr: "Gelecek hafta" },
   pickDate: { en: "Date and time", tr: "Tarih ve saat" },
   callbackBadge: { en: "Call back", tr: "Tekrar arama" },
+  talkMinutes: { en: "How many minutes did you talk?", tr: "Kaç dakika konuştunuz?" },
+  minutesShort: { en: "min", tr: "dk" },
+  estimated: { en: "Estimated from when you pressed Call; correct it if it's off.", tr: "Ara'ya bastığın andan tahmin edildi; farklıysa düzelt." },
+  talk: { en: "Talk time", tr: "Konuşma" },
+  avgTalk: { en: "Per call", tr: "Görüşme başı" },
   handedTo: { en: "Handed to {name}", tr: "{name} adlı closer'a devredildi" },
   lostReason: { en: "Why not?", tr: "Neden olmadı?" },
   // The closer queue

@@ -68,8 +68,9 @@ export const previewLogs = [
     outcome: pattern[(i * (i % 3 === 0 ? 1 : 2)) % pattern.length],
     created_by: callers[i % 3],
     closer_id: null as string | null,
+    talk_seconds: ["no_answer", "busy"].includes(pattern[(i * (i % 3 === 0 ? 1 : 2)) % pattern.length]) ? null : 45 + ((i * 53) % 400),
   })).map((l) => (l.outcome === "interested" ? { ...l, closer_id: ids.deniz } : l)),
-  ...(["meeting_set", "no_answer", "customer", "meeting_set", "lost"] as const).map((outcome, i) => ({ called_at: nowIso(30 + i * 400), outcome, created_by: ids.deniz, closer_id: null })),
+  ...(["meeting_set", "no_answer", "customer", "meeting_set", "lost"] as const).map((outcome, i) => ({ called_at: nowIso(30 + i * 400), outcome, created_by: ids.deniz, closer_id: null, talk_seconds: outcome === "no_answer" ? null : 300 + i * 120 })),
 ];
 
 export const previewQueue: PlaceHistory[] = [0, 1].map((i) => ({
@@ -84,7 +85,7 @@ export const previewQueue: PlaceHistory[] = [0, 1].map((i) => ({
     handed_at: nowIso(60 * (i + 2)),
   },
   logs: [
-    { id: i * 10 + 1, called_at: nowIso(60 * 24 * 2), outcome: "no_answer", no_reason: null, next_step: null, notes: null, created_by: ids.ayse, role: "caller", closer_id: null, callback_at: null },
+    { id: i * 10 + 1, called_at: nowIso(60 * 24 * 2), outcome: "no_answer", no_reason: null, next_step: null, notes: null, created_by: ids.ayse, role: "caller", closer_id: null, callback_at: null, talk_seconds: null },
     {
       id: i * 10 + 2,
       called_at: nowIso(60 * (i + 2)),
@@ -96,9 +97,10 @@ export const previewQueue: PlaceHistory[] = [0, 1].map((i) => ({
       role: "caller",
       closer_id: ids.deniz,
       callback_at: null,
+      talk_seconds: [260, 140][i],
     },
     ...(i === 0
-      ? [{ id: 3, called_at: nowIso(45), outcome: "meeting_set" as const, no_reason: null, next_step: "Yarın 10:00 demo", notes: null, created_by: ids.deniz, role: "closer" as const, closer_id: null, callback_at: new Date(Date.now() + 26 * 3600_000).toISOString() }]
+      ? [{ id: 3, called_at: nowIso(45), outcome: "meeting_set" as const, no_reason: null, next_step: "Yarın 10:00 demo", notes: null, created_by: ids.deniz, role: "closer" as const, closer_id: null, callback_at: new Date(Date.now() + 26 * 3600_000).toISOString(), talk_seconds: 540 }]
       : []),
   ],
   notes: [],

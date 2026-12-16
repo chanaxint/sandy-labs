@@ -153,7 +153,53 @@ function Day({ today, preview, closers }: { today: Today; preview: boolean; clos
 }
 
 type Saved = { outcome: CallOutcome; status: CallLeadStatus } | null;
-type Extra = { no_reason?: string; next_step?: string; notes?: string; closer_id?: string; when?: string };
+type Extra = { no_reason?: string; next_step?: string; notes?: string; closer_id?: string; when?: string; talk_minutes?: number };
+
+/**
+ * How long they talked (migration 0012): asked on every outcome where someone answered,
+ * suggested from the time since "Call" was pressed (the page can't see the call itself), and
+ * corrected by the caller.
+ */
+function MinutesField({ value, onChange, estimated }: { value: string; onChange: (v: string) => void; estimated: boolean }) {
+  const { lang } = useLang();
+  const n = Number(value.replace(",", "."));
+  const step = (d: number) => onChange(String(Math.max(0, Math.min(240, (Number.isFinite(n) ? n : 0) + d))));
+  return (
+    <div className="grid gap-1" data-call-minutes>
+      <label className="text-[0.92rem] font-medium" htmlFor={undefined}>
+        {t.talkMinutes[lang]}
+      </label>
+      <div className="flex items-center gap-2">
+        <button type="button" className="h-11 w-11 rounded-full border border-line text-[1.2rem]" aria-label="−1" onClick={() => step(-1)}>
+          −
+        </button>
+        <input
+          inputMode="decimal"
+          value={value}
+          onChange={(e) => onChange(e.target.value.replace(/[^0-9.,]/g, "").slice(0, 5))}
+          aria-label={t.talkMinutes[lang]}
+          className="field h-11 !w-20 text-center tabular-nums"
+          data-call-minutes-input
+        />
+        <button type="button" className="h-11 w-11 rounded-full border border-line text-[1.2rem]" aria-label="+1" onClick={() => step(1)}>
+          +
+        </button>
+        <span className="text-[0.92rem] text-stone">{t.minutesShort[lang]}</span>
+      </div>
+      {estimated ? <p className="text-[0.82rem] text-stone">{t.estimated[lang]}</p> : null}
+    </div>
+  );
+}
+
+/** Minutes since a moment (outside render: only called from event handlers). */
+const minutesSince = (t0: number) => Math.max(1, Math.round((Date.now() - t0) / 60_000));
+const nowMs = () => Date.now();
+
+const minutesOk = (v: string) => {
+  const n = Number(v.replace(",", "."));
+  return v.trim() !== "" && Number.isFinite(n) && n >= 0 && n <= 240;
+};
+const minutesOf = (v: string) => Math.round(Number(v.replace(",", ".")) * 10) / 10;
 
 export async function post(path: string, body: unknown, preview: boolean): Promise<{ ok: boolean; status?: CallLeadStatus }> {
   if (preview) return { ok: true };
@@ -196,17 +242,22 @@ export function Row({
 }) {
   const { lang } = useLang();
   const [saved, setSaved] = useState<Saved>(null);
-  const [panel, setPanel] = useState<null | "no" | "lost" | "when" | "meeting" | "hand" | "refuse">(null);
+  const [panel, setPanel] = useState<null | "no" | "lost" | "when" | "meeting" | "hand" | "refuse" | "done">(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [notes, setNotes] = useState(false);
+  // When "Call" was pressed (the minutes are suggested from it) and the minutes for this outcome.
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [minutes, setMinutes] = useState("");
+  const [estimated, setEstimated] = useState(false);
   const closerMode = buttons === closerOutcomes;
   const calledBefore = !closerMode && row.status !== "new" && row.status !== "callback";
 
   const record = async (outcome: CallOutcome, extra: Extra = {}) => {
     setBusy(true);
     setError(false);
-    const got = await post("/api/internal/calls/log", { place_id: row.place_id, outcome, ...extra }, preview);
+    const talk = outcome === "no_answer" || outcome === "busy" ? {} : { talk_minutes: minutesOf(minutes) };
+    const got = await post("/api/internal/calls/log", { place_id: row.place_id, outcome, ...extra, ...talk }, preview);
     setBusy(false);
     if (!got.ok) return setError(true);
     setSaved({ outcome, status: got.status ?? guessStatus[outcome] ?? (closerMode ? row.status : "called") });
@@ -215,6 +266,12 @@ export function Row({
   };
 
   const tap = (o: CallOutcome) => {
+    if (o !== "no_answer" && o !== "busy") {
+      const guess = startedAt ? minutesSince(startedAt) : null;
+      setMinutes(guess === null ? "" : String(guess));
+      setEstimated(guess !== null);
+    }
+    if (o === "customer") return setPanel("done");
     if (o === "no") return setPanel("no");
     if (o === "lost") return setPanel("lost");
     if (o === "callback") return setPanel("when");
@@ -248,7 +305,7 @@ export function Row({
       {row.phone || row.website ? (
         <div className={`mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 ${n !== undefined ? "pl-9" : ""}`}>
           {row.phone ? (
-            <a href={telHref(row.phone)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-[1rem] font-medium text-cream tabular-nums" data-call-tel>
+            <a href={telHref(row.phone)} onClick={() => setStartedAt(nowMs())} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-[1rem] font-medium text-cream tabular-nums" data-call-tel>
               {c.call[lang]} {row.phone}
             </a>
           ) : null}
@@ -297,16 +354,29 @@ export function Row({
             ))}
           </div>
         ) : panel === "no" || panel === "lost" ? (
-          <NoPanel title={panel === "lost" ? t.lostReason[lang] : c.reasonTitle[lang]} busy={busy} onCancel={() => setPanel(null)} onSave={(extra) => void record(panel, extra)} />
+          <NoPanel title={panel === "lost" ? t.lostReason[lang] : c.reasonTitle[lang]} busy={busy || !minutesOk(minutes)} minutes={<MinutesField value={minutes} onChange={(v) => { setMinutes(v); setEstimated(false); }} estimated={estimated} />} onCancel={() => setPanel(null)} onSave={(extra) => void record(panel, extra)} />
         ) : panel === "when" || panel === "meeting" ? (
-          <WhenPanel meeting={panel === "meeting"} busy={busy} onCancel={() => setPanel(null)} onSave={(extra) => void record(panel === "meeting" ? "meeting_set" : "callback", extra)} />
+          <WhenPanel meeting={panel === "meeting"} busy={busy || !minutesOk(minutes)} minutes={<MinutesField value={minutes} onChange={(v) => { setMinutes(v); setEstimated(false); }} estimated={estimated} />} onCancel={() => setPanel(null)} onSave={(extra) => void record(panel === "meeting" ? "meeting_set" : "callback", extra)} />
         ) : panel === "hand" ? (
-          <HandPanel closers={closers} busy={busy} onCancel={() => setPanel(null)} onSave={(extra) => void record("interested", extra)} />
+          <HandPanel closers={closers} busy={busy || !minutesOk(minutes)} minutes={<MinutesField value={minutes} onChange={(v) => { setMinutes(v); setEstimated(false); }} estimated={estimated} />} onCancel={() => setPanel(null)} onSave={(extra) => void record("interested", extra)} />
+        ) : panel === "done" ? (
+          <div className="grid gap-3" data-call-done>
+            {<MinutesField value={minutes} onChange={(v) => { setMinutes(v); setEstimated(false); }} estimated={estimated} />}
+            <div className="flex gap-2">
+              <button type="button" disabled={busy || !minutesOk(minutes)} className="btn btn-solid disabled:opacity-50" onClick={() => void record("customer")}>
+                {outcomeLabels.customer[lang]}
+              </button>
+              <button type="button" className="btn btn-quiet" onClick={() => setPanel(null)}>
+                {c.cancel[lang]}
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="grid gap-3 rounded-xl border border-[#9a3b2e]/40 p-3" data-call-refuse>
             <p>{c.refusedNote[lang]}</p>
+            {<MinutesField value={minutes} onChange={(v) => { setMinutes(v); setEstimated(false); }} estimated={estimated} />}
             <div className="flex gap-2">
-              <button type="button" disabled={busy} className="btn btn-solid" onClick={() => void record("do_not_call")}>
+              <button type="button" disabled={busy || !minutesOk(minutes)} className="btn btn-solid disabled:opacity-50" onClick={() => void record("do_not_call")}>
                 {outcomeLabels.do_not_call[lang]}
               </button>
               <button type="button" className="btn btn-quiet" onClick={() => setPanel(null)}>
@@ -334,7 +404,7 @@ function at(daysAhead: number, hour = 10): string {
   return d.toISOString();
 }
 
-function WhenPanel({ meeting, busy, onCancel, onSave }: { meeting: boolean; busy: boolean; onCancel: () => void; onSave: (x: Extra) => void }) {
+function WhenPanel({ meeting, busy, minutes, onCancel, onSave }: { meeting: boolean; busy: boolean; minutes: React.ReactNode; onCancel: () => void; onSave: (x: Extra) => void }) {
   const { lang } = useLang();
   const [when, setWhen] = useState<string>("");
   const [noteText, setNoteText] = useState("");
@@ -371,6 +441,7 @@ function WhenPanel({ meeting, busy, onCancel, onSave }: { meeting: boolean; busy
           data-call-date
         />
       </label>
+      {minutes}
       <textarea rows={2} maxLength={meeting ? 500 : 2000} value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder={meeting ? c.nextStep[lang] : c.notes[lang]} aria-label={c.notes[lang]} className="field" />
       <div className="flex gap-2">
         <button
@@ -389,7 +460,7 @@ function WhenPanel({ meeting, busy, onCancel, onSave }: { meeting: boolean; busy
   );
 }
 
-function HandPanel({ closers, busy, onCancel, onSave }: { closers: Closer[]; busy: boolean; onCancel: () => void; onSave: (x: Extra) => void }) {
+function HandPanel({ closers, busy, minutes, onCancel, onSave }: { closers: Closer[]; busy: boolean; minutes: React.ReactNode; onCancel: () => void; onSave: (x: Extra) => void }) {
   const { lang } = useLang();
   // The closer with the fewest places is not known here; the first is picked, the caller changes it.
   const [closer, setCloser] = useState(closers[0]?.user_id ?? "");
@@ -420,6 +491,7 @@ function HandPanel({ closers, busy, onCancel, onSave }: { closers: Closer[]; bus
           </button>
         ))}
       </div>
+      {minutes}
       <textarea rows={3} maxLength={2000} value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder={t.handNote[lang]} aria-label={t.handNote[lang]} className="field" />
       <div className="flex gap-2">
         <button type="button" disabled={!closer || busy} className="btn btn-solid disabled:opacity-50" onClick={() => onSave({ closer_id: closer, notes: noteText.trim() || undefined })}>
@@ -433,7 +505,19 @@ function HandPanel({ closers, busy, onCancel, onSave }: { closers: Closer[]; bus
   );
 }
 
-function NoPanel({ title, busy, onCancel, onSave }: { title: string; busy: boolean; onCancel: () => void; onSave: (x: { no_reason: string; next_step?: string; notes?: string }) => void }) {
+function NoPanel({
+  title,
+  busy,
+  minutes,
+  onCancel,
+  onSave,
+}: {
+  title: string;
+  busy: boolean;
+  minutes: React.ReactNode;
+  onCancel: () => void;
+  onSave: (x: { no_reason: string; next_step?: string; notes?: string }) => void;
+}) {
   const { lang } = useLang();
   const [reason, setReason] = useState("");
   const [other, setOther] = useState(false);
@@ -470,6 +554,7 @@ function NoPanel({ title, busy, onCancel, onSave }: { title: string; busy: boole
         </button>
       </div>
       {other ? <input autoFocus maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} aria-label={c.reasonOther[lang]} className="field" /> : null}
+      {minutes}
       <textarea rows={2} maxLength={2000} value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder={c.notes[lang]} aria-label={c.notes[lang]} className="field" />
       <div className="flex gap-2">
         <button type="button" disabled={!ok || busy} className="btn btn-solid disabled:opacity-50" onClick={() => onSave({ no_reason: reason.trim(), notes: noteText.trim() || undefined })}>

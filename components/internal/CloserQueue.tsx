@@ -5,7 +5,7 @@ import { useState } from "react";
 import { DiscoveryForm, PlacesFooter, Row } from "@/components/internal/CallList";
 import { callsCopy as c, closerOutcomes, discoveryFields, excelAnswers, excelQuestion, outcomeLabels, outcomes, statusLabels } from "@/lib/internal/calls/copy";
 import type { PlaceHistory } from "@/lib/internal/calls/history";
-import { roleLabels, teamCopy as t } from "@/lib/internal/calls/team";
+import { roleLabels, talkLabel, teamCopy as t } from "@/lib/internal/calls/team";
 import type { Places, TodayRow } from "@/lib/internal/calls/today";
 import type { CallRole } from "@/lib/db/types";
 import { useLang } from "@/lib/i18n/lang";
@@ -94,6 +94,7 @@ export function History({ item, names, compact }: { item: PlaceHistory; names: N
             <p>
               <span className="font-medium">{outcomeLabels[e.log.outcome][lang]}</span>
               {e.log.outcome === "interested" && e.log.closer_id ? ` · ${t.handedTo[lang].replace("{name}", who(e.log.closer_id))}` : ""}
+              {typeof e.log.talk_seconds === "number" ? ` · ${talkLabel(e.log.talk_seconds, lang)}` : ""}
               {e.log.callback_at ? ` · ${when(e.log.callback_at, lang)}` : ""}
               {e.log.no_reason ? ` · ${e.log.no_reason}` : ""}
               {e.log.next_step ? ` · ${e.log.next_step}` : ""}

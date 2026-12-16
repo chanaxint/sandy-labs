@@ -63,15 +63,22 @@ export function weeks(logs: Pick<CallLogRow, "called_at" | "outcome" | "no_reaso
 }
 
 /** The call log as CSV for Turkish Excel (semicolons, BOM added by the caller). */
-export function logCsv(logs: Pick<CallLogRow, "called_at" | "place_id" | "outcome" | "no_reason" | "next_step" | "notes">[], provinceOf: (placeId: string) => string): string {
+export function logCsv(
+  logs: (Pick<CallLogRow, "called_at" | "place_id" | "outcome" | "no_reason" | "next_step" | "notes"> & Partial<Pick<CallLogRow, "talk_seconds" | "created_by">>)[],
+  provinceOf: (placeId: string) => string,
+  nameOf: (userId: string | null | undefined) => string = () => "",
+): string {
   const cell = (v: string | null | undefined) => {
     const s = (v ?? "").replace(/\r?\n/g, " ");
     // Cells that a spreadsheet would read as a formula start with a quote.
     const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
     return /[;"]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
-  const head = ["date", "place_id", "province", "outcome", "no_reason", "next_step", "notes"].join(";");
-  const lines = logs.map((l) => [istanbulDay(l.called_at), l.place_id, provinceOf(l.place_id), l.outcome, l.no_reason, l.next_step, l.notes].map(cell).join(";"));
+  const head = ["date", "place_id", "province", "outcome", "no_reason", "next_step", "notes", "talk_minutes", "by"].join(";");
+  const minutes = (s: number | null | undefined) => (s === null || s === undefined ? "" : String(Math.round((s / 60) * 10) / 10).replace(".", ","));
+  const lines = logs.map((l) =>
+    [istanbulDay(l.called_at), l.place_id, provinceOf(l.place_id), l.outcome, l.no_reason, l.next_step, l.notes, minutes(l.talk_seconds), nameOf(l.created_by)].map(cell).join(";"),
+  );
   return [head, ...lines].join("\r\n");
 }
 

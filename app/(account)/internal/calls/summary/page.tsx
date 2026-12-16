@@ -25,7 +25,7 @@ export default async function CallSummaryPage() {
   const manager = staff.role === "manager";
   const team = await teamNames(staff);
   // The last 30 days for the people table (a member's own calls only, unless they manage).
-  let recent = db.from("call_logs").select("called_at, outcome, created_by, closer_id").gte("called_at", weeksAgo(31 / 7)).order("called_at", { ascending: false }).limit(20_000);
+  let recent = db.from("call_logs").select("called_at, outcome, created_by, closer_id, talk_seconds").gte("called_at", weeksAgo(31 / 7)).order("called_at", { ascending: false }).limit(20_000);
   if (!manager) recent = recent.eq("created_by", staff.user.id);
   const numbers = <TeamNumbers logs={(await recent).data ?? []} team={team} manager={manager} me={staff.user.id} />;
   if (!manager)

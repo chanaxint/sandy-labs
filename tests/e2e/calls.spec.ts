@@ -31,6 +31,8 @@ test("a caller's list: tel links, a call-back, the reason for a no, handing over
   const save = second.locator("[data-call-no] .btn-solid");
   await expect(save).toBeDisabled();
   await second.locator("[data-call-no] button[aria-pressed]").first().click();
+  await expect(save).toBeDisabled(); // and how long they talked
+  await second.locator("[data-call-minutes-input]").fill("3");
   await save.click();
   await expect(second).toHaveAttribute("data-saved", "no");
   // The first is a call-back due today; "Interested" hands it to a closer with a note.
@@ -39,6 +41,7 @@ test("a caller's list: tel links, a call-back, the reason for a no, handing over
   await first.locator('[data-outcome="interested"]').click();
   await expect(first.locator("[data-call-hand] [data-closer]")).toHaveAttribute("aria-pressed", "true");
   await first.locator("[data-call-hand] textarea").fill("Excel ile sipariş veriyor");
+  await first.locator("[data-call-minutes] button[aria-label='+1']").click();
   await first.locator("[data-call-hand] .btn-solid").click();
   await expect(first).toHaveAttribute("data-saved", "interested");
   // "Call back" needs a date.
@@ -46,11 +49,13 @@ test("a caller's list: tel links, a call-back, the reason for a no, handing over
   await fourth.locator('[data-outcome="callback"]').click();
   await expect(fourth.locator("[data-call-when] .btn-solid")).toBeDisabled();
   await fourth.locator("[data-call-when] button[aria-pressed]").first().click();
+  await fourth.locator("[data-call-minutes-input]").fill("1,5");
   await fourth.locator("[data-call-when] .btn-solid").click();
   await expect(fourth).toHaveAttribute("data-saved", "callback");
   // "Don't call again" asks once more; then it can't be changed.
   const third = page.locator('[data-call-row="preview_place_2"]');
   await third.locator('[data-outcome="do_not_call"]').click();
+  await third.locator("[data-call-minutes-input]").fill("1");
   await third.locator("[data-call-refuse] .btn-solid").click();
   await expect(third).toHaveAttribute("data-saved", "do_not_call");
   await expect(third.locator("[data-call-saved] button")).toHaveCount(0);
@@ -67,6 +72,7 @@ test("the closer queue: who handed it over, the history, details on request, the
   await expect(first.locator('[data-outcome="interested"]')).toHaveCount(0);
   await first.locator('[data-outcome="meeting_set"]').click();
   await first.locator("[data-call-when] button[aria-pressed]").first().click();
+  await first.locator("[data-call-minutes-input]").fill("12");
   await first.locator("[data-call-when] .btn-solid").click();
   await expect(first.locator("[data-discovery]")).toBeVisible();
   const second = page.locator('[data-call-row="preview_place_1"]');

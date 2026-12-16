@@ -83,19 +83,19 @@ select t.denied('A cannot touch the quota', 'update public.places_api_usage set 
 do $$
 begin
   if public.record_call('ChIJ_konya_000001', 'no_answer') <> 'called' then raise exception 'FAIL: no answer'; end if;
-  if public.record_call('ChIJ_izmir_000001', 'meeting_set', null, 'Demo Thursday 10:00', null, null, now() + interval '2 day') <> 'meeting' then raise exception 'FAIL: meeting'; end if;
-  if public.record_call('ChIJ_bursa_000001', 'do_not_call') <> 'refused' then raise exception 'FAIL: refused'; end if;
+  if public.record_call('ChIJ_izmir_000001', 'meeting_set', null, 'Demo Thursday 10:00', null, null, now() + interval '2 day', 240) <> 'meeting' then raise exception 'FAIL: meeting'; end if;
+  if public.record_call('ChIJ_bursa_000001', 'do_not_call', p_talk_seconds => 30) <> 'refused' then raise exception 'FAIL: refused'; end if;
   -- Refused is for good: a later outcome doesn't bring it back.
-  if public.record_call('ChIJ_bursa_000001', 'customer') <> 'refused' then raise exception 'FAIL: refused came back'; end if;
+  if public.record_call('ChIJ_bursa_000001', 'customer', p_talk_seconds => 60) <> 'refused' then raise exception 'FAIL: refused came back'; end if;
   perform t.pass('record: outcomes set the status; a refusal is for good');
   perform t.check('record: the logs are kept, with who and when',
     format('(select count(*) = 4 and bool_and(created_by = %L and called_at is not null) from public.call_logs)', t.id('user_a')));
   perform t.check('record: last called is set', '(select last_called_at is not null from public.call_leads where place_id = ''ChIJ_konya_000001'')');
 end $$;
-select t.raises('record: a "no" needs its reason', 'select public.record_call(''ChIJ_konya_000002'', ''no'')', '23514');
-select t.raises('record: an unknown outcome is refused', 'select public.record_call(''ChIJ_konya_000002'', ''maybe'')', '23514');
+select t.raises('record: a "no" needs its reason', 'select public.record_call(''ChIJ_konya_000002'', ''no'', p_talk_seconds => 60)', '23514');
+select t.raises('record: an unknown outcome is refused', 'select public.record_call(''ChIJ_konya_000002'', ''maybe'', p_talk_seconds => 60)', '23514');
 select t.raises('record: an unknown place is refused', 'select public.record_call(''ChIJ_nowhere_00001'', ''busy'')', 'P0002');
-select t.check('record: a "no" with its reason', 'public.record_call(''ChIJ_konya_000002'', ''no'', ''Zaten bir programı var'') = ''called''');
+select t.check('record: a "no" with its reason', 'public.record_call(''ChIJ_konya_000002'', ''no'', ''Zaten bir programı var'', p_talk_seconds => 90) = ''called''');
 select t.allowed('notes: A adds a discovery note',
   'insert into public.call_discovery_notes (place_id, last_problem, accounting_software, can_export_excel) values (''ChIJ_izmir_000001'', ''Geçen ay un bitti'', ''Logo'', ''yes'')');
 select t.denied('notes: written in A''s name only', format('insert into public.call_discovery_notes (place_id, created_by) values (''ChIJ_izmir_000001'', %L)', t.id('user_b')));
@@ -171,13 +171,13 @@ begin
 end $$;
 select t.raises('handoff: a closer must be picked', 'select public.record_call(current_setting(''t.c1''), ''interested'')', '22023');
 select t.raises('handoff: only to a closer', format('select public.record_call(current_setting(''t.c1''), ''interested'', null, null, null, %L)', t.id('user_b')), '22023');
-select t.raises('handoff: a caller cannot set the meeting', 'select public.record_call(current_setting(''t.c1''), ''meeting_set'', null, null, null, null, now() + interval ''1 day'')', '42501');
-select t.raises('callback: needs a date', 'select public.record_call(current_setting(''t.c2''), ''callback'')', '22023');
+select t.raises('handoff: a caller cannot set the meeting', 'select public.record_call(current_setting(''t.c1''), ''meeting_set'', null, null, null, null, now() + interval ''1 day'', 60)', '42501');
+select t.raises('callback: needs a date', 'select public.record_call(current_setting(''t.c2''), ''callback'', p_talk_seconds => 60)', '22023');
 select t.raises('calls: a place not on C''s list is not C''s', 'select public.record_call(''ChIJ_konya_000001'', ''busy'')', '42501');
 select t.check('handoff: C hands the first place to D',
-  format('public.record_call(current_setting(''t.c1''), ''interested'', null, null, ''Excel ile sipariş veriyor'', %L) = ''interested''', t.id('user_d')));
+  format('public.record_call(current_setting(''t.c1''), ''interested'', null, null, ''Excel ile sipariş veriyor'', %L, null, 420) = ''interested''', t.id('user_d')));
 select t.check('callback: C will call the second again tomorrow',
-  'public.record_call(current_setting(''t.c2''), ''callback'', null, null, null, null, now() + interval ''1 day'') = ''callback''');
+  'public.record_call(current_setting(''t.c2''), ''callback'', null, null, null, null, now() + interval ''1 day'', 45) = ''callback''');
 select t.raises('handoff: once handed over, it is the closer''s', 'select public.record_call(current_setting(''t.c1''), ''no_answer'')', '42501');
 select t.check('logs: each call carries who and in which role',
   format('(select count(*) = 2 and bool_and(created_by = %L and role = ''caller'') from public.call_logs where created_by = %L)', t.id('user_c'), t.id('user_c')));
@@ -195,11 +195,14 @@ set role authenticated;
 do $$ begin perform t.as_user('user_d'); end $$;
 select t.sees('D (closer) sees the place handed to them, with C''s note', 'select * from public.call_logs where notes = ''Excel ile sipariş veriyor''', 1);
 select t.sees('D sees no other place', 'select * from public.call_leads', 1);
-select t.raises('closer: cannot hand over', format('select public.record_call(current_setting(''t.c1''), ''interested'', null, null, null, %L)', t.id('user_d')), '42501');
-select t.check('closer: D sets the meeting', 'public.record_call(current_setting(''t.c1''), ''meeting_set'', null, null, null, null, now() + interval ''3 day'') = ''meeting''');
+select t.raises('closer: cannot hand over', format('select public.record_call(current_setting(''t.c1''), ''interested'', null, null, null, %L, null, 60)', t.id('user_d')), '42501');
+select t.check('closer: D sets the meeting', 'public.record_call(current_setting(''t.c1''), ''meeting_set'', null, null, null, null, now() + interval ''3 day'', 600) = ''meeting''');
 select t.check('closer: no answer keeps it a meeting', 'public.record_call(current_setting(''t.c1''), ''no_answer'') = ''meeting''');
-select t.raises('closer: a lost deal needs its reason', 'select public.record_call(current_setting(''t.c1''), ''lost'')', '23514');
-select t.check('closer: D wins it', 'public.record_call(current_setting(''t.c1''), ''customer'') = ''customer''');
+select t.raises('closer: a lost deal needs its reason', 'select public.record_call(current_setting(''t.c1''), ''lost'', p_talk_seconds => 60)', '23514');
+select t.check('closer: D wins it', 'public.record_call(current_setting(''t.c1''), ''customer'', p_talk_seconds => 900) = ''customer''');
+select t.raises('duration: a call someone answered needs its minutes', 'select public.record_call(current_setting(''t.c1''), ''customer'')', '22023');
+select t.check('duration: the talk is kept with the call', '(select talk_seconds from public.call_logs where outcome = ''customer'' and role = ''closer'') = 900');
+select t.check('duration: none for a call nobody answered', '(select bool_and(talk_seconds is null) from public.call_logs where outcome = ''no_answer'')');
 select t.sees('D sees no usage', 'select * from public.places_api_usage', 0);
 
 -- Taken off: the history stays, the access goes ---------------------------------------------------

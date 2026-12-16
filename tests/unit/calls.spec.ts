@@ -63,11 +63,12 @@ test("the weekly log: weeks from Monday in Istanbul, reached, meetings, customer
 
 test("the CSV is safe in Excel", () => {
   const csv = logCsv(
-    [{ called_at: "2026-12-14T06:00:00Z", place_id: "ChIJ_place_0001", outcome: "no", no_reason: "=HYPERLINK(\"x\")", next_step: null, notes: "a;b" }],
+    [{ called_at: "2026-12-14T06:00:00Z", place_id: "ChIJ_place_0001", outcome: "no", no_reason: "=HYPERLINK(\"x\")", next_step: null, notes: "a;b", talk_seconds: 150, created_by: "u1" }],
     () => "Konya",
+    () => "Ayşe",
   );
   const [, line] = csv.split("\r\n");
-  expect(line).toBe('2026-12-14;ChIJ_place_0001;Konya;no;"\'=HYPERLINK(""x"")";;"a;b"');
+  expect(line).toBe('2026-12-14;ChIJ_place_0001;Konya;no;"\'=HYPERLINK(""x"")";;"a;b";2,5;Ayşe');
 });
 
 test("each person's numbers: calls, reached, handed over, sales, the two rates", async () => {

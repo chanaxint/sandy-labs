@@ -9,12 +9,12 @@ import type { StaffContext } from "./staff";
  */
 export type PlaceHistory = {
   lead: Pick<CallLeadRow, "place_id" | "province" | "category" | "status" | "owner_id" | "closer_id" | "callback_at" | "handed_at">;
-  logs: Pick<CallLogRow, "id" | "called_at" | "outcome" | "no_reason" | "next_step" | "notes" | "created_by" | "role" | "closer_id" | "callback_at">[];
+  logs: Pick<CallLogRow, "id" | "called_at" | "outcome" | "no_reason" | "next_step" | "notes" | "created_by" | "role" | "closer_id" | "callback_at" | "talk_seconds">[];
   notes: Omit<CallDiscoveryNoteRow, "place_id">[];
 };
 
 const leadCols = "place_id, province, category, status, owner_id, closer_id, callback_at, handed_at";
-const logCols = "id, place_id, called_at, outcome, no_reason, next_step, notes, created_by, role, closer_id, callback_at";
+const logCols = "id, place_id, called_at, outcome, no_reason, next_step, notes, created_by, role, closer_id, callback_at, talk_seconds";
 const noteCols = "id, place_id, noted_at, last_problem, current_solution, its_cost, last_stockout, how_orders_are_calculated, accounting_software, can_export_excel, created_by";
 
 async function withHistory(staff: StaffContext, leads: PlaceHistory["lead"][]): Promise<PlaceHistory[]> {

@@ -19,10 +19,13 @@ const body = z
     notes: z.string().trim().max(2000).optional(),
     closer_id: z.uuid().optional(),
     when: z.iso.datetime({ offset: true }).optional(),
+    /** minutes talked (0012): needed for every call someone answered */
+    talk_minutes: z.number().min(0).max(240).optional(),
   })
   .refine((b) => !["no", "lost"].includes(b.outcome) || (b.no_reason ?? "").length >= 2, { path: ["no_reason"] })
   .refine((b) => b.outcome !== "interested" || Boolean(b.closer_id), { path: ["closer_id"] })
-  .refine((b) => !["callback", "meeting_set"].includes(b.outcome) || Boolean(b.when), { path: ["when"] });
+  .refine((b) => !["callback", "meeting_set"].includes(b.outcome) || Boolean(b.when), { path: ["when"] })
+  .refine((b) => ["no_answer", "busy"].includes(b.outcome) || b.talk_minutes !== undefined, { path: ["talk_minutes"] });
 
 export const POST = guarded(async (request: NextRequest) => {
   if (!isSupabaseConfigured()) return fail("not_configured");
@@ -41,6 +44,7 @@ export const POST = guarded(async (request: NextRequest) => {
     p_notes: b.notes || null,
     p_closer: b.closer_id ?? null,
     p_when: b.when ?? null,
+    p_talk_seconds: b.talk_minutes === undefined ? null : Math.round(b.talk_minutes * 60),
   });
   if (error) return fail(error.code === "42501" ? "forbidden" : "invalid");
   return NextResponse.json({ status: data });

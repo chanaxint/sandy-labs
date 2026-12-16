@@ -13,9 +13,13 @@ Built December 2026 at the owner's brief; the team (migration 0011) the same mon
 | Cold caller | List, Numbers (their own) | Their own 35 new places a day (`ENGINE_CALLS_PER_DAY`), nobody else has any of them that day, plus their call-backs due today first. Outcomes: no answer, busy, call back (a date), interested → a closer with a note, no (a reason), don't call again. |
 | Closer | Closer queue, Numbers (their own) | The places handed to them, meetings first by date, each with who handed it over and every call and note so far. Names and numbers are fetched only when they press the button (each place counts). Outcomes: no answer, busy, call back, meeting set (a date, then the discovery notes), customer, lost (a reason), don't call again. |
 
+- **How long they talked** (migration 0012, `call_logs.talk_seconds`): every outcome where
+  someone answered asks "How many minutes did you talk?"; the page suggests it from the time
+  since "Call" was pressed (it can't see the call itself) and the caller corrects it; no answer
+  and busy have none. In the numbers (talk time, per call), the history and the CSV.
 - **Numbers** (`/internal/calls/summary`): for today, the last 7 and the last 30 days, each
-  caller's calls, reached, call-backs, places handed over and calls → interest; each closer's
-  places received, calls, meetings, sales, lost and handed → sale. The manager also sees the
+  caller's calls, reached, talk time, talk per call, call-backs, places handed over and calls →
+  interest; each closer's places received, calls, talk time, meetings, sales, lost and handed → sale. The manager also sees the
   weekly log, every place by status and the CSV.
 - **A place's page** (`/internal/calls/place/<id>`): its whole history, with who did what.
 - **Who sees what** (row-level security, `can_see_call_place`): the manager everything; a
