@@ -21,7 +21,7 @@ says, search the dashboard for the setting's name.
    can be resumed from the dashboard) and has small database and storage quotas. Check
    the current limits on Supabase's pricing page before launch.
 
-## 2. Apply the migrations (0001 → 0013, in order)
+## 2. Apply the migrations (0001 → 0014, in order)
 
 The schema lives in `db/migrations/`:
 
@@ -40,6 +40,7 @@ The schema lives in `db/migrations/`:
 | `0011_call_team.sql` | The call team: roles, each caller's own list, handing over to closers, numbers per person |
 | `0012_call_duration.sql` | Minutes talked on each answered call |
 | `0013_call_board.sql` | The call team's leaderboard (`call_leaderboard`) |
+| `0014_manual_access.sql` | Bots paid by hand: the manager's Customers page (`grant_bot_access`) |
 
 Never run `scripts/db/supabase-stubs.sql`, `rls-test.sql`, `launch-test.sql`, `bots-test.sql`
 or `billing-test.sql` on the real
@@ -129,6 +130,52 @@ Dashboard → **Authentication**:
 4. **SMTP**: the built-in sender is for testing only (a few e-mails per hour). Before
    launch, set a custom SMTP sender under **Authentication → Emails → SMTP Settings**
    (separate decision: it needs an e-mail provider account).
+
+### Ready e-mail templates (Turkish)
+
+Supabase → **Authentication → Emails → Templates**. Paste each subject and body as they are
+(the body field takes HTML). They need the custom SMTP sender (step 4) to reach anyone.
+
+**Confirm signup**: subject `Sandy Labs hesabınızı doğrulayın`
+
+```html
+<p>Merhaba,</p>
+<p>Sandy Labs hesabınızı açmak için aşağıdaki bağlantıya tıklayın:</p>
+<p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Hesabımı doğrula</a></p>
+<p>Bu e-postayı siz istemediyseniz görmezden gelebilirsiniz.</p>
+<p>Sandy Labs</p>
+```
+
+**Magic Link** (sign-in with a code): subject `Sandy Labs giriş kodunuz: {{ .Token }}`
+
+```html
+<p>Merhaba,</p>
+<p>Sandy Labs giriş kodunuz:</p>
+<p style="font-size:28px;letter-spacing:6px;font-weight:bold">{{ .Token }}</p>
+<p>Kodu giriş sayfasına yazın. Bir kez ve kısa bir süre geçerlidir.</p>
+<p>Bu kodu siz istemediyseniz görmezden gelebilirsiniz; hesabınıza kimse giremez.</p>
+<p>Sandy Labs</p>
+```
+
+**Reset password**: subject `Sandy Labs şifrenizi yenileyin`
+
+```html
+<p>Merhaba,</p>
+<p>Yeni şifre belirlemek için aşağıdaki bağlantıya tıklayın:</p>
+<p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery">Şifremi yenile</a></p>
+<p>Bu isteği siz yapmadıysanız görmezden gelebilirsiniz; şifreniz değişmez.</p>
+<p>Sandy Labs</p>
+```
+
+### The first manager
+
+Sign up on the site with your own e-mail, then in **SQL Editor** (with your address):
+
+```sql
+insert into public.internal_staff (user_id, role, display_name)
+select id, 'manager', 'Yönetici' from auth.users where email = lower('you@example.com')
+on conflict (user_id) do update set role = 'manager', active = true;
+```
 
 ## 4. Storage
 

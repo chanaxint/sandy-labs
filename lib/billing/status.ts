@@ -30,13 +30,13 @@ export type Standing =
   | { kind: "none" }
   | { kind: "trial"; endsAt: string; daysLeft: number }
   | { kind: "trial_over"; endedAt: string }
-  | { kind: "paid"; status: "active" | "pending"; periodEnd: string | null }
+  | { kind: "paid"; status: "active" | "pending"; periodEnd: string | null; manual?: boolean }
   | { kind: "past_due" | "suspended" }
   /** Canceled, with time already paid for still to run: the bots work until then. */
   | { kind: "ending"; until: string }
   | { kind: "ended"; status: "canceled" | "expired" };
 
-type Sub = Pick<BotSubscriptionRow, "status" | "trial_ends_at" | "current_period_end">;
+type Sub = Pick<BotSubscriptionRow, "status" | "trial_ends_at" | "current_period_end"> & { provider?: BotSubscriptionRow["provider"] };
 
 export function standing(sub: Sub | null, now = Date.now()): Standing {
   if (!sub) return { kind: "none" };
@@ -47,8 +47,15 @@ export function standing(sub: Sub | null, now = Date.now()): Standing {
       return { kind: "trial", endsAt: sub.trial_ends_at!, daysLeft: Math.ceil((end - now) / 86_400_000) };
     }
     case "active":
-    case "pending":
+    case "pending": {
+      // Paid by hand (0014): open until the last paid moment, then ended.
+      if (sub.provider === "manual") {
+        const until = Date.parse(sub.current_period_end ?? "");
+        if (!Number.isFinite(until) || until <= now) return { kind: "ended", status: "expired" };
+        return { kind: "paid", status: "active", periodEnd: sub.current_period_end, manual: true };
+      }
       return { kind: "paid", status: sub.status, periodEnd: sub.current_period_end };
+    }
     case "past_due":
     case "suspended":
       return { kind: sub.status };

@@ -21,6 +21,9 @@ import type { MemberContext } from "./context";
  */
 
 const live = ["trialing", "pending", "active", "past_due", "suspended"] as const;
+
+/** iyzico's reference for a subscription paid through iyzico; null for the trial or one paid by hand. */
+const iyzicoRef = (sub: Pick<BotSubscriptionRow, "provider" | "provider_ref"> | null) => (sub?.provider === "iyzico" ? sub.provider_ref : null);
 type Fail = { ok: false; error: ActionError };
 
 
@@ -205,10 +208,11 @@ export async function syncFromIyzico(ref: string): Promise<boolean> {
 
 /** A paid subscription not checked with iyzico for an hour is read again (a missed webhook). */
 export async function refreshIfStale(sub: BotSubscriptionRow | null): Promise<boolean> {
-  if (!sub?.provider_ref || !(live as readonly string[]).includes(sub.status)) return false;
-  const last = Date.parse(sub.synced_at ?? "");
+  const ref = iyzicoRef(sub);
+  if (!ref || !(live as readonly string[]).includes(sub!.status)) return false;
+  const last = Date.parse(sub!.synced_at ?? "");
   if (Number.isFinite(last) && Date.now() - last < 3600_000) return false;
-  return syncFromIyzico(sub.provider_ref);
+  return syncFromIyzico(ref);
 }
 
 /** Cancels the brand's paid subscription at iyzico (owners only), then stores iyzico's state. */
@@ -216,9 +220,10 @@ export async function cancelBotSubscription(ctx: MemberContext): Promise<{ ok: t
   if (ctx.role !== "owner") return { ok: false, error: "owner_only" };
   if (!iyzicoConfigured()) return { ok: false, error: "payments_closed" };
   const sub = await getBotSubscription(ctx);
-  if (!sub?.provider_ref || !(live as readonly string[]).includes(sub.status)) return { ok: false, error: "invalid" };
-  if (!(await cancelSubscription(sub.provider_ref))) return { ok: false, error: "provider" };
-  await syncFromIyzico(sub.provider_ref);
+  const ref = iyzicoRef(sub);
+  if (!ref || !(live as readonly string[]).includes(sub!.status)) return { ok: false, error: "invalid" };
+  if (!(await cancelSubscription(ref))) return { ok: false, error: "provider" };
+  await syncFromIyzico(ref);
   return { ok: true };
 }
 
@@ -230,9 +235,10 @@ export async function startCardUpdate(ctx: MemberContext, lang: "tr" | "en"): Pr
   if (ctx.role !== "owner") return { ok: false, error: "owner_only" };
   if (!iyzicoConfigured()) return { ok: false, error: "payments_closed" };
   const sub = await getBotSubscription(ctx);
-  if (!sub?.provider_ref || !(live as readonly string[]).includes(sub.status)) return { ok: false, error: "invalid" };
+  const ref = iyzicoRef(sub);
+  if (!ref || !(live as readonly string[]).includes(sub!.status)) return { ok: false, error: "invalid" };
   const content = await initCardUpdate({
-    ref: sub.provider_ref,
+    ref,
     conversationId: crypto.randomUUID(),
     callbackUrl: `${siteUrl()}/api/billing/iyzico/card?w=${ctx.workspaceId}`,
     locale: lang,
@@ -253,7 +259,7 @@ export async function afterCardUpdate(workspaceId: string): Promise<boolean> {
     .select("provider_ref, status")
     .eq("workspace_id", workspaceId)
     .in("status", [...live])
-    .not("provider_ref", "is", null)
+    .eq("provider", "iyzico")
     .maybeSingle();
   const ref = (data as { provider_ref: string | null } | null)?.provider_ref;
   return ref ? syncFromIyzico(ref) : false;
@@ -263,7 +269,8 @@ export async function afterCardUpdate(workspaceId: string): Promise<boolean> {
 export async function chargeHistory(ctx: MemberContext): Promise<IyzicoCharge[] | null> {
   if (!iyzicoConfigured()) return null;
   const sub = await getBotSubscription(ctx);
-  if (!sub?.provider_ref) return [];
-  const fresh = await retrieveSubscription(sub.provider_ref);
-  return fresh && fresh.ref === sub.provider_ref ? fresh.charges : null;
+  const ref = iyzicoRef(sub);
+  if (!ref) return [];
+  const fresh = await retrieveSubscription(ref);
+  return fresh && fresh.ref === ref ? fresh.charges : null;
 }

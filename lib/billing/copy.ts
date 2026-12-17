@@ -29,6 +29,11 @@ export const billingCopy = {
   paid: {
     title: { en: "Subscribed: {offer}", tr: "Abone: {offer}" },
     next: { en: "Renews on {date}.", tr: "{date} tarihinde yenilenir." },
+    manual: {
+      en: "Paid by transfer, open until {date}. To go on after that, write to us and we'll extend it.",
+      tr: "Havaleyle ödendi, {date} tarihine kadar açık. Sonrasında devam etmek için bize yazın, süreyi uzatalım.",
+    },
+    custom: { en: "Your own set", tr: "Size özel set" },
     starting: { en: "Your subscription is starting; this page updates once iyzico confirms the first payment.", tr: "Aboneliğiniz başlıyor; iyzico ilk ödemeyi onaylayınca bu sayfa güncellenir." },
     cancel: { en: "Cancel subscription", tr: "Aboneliği iptal et" },
     cancelConfirm: {

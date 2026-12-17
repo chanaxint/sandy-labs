@@ -4,15 +4,19 @@
  * paid time runs out), nothing otherwise. Pure.
  */
 import type { BotSubscriptionRow } from "@/lib/db/types";
-import { noLimits, offerById, trialLimits, type Limits } from "./catalog";
+import { customLimits, customOfferId, noLimits, offerById, trialLimits, type Limits } from "./catalog";
 import { standing } from "./status";
 
-type Sub = Pick<BotSubscriptionRow, "status" | "trial_ends_at" | "current_period_end" | "offer">;
+type Sub = Pick<BotSubscriptionRow, "status" | "trial_ends_at" | "current_period_end" | "offer"> &
+  Partial<Pick<BotSubscriptionRow, "bots" | "provider">>;
 
 export function limitsFor(sub: Sub | null, now = Date.now()): Limits {
   const s = standing(sub, now);
   if (s.kind === "trial") return trialLimits;
-  if (s.kind === "paid" || s.kind === "ending") return offerById(sub!.offer)?.limits ?? noLimits;
+  if (s.kind === "paid" || s.kind === "ending") {
+    if (sub!.offer === customOfferId) return customLimits(sub!.bots ?? []);
+    return offerById(sub!.offer)?.limits ?? noLimits;
+  }
   return noLimits;
 }
 

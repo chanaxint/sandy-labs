@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Limits } from "@/lib/billing/catalog";
+import { customOfferId, type Limits } from "@/lib/billing/catalog";
 import { billingCopy as c, priceLines } from "@/lib/billing/copy";
 import type { Standing } from "@/lib/billing/status";
 import { actionErrors, clientError } from "@/lib/account/copy";
@@ -51,6 +51,7 @@ export function BotPlan({
 }) {
   const { lang } = useLang();
   const current = offers.find((o) => o.id === offerId) ?? null;
+  const currentName = current?.name[lang] ?? (offerId === customOfferId ? c.paid.custom[lang] : "");
   const date = (iso: string | null) => (iso ? new Intl.DateTimeFormat(lang === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso)) : "–");
   const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
   const canTrial = standing.kind === "none" && trialAvailable;
@@ -65,15 +66,19 @@ export function BotPlan({
       break;
     case "trial":
       title = standing.daysLeft <= 1 ? c.trial.lastDay[lang] : fill(c.trial.title[lang], { n: String(standing.daysLeft) });
-      lede = `${fill(c.trial.ends[lang], { offer: current?.name[lang] ?? "", date: date(standing.endsAt) })} ${c.trial.keep[lang]}`;
+      lede = `${fill(c.trial.ends[lang], { offer: currentName, date: date(standing.endsAt) })} ${c.trial.keep[lang]}`;
       break;
     case "trial_over":
       title = c.trialOver.title[lang];
       lede = fill(c.trialOver.lede[lang], { date: date(standing.endedAt) });
       break;
     case "paid":
-      title = fill(c.paid.title[lang], { offer: current?.name[lang] ?? "" });
-      lede = standing.status === "pending" || !standing.periodEnd ? c.paid.starting[lang] : fill(c.paid.next[lang], { date: date(standing.periodEnd) });
+      title = fill(c.paid.title[lang], { offer: currentName });
+      lede = standing.manual
+        ? fill(c.paid.manual[lang], { date: date(standing.periodEnd) })
+        : standing.status === "pending" || !standing.periodEnd
+          ? c.paid.starting[lang]
+          : fill(c.paid.next[lang], { date: date(standing.periodEnd) });
       break;
     case "past_due":
       title = c.pastDue.title[lang];
@@ -116,7 +121,7 @@ export function BotPlan({
           <p className="mt-4 text-[0.92rem] text-stone">{c.card.ownerOnly[lang]}</p>
         ) : null
       ) : null}
-      {standing.kind === "paid" ? <Cancel workspaceId={workspaceId} owner={owner} /> : null}
+      {standing.kind === "paid" && !standing.manual ? <Cancel workspaceId={workspaceId} owner={owner} /> : null}
       {standing.kind === "suspended" ? (
         <Link href="/contact?topic=flow" className="btn btn-quiet mt-5">
           {c.contact[lang]} <span aria-hidden>→</span>

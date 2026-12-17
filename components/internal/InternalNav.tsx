@@ -3,9 +3,10 @@
 import Link from "next/link";
 import type { CallRole } from "@/lib/db/types";
 import { teamCopy as t } from "@/lib/internal/calls/team";
+import { customersCopy } from "@/lib/internal/customers";
 import { useLang } from "@/lib/i18n/lang";
 
-export type InternalPage = "list" | "queue" | "numbers" | "team";
+export type InternalPage = "list" | "queue" | "numbers" | "team" | "customers";
 
 /** The call team's pages, as each role has them (docs/call-list.md "The team"). */
 export function InternalNav({ role, current }: { role: CallRole; current: InternalPage }) {
@@ -14,7 +15,12 @@ export function InternalNav({ role, current }: { role: CallRole; current: Intern
     ...(role !== "closer" ? [{ id: "list" as const, href: "/internal/calls", label: t.navList[lang] }] : []),
     ...(role !== "caller" ? [{ id: "queue" as const, href: "/internal/calls/queue", label: t.navQueue[lang] }] : []),
     { id: "numbers", href: "/internal/calls/summary", label: t.navNumbers[lang] },
-    ...(role === "manager" ? [{ id: "team" as const, href: "/internal/team", label: t.navTeam[lang] }] : []),
+    ...(role === "manager"
+      ? [
+          { id: "team" as const, href: "/internal/team", label: t.navTeam[lang] },
+          { id: "customers" as const, href: "/internal/customers", label: customersCopy.nav[lang] },
+        ]
+      : []),
   ];
   return (
     <nav aria-label={t.navTeam[lang]} className="mx-auto w-full max-w-[56rem] px-4 lg:mx-0 lg:px-0 pt-6 sm:px-6" data-internal-nav>

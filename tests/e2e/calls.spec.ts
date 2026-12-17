@@ -7,7 +7,7 @@ import { collectErrors } from "./helpers";
  * the list with made-up places, Google's attribution under it, and one-tap outcomes.
  */
 test("the call list is hidden while accounts aren't connected", async ({ request }) => {
-  for (const path of ["/internal/calls", "/internal/calls/summary", "/internal/calls/queue", "/internal/calls/place/ChIJ_place_0001", "/internal/team"]) {
+  for (const path of ["/internal/calls", "/internal/calls/summary", "/internal/calls/queue", "/internal/calls/place/ChIJ_place_0001", "/internal/team", "/internal/customers"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
   const today = await request.post("/api/internal/calls/today", { data: {} });
@@ -16,6 +16,7 @@ test("the call list is hidden while accounts aren't connected", async ({ request
   expect((await request.post("/api/internal/calls/log", { data: { place_id: "ChIJ_place_0001", outcome: "busy" } })).status()).toBe(503);
   expect((await request.get("/api/internal/calls/export")).status()).toBe(503);
   expect((await request.get("/api/internal/calls/board?period=week")).status()).toBe(503);
+  expect((await request.post("/api/internal/customers", { data: { workspace_id: "10000000-0000-4000-a000-000000000001", bots: ["assistant"], until: "2027-01-01" } })).status()).toBe(503);
   expect((await request.post("/api/internal/calls/places", { data: { ids: ["ChIJ_place_0001"] } })).status()).toBe(503);
   expect((await request.post("/api/internal/team", { data: { email: "a@example.test", role: "caller" } })).status()).toBe(503);
 });
@@ -108,7 +109,7 @@ test("the closer queue: who handed it over, the history, details on request, the
 test("the manager's numbers and team", async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto("/studio/calls?view=summary");
-  await expect(page.locator("[data-internal-nav] a")).toHaveCount(4);
+  await expect(page.locator("[data-internal-nav] a")).toHaveCount(5);
   await page.locator('[data-period="month"]').click();
   for (const name of ["Ayşe", "Mert", "Selin", "Deniz"]) await expect(page.locator(`[data-person="${name}"]`).first()).toBeVisible();
   await expect(page.locator("[data-call-summary]")).toBeVisible();
@@ -117,5 +118,30 @@ test("the manager's numbers and team", async ({ page }) => {
   // The manager can't take themselves off or change their own role.
   await expect(page.locator('[data-member="sahip@ornek.example"] [data-member-toggle]')).toHaveCount(0);
   await expect(page.locator('[data-member="sahip@ornek.example"] [data-member-role]')).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test("the manager's customers: where each brand stands, its bots opened by hand until a day", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/studio/calls?view=customers");
+  await expect(page.locator('[data-internal-nav] a[aria-current="page"]')).toHaveAttribute("href", "/internal/customers");
+  const items = page.locator("[data-customer]");
+  await expect(items).toHaveCount(4);
+  await expect(page.locator('[data-customer="Ekin Gıda"]')).toHaveAttribute("data-access", "manual");
+  await expect(page.locator('[data-customer="Konak Diş"]')).toHaveAttribute("data-access", "trial_over");
+  await page.getByLabel(/Search brand|Marka ya da/).fill("konak");
+  await expect(items).toHaveCount(1);
+  const konak = items.first();
+  await konak.locator("[data-customer-open]").click();
+  // What they set up is ticked to start with; a package button sets its bots.
+  await expect(konak.locator('[data-grant-bot="assistant"]')).toBeChecked();
+  await konak.locator('[data-grant-package="bots-money"]').click();
+  await expect(konak.locator('[data-grant-bot="invoices"]')).toBeChecked();
+  await expect(konak.locator('[data-grant-bot="assistant"]')).not.toBeChecked();
+  await expect(konak.locator('[data-grant-package="bots-money"]')).toHaveAttribute("aria-pressed", "true");
+  await konak.locator('[data-grant-bot="assistant"]').check();
+  await expect(konak.locator('[data-grant-package="bots-money"]')).toHaveAttribute("aria-pressed", "false");
+  await konak.locator("[data-grant-save]").click();
+  await expect(konak.locator("[data-grant-done]")).toBeVisible();
   expect(errors).toEqual([]);
 });

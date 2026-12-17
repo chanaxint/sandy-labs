@@ -133,3 +133,15 @@ export function previewBoard(period: "today" | "week" = "today"): import("./boar
     }),
   };
 }
+
+/** Made-up brands for the Customers page (dates relative to now, so they never go stale). */
+export function previewBrands(now = Date.now()): import("../customers").BrandAccess[] {
+  const at = (days: number) => new Date(now + days * 86_400_000).toISOString();
+  const base = { sector: null, note: null, offer: null, provider: null, trial_ends_at: null, current_period_end: null };
+  return [
+    { ...base, workspace_id: "10000000-0000-4000-a000-000000000001", brand_name: "Ekin Gıda", sector: "Gıda toptancısı", created_at: at(-12), owner_email: "ekin@example.test", status: "active", provider: "manual", offer: "bots-money", bots: ["invoices", "collections", "quotes", "reports", "orders"], current_period_end: at(24), note: "Fatura 2026-014 · 1.610 TL", installs: ["collections", "invoices"] },
+    { ...base, workspace_id: "10000000-0000-4000-a000-000000000002", brand_name: "Atölye Mavi", sector: "Mobilya", created_at: at(-4), owner_email: "mavi@example.test", status: "trialing", offer: "bots-people", bots: ["assistant", "knowledge"], trial_ends_at: at(3), installs: ["assistant"] },
+    { ...base, workspace_id: "10000000-0000-4000-a000-000000000003", brand_name: "Konak Diş", sector: "Diş kliniği", created_at: at(-20), owner_email: "konak@example.test", status: "trialing", offer: "bots-people", bots: ["assistant", "knowledge"], trial_ends_at: at(-6), installs: ["assistant"] },
+    { ...base, workspace_id: "10000000-0000-4000-a000-000000000004", brand_name: null, created_at: at(-1), owner_email: "yeni@example.test", status: null, bots: null, installs: [] },
+  ];
+}

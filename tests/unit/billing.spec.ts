@@ -5,6 +5,7 @@ import { billingDetailsSchema, trMobile, validTckn } from "@/lib/billing/custome
 import { iyzicoAuthorization } from "@/lib/billing/iyzicoAuth";
 import { botsWithAccess, fromIyzicoStatus, standing } from "@/lib/billing/status";
 import { chargeStatus, iyzicoDate, readCharges } from "@/lib/billing/charges";
+import { accessOf, cleanBots, monthsAhead, offerFor } from "@/lib/internal/customers";
 
 test("the iyzico signature is the one its official SDK makes (iyzipay-node 2.0.71)", () => {
   const body = JSON.stringify({ locale: "tr", conversationId: "c1", pricingPlanReferenceCode: "p1" });
@@ -126,4 +127,35 @@ test("the trial-ending e-mail says only what is true, in the owner's language", 
   expect(en.text).toContain("Subscriptions aren't open yet");
   expect(en.text).toContain(base.contactUrl);
   expect(en.text).not.toContain(base.botsUrl);
+});
+
+test("paid by hand (0014): open until the last paid moment, then ended; a set of its own adds up its packages' limits", () => {
+  const now = Date.parse("2026-12-17T09:00:00Z");
+  const row = { status: "active" as const, trial_ends_at: null, provider: "manual" as const, offer: "bots-custom", bots: ["assistant", "invoices"] as ("assistant" | "invoices")[] };
+  const open = { ...row, current_period_end: "2027-01-17T20:59:59Z" };
+  expect(standing(open, now)).toEqual({ kind: "paid", status: "active", periodEnd: open.current_period_end, manual: true });
+  expect(botsWithAccess(open, now)).toEqual(["assistant", "invoices"]);
+  const lapsed = { ...row, current_period_end: "2026-12-16T20:59:59Z" };
+  expect(standing(lapsed, now)).toEqual({ kind: "ended", status: "expired" });
+  expect(botsWithAccess(lapsed, now)).toEqual([]);
+  expect(limitsFor(lapsed, now)).toEqual(noLimits);
+  // assistant → "Customers & team", invoices → "Money matters": both packages' limits.
+  const money = offerById("bots-money")!.limits;
+  const people = offerById("bots-people")!.limits;
+  expect(limitsFor(open, now)).toEqual({ documents: money.documents + people.documents, chatReplies: money.chatReplies + people.chatReplies, aiUsd: money.aiUsd + people.aiUsd });
+  // An iyzico row is iyzico's word: its period end is not checked here.
+  expect(standing({ ...lapsed, provider: "iyzico" }, now).kind).toBe("paid");
+});
+
+test("the Customers page: a package's exact bots name it, anything else is a set of its own; quick days by month", () => {
+  expect(offerFor(["collections", "invoices", "quotes", "reports", "orders"])).toBe("bots-money");
+  expect(offerFor(["invoices"])).toBe("bots-custom");
+  expect(cleanBots(["orders", "nope", "assistant"])).toEqual(["assistant", "orders"]);
+  expect(monthsAhead(1, new Date("2026-01-31T10:00:00Z"))).toBe("2026-02-28");
+  expect(monthsAhead(12, new Date("2026-12-17T10:00:00Z"))).toBe("2027-12-17");
+  const brand = { workspace_id: "w", brand_name: "X", sector: null, created_at: "", owner_email: null, offer: null, bots: null, note: null, installs: [] };
+  const now = Date.parse("2026-12-17T09:00:00Z");
+  expect(accessOf({ ...brand, status: null, provider: null, trial_ends_at: null, current_period_end: null }, now).kind).toBe("none");
+  expect(accessOf({ ...brand, status: "trialing", provider: null, trial_ends_at: "2026-12-10T00:00:00Z", current_period_end: null }, now).kind).toBe("trial_over");
+  expect(accessOf({ ...brand, status: "active", provider: "manual", trial_ends_at: null, current_period_end: "2027-01-01T00:00:00Z" }, now)).toEqual({ kind: "manual", until: "2027-01-01T00:00:00Z" });
 });

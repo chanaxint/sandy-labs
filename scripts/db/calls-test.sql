@@ -227,3 +227,53 @@ select t.raises('board: no far-off days', 'select * from public.call_leaderboard
 do $$ begin perform t.as_user('user_b'); end $$;
 select t.raises('board: not for outsiders', 'select * from public.call_leaderboard(current_date)', '42501');
 reset role;
+
+-- Paid by hand (0014): the manager opens a brand's bots until a day --------------------------
+insert into public.workspaces (brand_name, created_by) values ('Manual Co', t.id('user_b'));
+insert into t.ids select 'ws_man', id from public.workspaces where brand_name = 'Manual Co';
+insert into public.memberships (workspace_id, user_id, role) values (t.id('ws_man'), t.id('user_b'), 'owner');
+insert into public.bot_subscriptions (workspace_id, offer, bots, status, trial_ends_at)
+  values (t.id('ws_man'), 'bots-people', array['assistant', 'knowledge'], 'trialing', now() + interval '2 days');
+set role authenticated;
+do $$ begin perform t.as_user('user_d'); end $$;
+select t.raises('access: a closer cannot open bots',
+  format('select public.grant_bot_access(%L, ''bots-people'', array[''assistant''], current_date + 30, null)', t.id('ws_man')), '42501');
+select t.raises('access: a closer cannot list the brands', 'select * from public.bot_access_brands()', '42501');
+do $$ begin perform t.as_user('user_b'); end $$;
+select t.raises('access: a customer cannot open their own bots',
+  format('select public.grant_bot_access(%L, ''bots-people'', array[''assistant''], current_date + 30, null)', t.id('ws_man')), '42501');
+do $$ begin perform t.as_user('user_a'); end $$;
+select t.check('access: the manager lists the brand with its owner and trial',
+  format('(select owner_email is not null and status = ''trialing'' from public.bot_access_brands() where workspace_id = %L)', t.id('ws_man')));
+select t.raises('access: no day in the past', format('select public.grant_bot_access(%L, ''bots-people'', array[''assistant''], current_date - 1, null)', t.id('ws_man')), '22023');
+select t.raises('access: no day over 400 days ahead', format('select public.grant_bot_access(%L, ''bots-people'', array[''assistant''], current_date + 500, null)', t.id('ws_man')), '22023');
+select t.raises('access: no unknown bot', format('select public.grant_bot_access(%L, ''bots-custom'', array[''nope''], current_date + 30, null)', t.id('ws_man')), '23514');
+select t.allowed('access: the manager opens the set until a day',
+  format('select public.grant_bot_access(%L, ''bots-custom'', array[''assistant'', ''invoices''], current_date + 30, ''Invoice 14'')', t.id('ws_man')));
+reset role;
+select t.check('access: the trial ended there, one live manual row',
+  format('(select count(*) filter (where status = ''canceled'') = 1 and count(*) filter (where status = ''active'' and provider = ''manual'' and customer_ref = ''Invoice 14'') = 1 from public.bot_subscriptions where workspace_id = %L)', t.id('ws_man')));
+set role authenticated;
+do $$ begin perform t.as_user('user_a'); end $$;
+select t.allowed('access: extending updates the same row',
+  format('select public.grant_bot_access(%L, ''bots-people'', array[''assistant'', ''knowledge''], current_date + 90, null)', t.id('ws_man')));
+reset role;
+select t.check('access: still one live row, longer, the new bots',
+  format('(select count(*) = 1 and bool_and(offer = ''bots-people'' and current_period_end > now() + interval ''80 days'' and customer_ref is null) from public.bot_subscriptions where workspace_id = %L and status = ''active'')', t.id('ws_man')));
+set role authenticated;
+do $$ begin perform t.as_user('user_b'); end $$;
+select t.sees('access: the customer sees their brand''s rows', format('select 1 from public.bot_subscriptions where workspace_id = %L', t.id('ws_man')), 2);
+do $$ begin perform t.as_user('user_a'); end $$;
+select t.check('access: ending it', format('public.end_bot_access(%L)', t.id('ws_man')));
+select t.check('access: ending twice finds nothing', format('not public.end_bot_access(%L)', t.id('ws_man')));
+reset role;
+insert into public.workspaces (brand_name, created_by) values ('Card Co', t.id('user_b'));
+insert into t.ids select 'ws_card', id from public.workspaces where brand_name = 'Card Co';
+insert into public.bot_subscriptions (workspace_id, offer, bots, status, current_period_end, provider, provider_ref)
+  values (t.id('ws_card'), 'bots-money', array['invoices'], 'active', now() + interval '20 days', 'iyzico', 'iyz-card-co');
+set role authenticated;
+do $$ begin perform t.as_user('user_a'); end $$;
+select t.raises('access: a brand paying through iyzico is left to iyzico',
+  format('select public.grant_bot_access(%L, ''bots-money'', array[''invoices''], current_date + 30, null)', t.id('ws_card')), '55000');
+select t.check('access: and end_bot_access leaves it alone', format('not public.end_bot_access(%L)', t.id('ws_card')));
+reset role;

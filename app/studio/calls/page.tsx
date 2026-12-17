@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { CallList } from "@/components/internal/CallList";
 import { CallSummary } from "@/components/internal/CallSummary";
 import { CloserQueue } from "@/components/internal/CloserQueue";
+import { CustomerAccess } from "@/components/internal/CustomerAccess";
 import { InternalShell } from "@/components/internal/InternalShell";
 import { TeamManager } from "@/components/internal/TeamManager";
 import { TeamNumbers } from "@/components/internal/TeamNumbers";
 import {
   previewBoard,
+  previewBrands,
   previewClosers,
   previewIds,
   previewLogs,
@@ -28,7 +30,7 @@ export const metadata: Metadata = { title: "Call list preview · Sandy Labs", ro
  */
 export default async function CallListPreview({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const { view } = await searchParams;
-  const shell = (role: "manager" | "caller" | "closer", current: "list" | "queue" | "numbers" | "team", me: string, children: React.ReactNode) => (
+  const shell = (role: "manager" | "caller" | "closer", current: "list" | "queue" | "numbers" | "team" | "customers", me: string, children: React.ReactNode) => (
     <InternalShell role={role} current={current} me={me} board={previewBoard()} preview={{ today: previewBoard(), week: previewBoard("week") }}>
       {children}
     </InternalShell>
@@ -44,6 +46,10 @@ export default async function CallListPreview({ searchParams }: { searchParams: 
       ) : view === "queue" ? (
         shell("closer", "queue", previewIds.deniz, <>
           <CloserQueue items={previewQueue} names={previewNames} manager={false} preview={previewPlaces} />
+        </>)
+      ) : view === "customers" ? (
+        shell("manager", "customers", previewMe, <>
+          <CustomerAccess brands={previewBrands()} preview />
         </>)
       ) : view === "team" ? (
         shell("manager", "team", previewMe, <>

@@ -79,3 +79,17 @@ export const offers: Offer[] = botPackages.map((p) => ({
 }));
 
 export const offerById = (id: string) => offers.find((o) => o.id === id) ?? null;
+
+/**
+ * A set chosen bot by bot, opened by hand (/internal/customers, migration 0014): never sold
+ * through iyzico. Its limits are those of every package holding one of its bots, added up.
+ */
+export const customOfferId = "bots-custom";
+
+export function customLimits(bots: readonly string[]): Limits {
+  const touched = offers.filter((o) => o.bots.some((b) => bots.includes(b)));
+  return touched.reduce<Limits>(
+    (sum, o) => ({ documents: sum.documents + o.limits.documents, chatReplies: sum.chatReplies + o.limits.chatReplies, aiUsd: sum.aiUsd + o.limits.aiUsd }),
+    { ...noLimits },
+  );
+}

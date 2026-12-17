@@ -154,3 +154,29 @@ Bots tab opened, last check over an hour ago ─▶ the same read (a missed noti
 - A grace period after a failed charge (today none).
 - Custom bot sets ("Build your own set") are not sold yet: a pricing plan has one fixed price.
 - Invoices (e-Arşiv) for each charge: iyzico takes the payment, not the invoicing.
+
+## Paid by hand (until iyzico is connected)
+
+Owner's choice (December 2026): bots are sold one to one, paid by bank transfer and invoiced
+by hand. Migration `0014_manual_access.sql`; the call team's manager does it on
+`/internal/customers` (`components/internal/CustomerAccess.tsx`, `lib/internal/customers.ts`,
+`/api/internal/customers`):
+
+- Every brand that signed up is listed with its owner's e-mail, where its bots stand (no plan,
+  free trial until…, trial ended, paid by transfer until…, iyzico) and the bots it set up.
+- "Open bots": a package (or bots one by one: a set of its own, `bots-custom`, whose limits are
+  those of every package it touches, added up, `customLimits`), a last day (today to 400 days
+  ahead; +1/+3/+6/+12 months, run on from the paid day when extending) and a note (invoice
+  number, amount). `grant_bot_access` ends a running trial and writes one live row: status
+  `active`, provider `manual`, `current_period_end` the end of that day in Istanbul. Saving
+  again updates that row. "End now" (`end_bot_access`) closes it.
+- Saving tells the engine at once: bots left out of the set are paused and the brand's new
+  monthly limits are sent (`pushLimits` in `lib/data/botRunning.ts`: one install's own
+  settings again, at the revision the engine holds, so nothing else changes). "End now" pauses
+  them at once. The nightly sweep sends every running brand's limits again too.
+- The site treats a manual row as ended once that moment passes (`standing`), so the nightly
+  sweep pauses its bots at the engine; nothing has to be done on the day. A brand paying
+  through iyzico is never touched here (55000).
+- The customer's plan says "Paid by transfer, open until …" with no cancel button and no card.
+- For a real launch set `SANDY_PENDING_ACCESS=none` on the server: otherwise, while iyzico isn't
+  connected, every brand gets every bot (with the trial's limits).

@@ -320,7 +320,11 @@ Rules:
   suggested from the time since "Call" was pressed). Every call-team page sits in `InternalShell`: the team's
   leaderboard on the left (most calls first, today/this week, `call_leaderboard` in `0013_call_board.sql`,
   `/api/internal/calls/board`, `lib/internal/calls/board.ts`; one line that opens on phones) and "Your day" (`MyDay`)
-  over the list and the queue. Sign-in: password or a code by e-mail (`codeSignInAction`, existing accounts only). Preview `/studio/calls?view=queue|summary|team`.
+  over the list and the queue. Sign-in: password or a code by e-mail (`codeSignInAction`, existing accounts only).
+  Bots paid by hand (owner's choice until iyzico; `0014_manual_access.sql`, docs/billing-iyzico.md "Paid by hand"): the
+  manager's `/internal/customers` (`CustomerAccess.tsx`, `lib/internal/customers.ts`) lists every brand and opens its bots
+  until a day (provider `manual`, ended by `standing` once the day passes; `bots-custom` limits = `customLimits`); saving
+  pauses bots left out and sends the new limits to the engine (`pushLimits`, also in the nightly sweep). Vercel runs in `fra1` (`vercel.json`). Preview `/studio/calls?view=queue|summary|team`.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone
   cost ~12 MB instead of ~29 MB; the rest follows the scroll.

@@ -224,7 +224,7 @@ export type BotSubscriptionRow = {
   status: BotSubscriptionStatus;
   trial_ends_at: string | null;
   current_period_end: string | null;
-  provider: "iyzico" | null;
+  provider: "iyzico" | "manual" | null;
   provider_ref: string | null;
   customer_ref: string | null;
   started_by: string | null;
@@ -420,6 +420,31 @@ export type Database = {
       };
       call_team_names: { Args: Record<string, never>; Returns: { user_id: string; display_name: string; role: CallRole; active: boolean }[] };
       add_call_member: { Args: { p_email: string; p_role: CallRole; p_name?: string | null }; Returns: "added" | "no_account" };
+      /** 0014: the call team's manager opens brands' bots paid by hand. */
+      is_call_manager: { Args: Record<string, never>; Returns: boolean };
+      bot_access_brands: {
+        Args: Record<string, never>;
+        Returns: {
+          workspace_id: string;
+          brand_name: string | null;
+          sector: string | null;
+          created_at: string;
+          owner_email: string | null;
+          status: BotSubscriptionStatus | null;
+          provider: "iyzico" | "manual" | null;
+          offer: string | null;
+          bots: string[] | null;
+          trial_ends_at: string | null;
+          current_period_end: string | null;
+          note: string | null;
+          installs: string[];
+        }[];
+      };
+      grant_bot_access: {
+        Args: { p_workspace: string; p_offer: string; p_bots: string[]; p_until: string; p_note: string | null };
+        Returns: BotSubscriptionRow;
+      };
+      end_bot_access: { Args: { p_workspace: string }; Returns: boolean };
       /** 0013: everyone's counts since a day (Istanbul), most calls first; any active member. */
       call_leaderboard: {
         Args: { p_from: string };

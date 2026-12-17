@@ -12,6 +12,6 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
   const ctx = await pageMember(params);
   if (!ctx) return null;
   const sub = await getBotSubscription(ctx);
-  const can = iyzicoConfigured() && Boolean(sub?.provider_ref) && ["pending", "active", "past_due"].includes(sub?.status ?? "");
+  const can = iyzicoConfigured() && sub?.provider === "iyzico" && Boolean(sub.provider_ref) && ["pending", "active", "past_due"].includes(sub?.status ?? "");
   return <CardUpdate workspaceId={ctx.workspaceId} can={can} owner={ctx.role === "owner"} sandbox={iyzicoSandbox()} />;
 }

@@ -35,7 +35,7 @@ export default async function BotsPage({ params, searchParams }: { params: Promi
           trialAvailable={canTrial}
           owner={ctx.role === "owner"}
           notice={billing === "done" || billing === "failed" || billing === "card" ? billing : null}
-          paidBefore={Boolean(sub?.provider_ref)}
+          paidBefore={sub?.provider === "iyzico"}
         />
       }
       installs={installs.map((i) => ({

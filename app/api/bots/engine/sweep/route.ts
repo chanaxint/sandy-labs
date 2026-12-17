@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { guarded } from "@/lib/account/guard";
 import { engineConfigured } from "@/lib/bots/engine";
-import { pauseWithoutAccess, workspacesWithRunningBots } from "@/lib/data/botRunning";
+import { pauseWithoutAccess, pushLimits, workspacesWithRunningBots } from "@/lib/data/botRunning";
 import { sendTrialReminders } from "@/lib/data/trialReminders";
 import { fail } from "@/lib/data/http";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -24,7 +24,11 @@ export const GET = guarded(async (request: NextRequest) => {
   let brands: string[] = [];
   if (engineConfigured()) {
     brands = await workspacesWithRunningBots();
-    for (const ws of brands) paused += await pauseWithoutAccess(ws);
+    for (const ws of brands) {
+      paused += await pauseWithoutAccess(ws);
+      // The plan's limits may have changed since the engine last heard (a trial turned paid).
+      await pushLimits(ws);
+    }
   }
   const reminded = await sendTrialReminders();
   return NextResponse.json({ brands: brands.length, paused, reminded }, { headers: { "cache-control": "no-store" } });

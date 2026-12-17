@@ -1,6 +1,6 @@
 import "server-only";
 import type { ActionError } from "@/lib/account/copy";
-import { engineConfigured, setEngineState } from "@/lib/bots/engine";
+import { engineConfigured, sendSettings, setEngineState } from "@/lib/bots/engine";
 import type { BusinessBotId } from "@/lib/bots/ids";
 import type { BotInstallRow } from "@/lib/db/types";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -66,4 +66,26 @@ export async function workspacesWithRunningBots(limit = 500): Promise<string[]> 
   if (!admin) return [];
   const { data } = await admin.from("bot_installs").select("workspace_id").in("status", ["testing", "live"]).limit(limit * 8);
   return [...new Set(((data ?? []) as { workspace_id: string }[]).map((r) => r.workspace_id))].slice(0, limit);
+}
+
+/**
+ * Brings the engine's monthly limits for a brand in line with its plan now (the engine keeps
+ * them per brand, from the last settings or start it was sent). Re-sends one install's own
+ * settings at the revision the engine already holds: its status there doesn't change. Used
+ * when a plan is opened, extended or ended by hand, and by the nightly sweep.
+ */
+export async function pushLimits(workspaceId: string): Promise<boolean> {
+  if (!engineConfigured()) return false;
+  const admin = createAdminClient();
+  if (!admin) return false;
+  const { data } = await admin
+    .from("bot_installs")
+    .select("id, workspace_id, bot, revision, engine_revision, status, settings, lang")
+    .eq("workspace_id", workspaceId)
+    .in("status", ["testing", "live", "paused"])
+    .limit(20);
+  const install = ((data ?? []) as (Install & Pick<BotInstallRow, "settings" | "lang">)[]).find((i) => i.engine_revision === i.revision);
+  if (!install) return false;
+  const sent = await sendSettings(install);
+  return sent.sent && sent.taken;
 }
