@@ -48,7 +48,13 @@ Account (person) ──< Membership >── Workspace (one brand)
 
 ## Recommendation for the 72-hour launch (pending the owner's approval)
 
-- **App hosting: Vercel (Pro for commercial use).** Next.js 16 runs as built, including
+- **Chosen by the owner (December 2026): the domain and DNS on Cloudflare, the site and the
+  bot engine on one Hetzner server** (Docker: `Dockerfile` here, standalone output with
+  `SANDY_STANDALONE=1`; compose, Caddy for HTTPS, the nightly sweep by cron: the engine repo's
+  `server/` and `KURULUM-SUNUCU.md`). Stage 1 is the showcase (no Supabase: accounts stay out
+  of sight), stage 2 the full system. The journey film's video stays out of the image
+  (`.dockerignore`); it is off the page. `vercel.json` stays for a later move.
+- **App hosting considered first: Vercel (Pro for commercial use).** Next.js 16 runs as built, including
   `proxy.ts` (the Studio lock). Cloudflare (Workers + OpenNext) was weighed and set aside
   for now: static asset files are capped at 25 MiB (the film's parts are 42–45 MB), the
   adapter does not recognise Next 16 `proxy.ts` yet (Node middleware), and Cloudflare

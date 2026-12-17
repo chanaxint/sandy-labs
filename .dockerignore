@@ -13,3 +13,7 @@ docs
 public/media/intro
 public/media/hero
 *.log
+# The journey film is off the page (CLAUDE.md): its video stays in the repo, not in the image.
+public/media/journey/*.bin
+public/media/journey/*.mp4
+public/media/journey/rider
