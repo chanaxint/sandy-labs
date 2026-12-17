@@ -6,6 +6,7 @@ import { iyzicoAuthorization } from "@/lib/billing/iyzicoAuth";
 import { botsWithAccess, fromIyzicoStatus, standing } from "@/lib/billing/status";
 import { chargeStatus, iyzicoDate, readCharges } from "@/lib/billing/charges";
 import { accessOf, cleanBots, monthsAhead, offerFor } from "@/lib/internal/customers";
+import { renewalEmail, teamNoticeEmail, usageEmail, usageShare } from "@/lib/billing/noticeEmails";
 
 test("the iyzico signature is the one its official SDK makes (iyzipay-node 2.0.71)", () => {
   const body = JSON.stringify({ locale: "tr", conversationId: "c1", pricingPlanReferenceCode: "p1" });
@@ -158,4 +159,16 @@ test("the Customers page: a package's exact bots name it, anything else is a set
   expect(accessOf({ ...brand, status: null, provider: null, trial_ends_at: null, current_period_end: null }, now).kind).toBe("none");
   expect(accessOf({ ...brand, status: "trialing", provider: null, trial_ends_at: "2026-12-10T00:00:00Z", current_period_end: null }, now).kind).toBe("trial_over");
   expect(accessOf({ ...brand, status: "active", provider: "manual", trial_ends_at: null, current_period_end: "2027-01-01T00:00:00Z" }, now)).toEqual({ kind: "manual", until: "2027-01-01T00:00:00Z" });
+});
+
+test("notices: the nearer of the two limits counts; the e-mails say the share, the day and what happens", () => {
+  expect(usageShare({ aiUsd: 12, aiUsdLimit: 15, chatReplies: 100, chatRepliesLimit: 1000 })).toBe(80);
+  expect(usageShare({ aiUsd: 1, aiUsdLimit: 15, chatReplies: 950, chatRepliesLimit: 1000 })).toBe(95);
+  expect(usageShare({ aiUsd: 20, aiUsdLimit: 15, chatReplies: 0, chatRepliesLimit: null })).toBe(100);
+  const u = usageEmail({ brand: "Ekin Gıda", lang: "tr", percent: 85, botsUrl: "https://x/b", contactUrl: "https://x/c" });
+  expect(u.subject).toBe("Ekin Gıda: bu ayın bot kullanımı %85");
+  expect(u.text).toContain("adını ve telefonunu");
+  const r = renewalEmail({ brand: null, lang: "en", until: "2027-01-17T20:59:59Z", botsUrl: "https://x/b", contactUrl: "https://x/c" });
+  expect(r.subject).toBe("your brand's bots: paid time ends on 17 January 2027");
+  expect(teamNoticeEmail("renewal", { brand: "Konak", owner: "k@x.test", until: "2027-01-17T20:59:59Z", customersUrl: "https://x/i" }).text).toContain("17 Ocak 2027");
 });

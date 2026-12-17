@@ -324,7 +324,10 @@ Rules:
   Bots paid by hand (owner's choice until iyzico; `0014_manual_access.sql`, docs/billing-iyzico.md "Paid by hand"): the
   manager's `/internal/customers` (`CustomerAccess.tsx`, `lib/internal/customers.ts`) lists every brand and opens its bots
   until a day (provider `manual`, ended by `standing` once the day passes; `bots-custom` limits = `customLimits`); saving
-  pauses bots left out and sends the new limits to the engine (`pushLimits`, also in the nightly sweep). Hosting (owner's choice): Cloudflare DNS + one Hetzner server for the site and the engine (Docker, the engine repo's
+  pauses bots left out and sends the new limits to the engine (`pushLimits`, also in the sweep). The sweep runs hourly;
+  it also e-mails once (`0015_bot_notices.sql`, `lib/data/notices.ts`): 80% of the month used (engine act "usage",
+  `getUsage`) and paid time ending in 3 days, to the owners and `CONTACT_TO_EMAIL`. Out of its month, the assistant takes
+  the visitor's name and number into the inbox instead of answering. Hosting (owner's choice): Cloudflare DNS + one Hetzner server for the site and the engine (Docker, the engine repo's
   `server/setup.sh`: stage 1 showcase without Supabase, stage 2 full; the sweep by cron); docs/saas-architecture.md. Preview `/studio/calls?view=queue|summary|team`.
 - Film media loading: each size downloads only a window around the position (`readAheadSeconds`
   45, phones 20, `readBehindSeconds` 8 in `lib/journey/config.ts`), so the first 8 s on a phone

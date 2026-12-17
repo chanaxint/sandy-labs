@@ -11,7 +11,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * settings, document, channels, test, pause, inbox: the site calling the engine. result: the engine calling the
  * site back with a document's result (signed with the same secret).
  */
-export type EngineAction = "settings" | "document" | "channels" | "result" | "test" | "pause" | "inbox" | "ask" | "forget" | "remove" | "calls";
+export type EngineAction = "settings" | "document" | "channels" | "result" | "test" | "pause" | "inbox" | "ask" | "forget" | "remove" | "calls" | "usage";
 export type EngineClaims = {
   /** workspace id */
   ws: string;

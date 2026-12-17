@@ -165,6 +165,40 @@ export async function getChannels(install: Pick<BotInstallRow, "id" | "workspace
   }
 }
 
+export type EngineUsage = { month: string; aiUsd: number; aiUsdLimit: number; chatReplies: number; chatRepliesLimit: number | null };
+
+/**
+ * A brand's month so far against its plan's limits, through any of its installs (the hourly
+ * sweep's warning e-mail, lib/data/notices.ts):
+ *   GET {BOT_ENGINE_URL}/v1/installs/{install id}/usage   Authorization: Bearer <…, action "usage">
+ *   → 200 { month, ai_usd, ai_usd_limit, chat_replies, chat_replies_limit }
+ * Null when the engine isn't there or answers otherwise.
+ */
+export async function getUsage(install: Pick<BotInstallRow, "id" | "workspace_id" | "bot" | "revision">): Promise<EngineUsage | null> {
+  if (!engineConfigured()) return null;
+  const base = (process.env.BOT_ENGINE_URL ?? "").replace(/\/$/, "");
+  const token = signEngineToken(
+    { ws: install.workspace_id, bot: install.bot, install: install.id, rev: install.revision, act: "usage" },
+    process.env.BOT_ENGINE_SECRET ?? "",
+  );
+  try {
+    const res = await fetch(`${base}/v1/installs/${encodeURIComponent(install.id)}/usage`, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const b = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+    const month = typeof b?.month === "string" && /^\d{4}-\d{2}$/.test(b.month) ? b.month : null;
+    const aiUsd = num(b?.ai_usd), aiUsdLimit = num(b?.ai_usd_limit), chatReplies = num(b?.chat_replies);
+    if (!month || aiUsd === null || aiUsdLimit === null || chatReplies === null) return null;
+    return { month, aiUsd, aiUsdLimit, chatReplies, chatRepliesLimit: num(b?.chat_replies_limit) };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Puts a tried bot to work, or pauses it (the customer's buttons on the Bots tab, and the site
  * pausing bots whose plan ended):

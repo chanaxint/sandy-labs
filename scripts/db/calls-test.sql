@@ -277,3 +277,22 @@ select t.raises('access: a brand paying through iyzico is left to iyzico',
   format('select public.grant_bot_access(%L, ''bots-money'', array[''invoices''], current_date + 30, null)', t.id('ws_card')), '55000');
 select t.check('access: and end_bot_access leaves it alone', format('not public.end_bot_access(%L)', t.id('ws_card')));
 reset role;
+
+-- Notices sent once (0015) ---------------------------------------------------------------------
+set role service_role;
+do $$
+begin
+  if not public.claim_bot_notice(t.id('ws_man'), 'usage80', '2026-12') then raise exception 'FAIL: first notice claim refused'; end if;
+  if public.claim_bot_notice(t.id('ws_man'), 'usage80', '2026-12') then raise exception 'FAIL: notice claimed twice'; end if;
+  if not public.claim_bot_notice(t.id('ws_man'), 'usage80', '2027-01') then raise exception 'FAIL: next month refused'; end if;
+  perform t.pass('notices: once per brand, kind and period');
+  perform public.release_bot_notice(t.id('ws_man'), 'usage80', '2026-12');
+  if not public.claim_bot_notice(t.id('ws_man'), 'usage80', '2026-12') then raise exception 'FAIL: not claimable after release'; end if;
+  perform t.pass('notices: released when the e-mail could not go, claimed again');
+end $$;
+reset role;
+set role authenticated;
+do $$ begin perform t.as_user('user_a'); end $$;
+select t.raises('notices: not for signed-in users', format('select public.claim_bot_notice(%L, ''renewal'', ''2027-01-31'')', t.id('ws_man')), '42501');
+select t.raises('notices: the table is closed to them', 'select * from public.bot_notices', '42501');
+reset role;

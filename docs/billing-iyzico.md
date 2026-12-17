@@ -180,3 +180,19 @@ by hand. Migration `0014_manual_access.sql`; the call team's manager does it on
 - The customer's plan says "Paid by transfer, open until …" with no cancel button and no card.
 - For a real launch set `SANDY_PENDING_ACCESS=none` on the server: otherwise, while iyzico isn't
   connected, every brand gets every bot (with the trial's limits).
+
+### Notices and the hourly sweep (0015)
+
+The sweep runs every hour (the server's cron, the engine repo's `server/sweep.sh`), so a plan
+paid by hand stops within an hour of its last day. It also sends, once each (`claim_bot_notice`,
+`lib/data/notices.ts`, words in `lib/billing/noticeEmails.ts`), to the brand's owners and a copy
+in Turkish to `CONTACT_TO_EMAIL`:
+
+- **80% of the month used**: the engine's count (`GET /v1/installs/{id}/usage`, act "usage",
+  `getUsage`), the nearer of AI spend and assistant replies to its limit; once a month.
+- **Paid time ending**: a plan paid by hand ending within three days; once per last day, so an
+  extension brings a new one.
+
+When a brand's month runs out, the website assistant no longer says "a short technical
+problem": it asks the visitor for a name and a phone number or e-mail and keeps them as a
+request in the brand's inbox (engine `answer_offline`), with no model call.

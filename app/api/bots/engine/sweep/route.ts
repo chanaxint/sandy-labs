@@ -5,10 +5,11 @@ import { engineConfigured } from "@/lib/bots/engine";
 import { pauseWithoutAccess, pushLimits, workspacesWithRunningBots } from "@/lib/data/botRunning";
 import { sendTrialReminders } from "@/lib/data/trialReminders";
 import { fail } from "@/lib/data/http";
+import { sendRenewalReminders, sendUsageWarnings } from "@/lib/data/notices";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 /**
- * The sweep (Vercel Cron, vercel.json): pauses at the bot engine every bot whose brand's plan
+ * The sweep (hourly, by the server's cron: the engine repo's server/sweep.sh; vercel.json if on Vercel): pauses at the bot engine every bot whose brand's plan
  * has ended since (a trial runs out without any event to say so). Called with
  * `Authorization: Bearer <CRON_SECRET>`; 404 without it, so it isn't there for anyone else.
  * It only ever pauses. It also sends the trial-ending e-mail, once per trial, about a day
@@ -31,5 +32,8 @@ export const GET = guarded(async (request: NextRequest) => {
     }
   }
   const reminded = await sendTrialReminders();
-  return NextResponse.json({ brands: brands.length, paused, reminded }, { headers: { "cache-control": "no-store" } });
+  // Once each: 80% of the month used (engine's count), and a plan paid by hand ending in 3 days.
+  const warned = brands.length ? await sendUsageWarnings(brands) : 0;
+  const renewals = await sendRenewalReminders();
+  return NextResponse.json({ brands: brands.length, paused, reminded, warned, renewals }, { headers: { "cache-control": "no-store" } });
 });

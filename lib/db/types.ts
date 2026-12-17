@@ -420,6 +420,9 @@ export type Database = {
       };
       call_team_names: { Args: Record<string, never>; Returns: { user_id: string; display_name: string; role: CallRole; active: boolean }[] };
       add_call_member: { Args: { p_email: string; p_role: CallRole; p_name?: string | null }; Returns: "added" | "no_account" };
+      /** 0015: e-mails sent once about a brand's bots (service role only). */
+      claim_bot_notice: { Args: { p_workspace: string; p_kind: "usage80" | "renewal"; p_period: string }; Returns: boolean };
+      release_bot_notice: { Args: { p_workspace: string; p_kind: "usage80" | "renewal"; p_period: string }; Returns: undefined };
       /** 0014: the call team's manager opens brands' bots paid by hand. */
       is_call_manager: { Args: Record<string, never>; Returns: boolean };
       bot_access_brands: {

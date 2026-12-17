@@ -21,7 +21,7 @@ says, search the dashboard for the setting's name.
    can be resumed from the dashboard) and has small database and storage quotas. Check
    the current limits on Supabase's pricing page before launch.
 
-## 2. Apply the migrations (0001 → 0014, in order)
+## 2. Apply the migrations (0001 → 0015, in order)
 
 The schema lives in `db/migrations/`:
 
@@ -41,6 +41,7 @@ The schema lives in `db/migrations/`:
 | `0012_call_duration.sql` | Minutes talked on each answered call |
 | `0013_call_board.sql` | The call team's leaderboard (`call_leaderboard`) |
 | `0014_manual_access.sql` | Bots paid by hand: the manager's Customers page (`grant_bot_access`) |
+| `0015_bot_notices.sql` | E-mails sent once: 80% of the month used, paid time ending in 3 days |
 
 Never run `scripts/db/supabase-stubs.sql`, `rls-test.sql`, `launch-test.sql`, `bots-test.sql`
 or `billing-test.sql` on the real
